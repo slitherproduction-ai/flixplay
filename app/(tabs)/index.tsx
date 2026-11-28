@@ -124,6 +124,17 @@ type HeroLabel =
   | "FILME"
   | "SÉRIE";
 
+/** Texto exibido (redesign autoral: sem maiúsculas). */
+const HERO_LABEL_TEXT: Record<HeroLabel, string> = {
+  "DESTAQUE DA SEMANA": "Destaque da semana",
+  "RECÉM-ADICIONADO": "Recém-adicionado",
+  "MAIS BEM AVALIADO": "Mais bem avaliado",
+  "CONTINUE ASSISTINDO": "Continue assistindo",
+  "DESTAQUE ELVANOQ": "Destaque ELVANOQ",
+  FILME: "Filme",
+  "SÉRIE": "Série",
+};
+
 const HERO_LABEL_ICONS: Record<HeroLabel, IoniconName> = {
   "DESTAQUE DA SEMANA": "sparkles",
   "RECÉM-ADICIONADO": "time-outline",
@@ -336,7 +347,7 @@ function HeroBanner({
   onActionFocusChange,
   onSelectSlide,
 }: HeroBannerProps) {
-  const { content: hero, label: featureLabel, icon: featureIcon } = slide;
+  const { content: hero, label: featureLabel } = slide;
   const contentOpacity = useRef(new Animated.Value(1)).current;
   const contentShift = useRef(new Animated.Value(0)).current;
   const artScale = useRef(new Animated.Value(1)).current;
@@ -435,8 +446,7 @@ function HeroBanner({
         ]}
       >
         <View style={styles.heroEyebrow}>
-          <Ionicons name={featureIcon} size={tvMode ? 11 : 12} color={Colors.blueBright} />
-          <AppText style={[styles.heroEyebrowText, tvMode && styles.tvHeroEyebrowText]}>{featureLabel}</AppText>
+          <AppText style={[styles.heroEyebrowText, tvMode && styles.tvHeroEyebrowText]}>{HERO_LABEL_TEXT[featureLabel as HeroLabel] ?? featureLabel}</AppText>
         </View>
         <AppText numberOfLines={2} style={[styles.heroTitle, wide && styles.wideHeroTitle, tvMode && styles.tvHeroTitle]}>{displayTitle(hero.title)}</AppText>
         <View style={styles.heroMeta}>
@@ -524,7 +534,7 @@ const TV_NAV: readonly TvNavDef[] = [
 
 function TvNavItem({ item, active, index, onPress }: { item: TvNavDef; active: boolean; index: number; onPress: () => void }) {
   const [focused, setFocused] = useState(false);
-  const color = focused ? Colors.background : active ? Colors.text : "#C9D2E3";
+  const color = focused || active ? Colors.text : "#B8C1CE";
   return (
     <TVFocusable
       accessibilityRole="button"
@@ -540,7 +550,7 @@ function TvNavItem({ item, active, index, onPress }: { item: TvNavDef; active: b
       focusStyle={styles.tvNavItemFocused}
       style={[styles.tvNavItem, active && styles.tvNavItemActive]}
     >
-      <AppIcon name={item.icon} size={15} color={focused ? Colors.background : active ? Colors.blueBright : color} />
+      <AppIcon name={item.icon} size={15} color={color} />
       <AppText numberOfLines={1} style={[styles.tvNavText, active && styles.tvNavTextActive, { color }]}>{item.title}</AppText>
     </TVFocusable>
   );
@@ -562,7 +572,7 @@ function TvSettingsButton({ onPress }: { onPress: () => void }) {
       focusStyle={styles.tvNavItemFocused}
       style={styles.tvNavIcon}
     >
-      <AppIcon name="settings" size={16} color={focused ? Colors.background : "#C9D2E3"} />
+      <AppIcon name="settings" size={16} color={focused ? Colors.text : "#B8C1CE"} />
     </TVFocusable>
   );
 }
@@ -1421,13 +1431,13 @@ const styles = StyleSheet.create({
   wideHeroContent: { right: undefined, left: 28, bottom: 74, width: "50%", maxWidth: 560 },
   tvHeroContent: { left: 32, bottom: 70, width: "48%", maxWidth: 520, gap: 9 },
   heroEyebrow: { flexDirection: "row", alignItems: "center", gap: 6 },
-  heroEyebrowText: { fontFamily: "Inter_700Bold", fontSize: 10, letterSpacing: 1.6, color: Colors.blueBright },
+  heroEyebrowText: { fontFamily: "Inter_500Medium", fontSize: 13, color: "#B8C1CE" },
   tvHeroEyebrowText: { fontSize: 9 },
   heroTitle: { fontFamily: "Inter_700Bold", fontSize: 30, lineHeight: 34, letterSpacing: -0.9, color: Colors.text, textShadowColor: "rgba(0,0,0,0.45)", textShadowRadius: 12 },
   wideHeroTitle: { fontSize: 36, lineHeight: 41, letterSpacing: -1.1 },
   tvHeroTitle: { fontSize: 30, lineHeight: 35, letterSpacing: -0.9 },
   heroMeta: { flexDirection: "row", alignItems: "center", gap: 8 },
-  heroRatingPill: { flexDirection: "row", alignItems: "center", gap: 3, paddingHorizontal: 6, paddingVertical: 2, borderRadius: 5, backgroundColor: "rgba(245,184,61,0.16)" },
+  heroRatingPill: { flexDirection: "row", alignItems: "center", gap: 3 },
   heroRatingText: { fontFamily: "Inter_700Bold", fontSize: 10, color: Colors.amber },
   heroQualityPill: { paddingHorizontal: 5, paddingVertical: 1, borderRadius: 4, borderWidth: 1, borderColor: "rgba(244,248,255,0.5)" },
   heroQualityText: { fontFamily: "Inter_700Bold", fontSize: 9, letterSpacing: 0.4, color: Colors.text },
@@ -1442,12 +1452,12 @@ const styles = StyleSheet.create({
   heroAction: { minHeight: 44, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 7, paddingHorizontal: 18, borderRadius: 12 },
   tvHeroAction: { minHeight: 36, paddingHorizontal: 16, borderRadius: 9 },
   heroActionPrimary: { backgroundColor: BRAND.colors.textPrimary },
-  heroActionGlass: { borderWidth: 1, borderColor: "rgba(244,248,255,0.22)", backgroundColor: "rgba(17,27,45,0.78)" },
-  heroActionIcon: { width: 44, paddingHorizontal: 0, borderRadius: 22, borderWidth: 1, borderColor: "rgba(244,248,255,0.22)", backgroundColor: "rgba(17,27,45,0.78)" },
+  heroActionGlass: { borderWidth: 1, borderColor: "rgba(238,242,248,0.22)", backgroundColor: "rgba(8,11,17,0.35)" },
+  heroActionIcon: { width: 44, paddingHorizontal: 0, borderRadius: 22, borderWidth: 1, borderColor: "rgba(238,242,248,0.22)", backgroundColor: "rgba(8,11,17,0.35)" },
   tvHeroActionIcon: { width: 36, borderRadius: 18 },
   heroActionPressed: { opacity: 0.82, transform: [{ scale: 0.97 }] },
-  heroActionPrimaryFocused: { backgroundColor: Colors.white, borderWidth: 2, borderColor: Colors.blueBright, transform: [{ scale: 1.05 }] },
-  heroActionGlassFocused: { backgroundColor: Colors.white, borderWidth: 2, borderColor: Colors.blueBright, transform: [{ scale: 1.05 }] },
+  heroActionPrimaryFocused: { borderWidth: 1.5, borderColor: Colors.blueBright, transform: [] },
+  heroActionGlassFocused: { backgroundColor: "rgba(238,242,248,0.12)", borderWidth: 1.5, borderColor: "rgba(238,242,248,0.6)", transform: [] },
   heroActionText: { fontFamily: "Inter_600SemiBold", fontSize: 13 },
   tvHeroActionText: { fontSize: 12 },
 
@@ -1456,7 +1466,7 @@ const styles = StyleSheet.create({
   tvHeroPagination: { right: 32, bottom: 78 },
   heroSegment: { width: 18, height: 4, overflow: "hidden", borderRadius: 2, backgroundColor: "rgba(244,248,255,0.28)" },
   heroSegmentActive: { width: 42 },
-  heroSegmentFill: { ...StyleSheet.absoluteFill, transformOrigin: "left", borderRadius: 2, backgroundColor: Colors.blueBright },
+  heroSegmentFill: { ...StyleSheet.absoluteFill, transformOrigin: "left", borderRadius: 2, backgroundColor: Colors.text },
 
   // Blocos de navegação.
   tiles: { flexDirection: "row", flexWrap: "wrap", zIndex: 4 },
@@ -1488,22 +1498,22 @@ const styles = StyleSheet.create({
   tvNav: { flex: 1, flexDirection: "row", alignItems: "center", gap: 4 },
   tvNavWordmark: { marginRight: 18 },
   tvNavItem: { height: 30, flexDirection: "row", alignItems: "center", gap: 6, paddingHorizontal: 12, borderRadius: 15 },
-  tvNavItemActive: { backgroundColor: "#1A2438" },
-  tvNavItemFocused: { backgroundColor: "#F4F8FF", borderWidth: 0, transform: [] },
+  tvNavItemActive: { borderBottomWidth: 2, borderBottomColor: Colors.text, borderRadius: 0 },
+  tvNavItemFocused: { backgroundColor: "rgba(238,242,248,0.10)", borderWidth: 1.5, borderColor: "rgba(238,242,248,0.55)", borderRadius: 15, transform: [] },
   tvNavText: { fontFamily: "Inter_500Medium", fontSize: 11 },
   tvNavTextActive: { fontFamily: "Inter_600SemiBold" },
   tvNavSpacer: { flex: 1 },
   tvNavIcon: { width: 30, height: 30, alignItems: "center", justifyContent: "center", borderRadius: 15 },
   tvClock: { marginLeft: 12, fontFamily: "Inter_500Medium", fontSize: 12, color: "#9AA6BD" },
   cardPressed: { opacity: 0.84, transform: [{ scale: 0.98 }] },
-  cardFocused: { borderWidth: 2, borderColor: Colors.blueBright, transform: [{ scale: 1.05 }] },
+  cardFocused: { borderWidth: 1.5, borderColor: "rgba(238,242,248,0.7)", transform: [] },
   continueCard: { width: 232, borderRadius: 14, borderWidth: 1, borderColor: "transparent" },
   tvContinueCard: { width: 200 },
   continueImage: { aspectRatio: 16 / 9, overflow: "hidden", borderRadius: 13, borderWidth: 1, borderColor: "rgba(190,222,255,0.12)", backgroundColor: Colors.backgroundRaised },
   continuePlay: { position: "absolute", left: 9, bottom: 13, width: 26, height: 26, alignItems: "center", justifyContent: "center", paddingLeft: 2, borderRadius: 13, backgroundColor: "rgba(244,248,255,0.94)" },
   continueRemaining: { position: "absolute", right: 9, bottom: 17, fontFamily: "Inter_600SemiBold", fontSize: 10, color: "rgba(244,248,255,0.9)" },
   continueTrack: { position: "absolute", right: 9, bottom: 6, left: 9, height: 3, overflow: "hidden", borderRadius: 2, backgroundColor: "rgba(255,255,255,0.22)" },
-  continueFill: { height: "100%", borderRadius: 2, backgroundColor: Colors.blueBright },
+  continueFill: { height: "100%", borderRadius: 2, backgroundColor: Colors.text },
   continueTitle: { marginTop: 8, paddingHorizontal: 2, fontFamily: "Inter_600SemiBold", fontSize: 13, color: Colors.text },
   continueSubtitle: { marginTop: 2, paddingHorizontal: 2, fontSize: 11, color: Colors.muted },
 

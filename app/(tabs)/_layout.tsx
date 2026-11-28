@@ -87,8 +87,8 @@ export default function TabsLayout() {
         // Aba ativa: fundo elevado, ícone ciano preenchido e texto claro
         // (mesmo padrão da TV); inativas em contorno.
         tabBarActiveTintColor: Colors.text,
-        tabBarInactiveTintColor: "#9AA6BD",
-        tabBarActiveBackgroundColor: "#1A2438",
+        tabBarInactiveTintColor: "#6B7585",
+        tabBarActiveBackgroundColor: "transparent",
         tabBarItemStyle: {
           marginHorizontal: 3,
           marginVertical: 6,
@@ -102,15 +102,15 @@ export default function TabsLayout() {
         },
         // Fundo sólido: o desfoque da barra era refeito a cada quadro de
         // rolagem e pesava em celulares de entrada.
-        tabBarBackground: () => <View pointerEvents="none" style={[StyleSheet.absoluteFill, { backgroundColor: "#0A101C" }]} />,
+        tabBarBackground: () => <View pointerEvents="none" style={[StyleSheet.absoluteFill, { backgroundColor: "rgba(8,11,17,0.96)" }]} />,
         tabBarStyle: {
           display: tvMode ? "none" : "flex",
           height: 64 + insets.bottom,
           paddingTop: 5,
           paddingBottom: Math.max(insets.bottom, 8),
           borderTopWidth: 1,
-          borderTopColor: "#141F33",
-          backgroundColor: "#0A101C",
+          borderTopColor: "rgba(238,242,248,0.10)",
+          backgroundColor: "rgba(8,11,17,0.96)",
         },
       }}
     >
@@ -118,7 +118,7 @@ export default function TabsLayout() {
         name="index"
         options={{
           title: tr("Início"),
-          tabBarIcon: ({ color, size, focused }) => <AppIcon name="home" color={focused ? Colors.blueBright : color} size={size - 2} />,
+          tabBarIcon: ({ color, size, focused }) => <AppIcon name="home" color={focused ? Colors.text : color} size={size - 2} />,
         }}
       />
       <Tabs.Screen
@@ -128,7 +128,7 @@ export default function TabsLayout() {
           // Sem congelar: na TV a seção é descarregada ao voltar à Início
           // (withTvTabEviction), o que um congelamento impediria.
           freezeOnBlur: false,
-          tabBarIcon: ({ color, size, focused }) => <AppIcon name="live" color={focused ? Colors.blueBright : color} size={size - 2} />,
+          tabBarIcon: ({ color, size, focused }) => <AppIcon name="live" color={focused ? Colors.text : color} size={size - 2} />,
         }}
       />
       <Tabs.Screen
@@ -138,7 +138,7 @@ export default function TabsLayout() {
           // Sem congelar: na TV a seção é descarregada ao voltar à Início
           // (withTvTabEviction), o que um congelamento impediria.
           freezeOnBlur: false,
-          tabBarIcon: ({ color, size, focused }) => <AppIcon name="film" color={focused ? Colors.blueBright : color} size={size - 2} />,
+          tabBarIcon: ({ color, size, focused }) => <AppIcon name="film" color={focused ? Colors.text : color} size={size - 2} />,
         }}
       />
       <Tabs.Screen
@@ -148,14 +148,14 @@ export default function TabsLayout() {
           // Sem congelar: na TV a seção é descarregada ao voltar à Início
           // (withTvTabEviction), o que um congelamento impediria.
           freezeOnBlur: false,
-          tabBarIcon: ({ color, size, focused }) => <AppIcon name="series" color={focused ? Colors.blueBright : color} size={size - 2} />,
+          tabBarIcon: ({ color, size, focused }) => <AppIcon name="series" color={focused ? Colors.text : color} size={size - 2} />,
         }}
       />
       <Tabs.Screen
         name="settings"
         options={{
           title: tr("Ajustes"),
-          tabBarIcon: ({ color, size, focused }) => <AppIcon name="settings" color={focused ? Colors.blueBright : color} size={size - 2} />,
+          tabBarIcon: ({ color, size, focused }) => <AppIcon name="settings" color={focused ? Colors.text : color} size={size - 2} />,
         }}
       />
     </Tabs>

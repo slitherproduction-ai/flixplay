@@ -7,7 +7,7 @@ import { AppText } from "@/components/ui";
 import { PORTAL_ORIGIN } from "@/constants/portal";
 import { tr } from "@/core/i18n";
 import type { DeviceIdentity } from "@/services/device/deviceIdentity";
-import { FocusHalo, kit, tf, TV, TV_BACKDROP, TvEyebrow, TvHeader, TvKeyHint } from "@/features/tv/tv-kit";
+import { kit, tf, TV, TV_BACKDROP, TvHeader, TvKeyHint } from "@/features/tv/tv-kit";
 
 /**
  * Login da TV por código do servidor e por Xtream (Host), no desenho do
@@ -96,9 +96,8 @@ export function TvLoginForm(props: Props) {
 
         <View style={styles.columns}>
           <View style={styles.left}>
-            <TvEyebrow>CONECTAR LISTA</TvEyebrow>
-            <AppText style={styles.title}>{code ? "Entre com o código\ndo seu servidor" : "Dados do servidor\nXtream"}</AppText>
-            {code ? <AppText style={styles.subtitle}>Use o código, o usuário e a senha que a sua revenda enviou.</AppText> : null}
+            <AppText style={styles.title}>Entre na sua lista</AppText>
+            <AppText style={styles.subtitle}>{code ? "Use o código, o usuário e a senha que a sua revenda enviou." : "Informe o host Xtream com a porta, o usuário e a senha."}</AppText>
 
             <View accessibilityRole="tablist" style={[styles.tabs, { marginTop: code ? 20 : 18 }]}>
               <Tab label="Código do servidor" active={code} onPress={() => props.onMethod("xtream-code")} disabled={loading} />
@@ -111,7 +110,7 @@ export function TvLoginForm(props: Props) {
                   {...fieldProps("code")}
                   inputRef={props.refs.code}
                   icon="key-outline"
-                  label="CÓDIGO DO SERVIDOR"
+                  label="Código do servidor"
                   value={props.serverCode}
                   onChangeText={props.onServerCode}
                   placeholder="Ex.: pfast"
@@ -124,7 +123,7 @@ export function TvLoginForm(props: Props) {
                   {...fieldProps("username")}
                   inputRef={props.refs.username}
                   icon="person-outline"
-                  label="USUÁRIO"
+                  label="Usuário"
                   value={props.username}
                   onChangeText={props.onUsername}
                   placeholder="Seu usuário"
@@ -134,7 +133,7 @@ export function TvLoginForm(props: Props) {
                   {...fieldProps("password")}
                   inputRef={props.refs.password}
                   icon="lock-closed-outline"
-                  label="SENHA"
+                  label="Senha"
                   value={props.password}
                   onChangeText={props.onPassword}
                   placeholder="Sua senha"
@@ -150,7 +149,7 @@ export function TvLoginForm(props: Props) {
                   {...fieldProps("host")}
                   inputRef={props.refs.host}
                   icon="globe-outline"
-                  label="SERVIDOR"
+                  label="Endereço do servidor"
                   value={props.host}
                   onChangeText={props.onHost}
                   placeholder="Ex.: http://servidor.com:8080"
@@ -164,7 +163,7 @@ export function TvLoginForm(props: Props) {
                   <TvField
                     {...fieldProps("username")}
                     inputRef={props.refs.username}
-                    label="USUÁRIO"
+                    label="Usuário"
                     value={props.username}
                     onChangeText={props.onUsername}
                     placeholder="Seu usuário"
@@ -175,7 +174,7 @@ export function TvLoginForm(props: Props) {
                   <TvField
                     {...fieldProps("password")}
                     inputRef={props.refs.password}
-                    label="SENHA"
+                    label="Senha"
                     value={props.password}
                     onChangeText={props.onPassword}
                     placeholder="Sua senha"
@@ -188,7 +187,7 @@ export function TvLoginForm(props: Props) {
                 <TvField
                   {...fieldProps("listName")}
                   inputRef={props.refs.listName}
-                  label="NOME DA LISTA"
+                  label="Nome da lista"
                   note="· opcional"
                   value={props.listName}
                   onChangeText={props.onListName}
@@ -245,7 +244,7 @@ function Tab({ label, active, onPress, disabled }: { label: string; active: bool
       disabled={disabled}
       onPress={onPress}
       style={[styles.tab, active && styles.tabActive]}
-      focusStyle={[kit.ringFocus, !active && { backgroundColor: TV.surfaceHigh }]}
+      focusStyle={[kit.ringFocus, { backgroundColor: TV.surfaceHigh }]}
     >
       <AppText style={[styles.tabText, active && styles.tabTextActive]}>{label}</AppText>
     </TVFocusable>
@@ -276,7 +275,6 @@ type FieldProps = {
 function TvField({ inputRef, icon, label, note, value, onChangeText, placeholder, focused, onFocus, onBlur, secure, strong, compact, trailing, hasTVPreferredFocus, keyboardType, onSubmitEditing, style }: FieldProps) {
   return (
     <View style={[compact ? styles.fieldCompact : styles.field, focused ? styles.fieldFocused : null, style]}>
-      {focused ? <FocusHalo radius={10} /> : null}
       {icon ? <Ionicons name={icon} size={15} color={focused ? TV.accent : TV.dim} /> : null}
       <View style={styles.fieldBody}>
         <AppText style={styles.fieldLabel}>
@@ -345,7 +343,6 @@ function ConnectButton({ loading, onConnect, refs, percent }: Props & { percent:
       ) : (
         <>
           <AppText style={styles.connectText}>Conectar</AppText>
-          <Ionicons name="arrow-forward" size={14} color="#FFFFFF" />
         </>
       )}
     </TVFocusable>
@@ -356,7 +353,6 @@ function PhoneCard({ identity }: { identity: DeviceIdentity | null }) {
   return (
     <View style={styles.card}>
       <View style={styles.cardHead}>
-        <TvEyebrow>MAIS RÁPIDO</TvEyebrow>
         <AppText style={styles.cardTitle}>Digite pelo celular</AppText>
         <AppText style={styles.cardBody}>Sem controle remoto: os dados chegam na TV e ela conecta sozinha.</AppText>
       </View>
@@ -408,7 +404,6 @@ function StepsCard({ progress, loading }: { progress: ConnectProgress; loading: 
   return (
     <View style={[styles.card, styles.stepsCard]}>
       <View style={styles.cardHead}>
-        <TvEyebrow>CONEXÃO</TvEyebrow>
         <AppText style={styles.cardTitle}>{loading ? "Preparando sua lista" : "O que acontece ao conectar"}</AppText>
       </View>
       <View style={styles.steps}>
@@ -426,7 +421,7 @@ function Step({ state, title, detail, bar, muted }: { state: StepState; title: s
   return (
     <View style={styles.step}>
       {state === "done" ? (
-        <View style={styles.stepDone}><Ionicons name="checkmark" size={13} color={TV.bg} /></View>
+        <View style={styles.stepDone}><Ionicons name="checkmark" size={16} color={TV.success} /></View>
       ) : state === "active" ? (
         <View style={styles.stepActive}><View style={styles.stepActiveDot} /></View>
       ) : (
@@ -459,26 +454,26 @@ function LoadingBar() {
 
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: TV.bg },
-  veil: { ...StyleSheet.absoluteFill, backgroundColor: "rgba(7, 11, 20, 0.86)" },
+  veil: { ...StyleSheet.absoluteFill, backgroundColor: "rgba(8, 11, 17, 0.84)" },
   page: { flex: 1, paddingTop: TV.padTop, paddingHorizontal: TV.padX, paddingBottom: TV.padBottom },
   columns: { flex: 1, flexDirection: "row", gap: 48, marginTop: 28 },
   left: { width: 430 },
-  title: { marginTop: 7, fontFamily: TV.bold, fontSize: 30, lineHeight: 34, letterSpacing: -0.6, color: TV.text },
+  title: { marginTop: 4, fontFamily: TV.bold, fontSize: 26, lineHeight: 32, letterSpacing: -0.5, color: TV.text },
   subtitle: { marginTop: 8, width: 380, fontFamily: TV.regular, fontSize: 12, lineHeight: 17, color: TV.muted },
-  tabs: { flexDirection: "row", gap: 4, padding: 3, width: 280, borderRadius: 9, backgroundColor: "rgba(17, 27, 45, 0.8)" },
-  tab: { flex: 1, height: 30, borderRadius: 6.5, alignItems: "center", justifyContent: "center", borderWidth: 1.5, borderColor: "transparent" },
-  tabActive: { backgroundColor: TV.text },
-  tabText: { fontFamily: TV.medium, fontSize: 11, color: TV.muted },
-  tabTextActive: { fontFamily: TV.semi, color: TV.bg },
+  tabs: { flexDirection: "row", gap: 18, borderBottomWidth: 0.5, borderBottomColor: TV.divider },
+  tab: { height: 30, paddingHorizontal: 6, borderRadius: 6, alignItems: "center", justifyContent: "center", borderWidth: 1.5, borderColor: "transparent", borderBottomWidth: 2, borderBottomColor: "transparent" },
+  tabActive: { borderBottomColor: TV.text },
+  tabText: { fontFamily: TV.medium, fontSize: 11, color: TV.dim },
+  tabTextActive: { fontFamily: TV.semi, color: TV.text },
   fieldsCode: { gap: 9, marginTop: 16 },
   fieldsHost: { gap: 8, marginTop: 15 },
   pair: { flexDirection: "row", gap: 8 },
   half: { flex: 1 },
-  field: { height: 48, flexDirection: "row", alignItems: "center", gap: 11, paddingHorizontal: 14, borderRadius: 10, borderWidth: 1.5, borderColor: "transparent", backgroundColor: TV.field },
-  fieldCompact: { height: 44, flexDirection: "row", alignItems: "center", gap: 10, paddingHorizontal: 13, borderRadius: 10, borderWidth: 1.5, borderColor: "transparent", backgroundColor: TV.field },
-  fieldFocused: { backgroundColor: TV.surfaceHigh, borderColor: TV.ring },
+  field: { height: 48, flexDirection: "row", alignItems: "center", gap: 11, paddingHorizontal: 14, borderRadius: 10, borderWidth: 1, borderColor: "rgba(238,242,248,0.10)", backgroundColor: TV.field },
+  fieldCompact: { height: 44, flexDirection: "row", alignItems: "center", gap: 10, paddingHorizontal: 13, borderRadius: 10, borderWidth: 1, borderColor: "rgba(238,242,248,0.10)", backgroundColor: TV.field },
+  fieldFocused: { borderWidth: 1.5, borderColor: TV.accent },
   fieldBody: { flex: 1, gap: 2 },
-  fieldLabel: { fontFamily: TV.semi, fontSize: 8.5, lineHeight: 11, letterSpacing: 0.8, color: TV.muted },
+  fieldLabel: { fontFamily: TV.regular, fontSize: 9.5, lineHeight: 12, color: TV.dim },
   fieldNote: { fontFamily: TV.medium, letterSpacing: 0.2 },
   input: { padding: 0, margin: 0, fontFamily: TV.regular, fontSize: 15, lineHeight: 19, color: TV.text },
   inputStrong: { fontFamily: TV.semi, fontSize: 16, lineHeight: 20 },
@@ -491,14 +486,14 @@ const styles = StyleSheet.create({
   protoChipPlain: { backgroundColor: "rgba(136, 148, 168, 0.14)" },
   protoText: { fontFamily: TV.bold, fontSize: 8.5, lineHeight: 11, letterSpacing: 0.5, color: TV.success },
   protoTextPlain: { color: TV.muted },
-  connect: { height: 46, marginTop: 5, borderRadius: 10, backgroundColor: TV.primary, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 7, overflow: "hidden", borderWidth: 1.5, borderColor: "transparent" },
-  connectFocus: { borderColor: TV.ring, transform: [] },
-  connectText: { fontFamily: TV.bold, fontSize: 14, color: "#FFFFFF" },
+  connect: { height: 46, marginTop: 8, borderRadius: 10, backgroundColor: TV.text, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 7, overflow: "hidden", borderWidth: 1.5, borderColor: "transparent" },
+  connectFocus: { borderColor: TV.accent, transform: [] },
+  connectText: { fontFamily: TV.semi, fontSize: 14, color: TV.bg },
   connectBusy: { backgroundColor: TV.surfaceHigh, borderColor: TV.ring },
-  connectFill: { position: "absolute", left: 0, top: 0, bottom: 0, backgroundColor: "rgba(47,123,255, 0.35)" },
+  connectFill: { position: "absolute", left: 0, top: 0, bottom: 0, backgroundColor: "rgba(238,242,248,0.12)" },
   connectBusyText: { fontFamily: TV.bold, fontSize: 13.5, color: TV.text },
   aside: { flex: 1, alignItems: "flex-end", justifyContent: "center" },
-  card: { width: 310, borderRadius: 16, backgroundColor: TV.card, borderWidth: 0.5, borderColor: TV.cardBorder, padding: 24, gap: 15 },
+  card: { width: 310, borderRadius: 14, backgroundColor: "rgba(16,21,31,0.7)", borderWidth: 0.5, borderColor: TV.cardBorder, padding: 22, gap: 15 },
   stepsCard: { gap: 17 },
   cardHead: { gap: 5 },
   cardTitle: { fontFamily: TV.bold, fontSize: 19, lineHeight: 23, letterSpacing: -0.3, color: TV.text },
@@ -508,8 +503,8 @@ const styles = StyleSheet.create({
   qrImage: { width: "100%", height: "100%" },
   phoneSteps: { gap: 11, flex: 1 },
   phoneStep: { flexDirection: "row", alignItems: "center", gap: 8 },
-  stepBadge: { width: 20, height: 20, borderRadius: 10, backgroundColor: "rgba(127,178,255, 0.14)", alignItems: "center", justifyContent: "center" },
-  stepBadgeText: { fontFamily: TV.bold, fontSize: 9.5, lineHeight: 12, color: TV.accent },
+  stepBadge: { width: 20, height: 20, borderRadius: 10, borderWidth: 1, borderColor: "rgba(238,242,248,0.3)", alignItems: "center", justifyContent: "center" },
+  stepBadgeText: { fontFamily: TV.semi, fontSize: 9.5, lineHeight: 12, color: TV.text },
   phoneStepText: { flexShrink: 1, fontFamily: TV.regular, fontSize: 10.5, lineHeight: 14, color: TV.text },
   cardFoot: { paddingTop: 12, borderTopWidth: 0.5, borderTopColor: TV.divider, gap: 6 },
   cardFootRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
@@ -521,15 +516,15 @@ const styles = StyleSheet.create({
   identityValue: { fontFamily: TV.semi, color: TV.text },
   steps: { gap: 14 },
   step: { flexDirection: "row", alignItems: "flex-start", gap: 10 },
-  stepDone: { width: 22, height: 22, borderRadius: 11, backgroundColor: TV.success, alignItems: "center", justifyContent: "center" },
-  stepActive: { width: 22, height: 22, borderRadius: 11, borderWidth: 1.5, borderColor: TV.primary, alignItems: "center", justifyContent: "center" },
-  stepActiveDot: { width: 6, height: 6, borderRadius: 3, backgroundColor: TV.primary },
+  stepDone: { width: 22, height: 22, borderRadius: 11, backgroundColor: "transparent", alignItems: "center", justifyContent: "center" },
+  stepActive: { width: 22, height: 22, borderRadius: 11, borderWidth: 1.5, borderColor: TV.text, alignItems: "center", justifyContent: "center" },
+  stepActiveDot: { width: 6, height: 6, borderRadius: 3, backgroundColor: TV.text },
   stepPending: { width: 22, height: 22, borderRadius: 11, borderWidth: 1.5, borderColor: "rgba(136, 148, 168, 0.4)" },
   stepBody: { flex: 1, gap: 2 },
   stepTitle: { fontFamily: TV.semi, fontSize: 12, lineHeight: 16, color: TV.text },
   stepDetail: { fontFamily: TV.regular, fontSize: 10, lineHeight: 14, color: TV.muted },
   bar: { marginTop: 3, width: 220, height: 4, borderRadius: 2, backgroundColor: "rgba(136, 148, 168, 0.22)", overflow: "hidden" },
-  barFill: { width: 90, height: 4, borderRadius: 2, backgroundColor: TV.primary },
+  barFill: { width: 90, height: 4, borderRadius: 2, backgroundColor: TV.text },
   stepsFoot: { paddingTop: 12, borderTopWidth: 0.5, borderTopColor: TV.divider, fontFamily: TV.regular, fontSize: 10, lineHeight: 15, color: TV.muted },
   footer: { height: 24, flexDirection: "row", alignItems: "center", gap: 20 },
   footerRight: { marginLeft: "auto", flexDirection: "row", alignItems: "center" },

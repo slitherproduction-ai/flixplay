@@ -159,7 +159,7 @@ const styles = StyleSheet.create({
   titleRow: { flexDirection: "row", alignItems: "baseline", justifyContent: "space-between", gap: 12 },
   title: { fontFamily: "Inter_700Bold", fontSize: 28, lineHeight: 34, letterSpacing: -0.8, color: Colors.text },
   total: { fontFamily: "Inter_500Medium", fontSize: 12, color: Colors.muted },
-  syncPill: { flexDirection: "row", alignItems: "center", gap: 8, paddingHorizontal: 12, paddingVertical: 8, borderRadius: Radii.pill, backgroundColor: "rgba(0,215,255,0.08)" },
+  syncPill: { flexDirection: "row", alignItems: "center", gap: 8, paddingHorizontal: 12, paddingVertical: 8, borderRadius: Radii.pill, backgroundColor: "rgba(127,178,255,0.08)" },
   syncText: { flex: 1, fontSize: 12, color: Colors.blueBright },
   errorPill: { flexDirection: "row", alignItems: "center", gap: 8, paddingHorizontal: 12, paddingVertical: 8, borderRadius: 14, backgroundColor: "rgba(255,92,114,0.10)" },
   errorText: { flex: 1, fontSize: 12, color: "#FF8B91" },

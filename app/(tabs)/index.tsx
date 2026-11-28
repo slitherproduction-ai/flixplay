@@ -1389,7 +1389,7 @@ const styles = StyleSheet.create({
   tvContent: { paddingBottom: 56 },
   ambient: { position: "absolute", right: 0, left: 0, opacity: 0.85 },
 
-  syncBanner: { position: "absolute", zIndex: 30, alignSelf: "center", maxWidth: 340, flexDirection: "row", alignItems: "center", gap: 8, paddingHorizontal: 14, paddingVertical: 8, borderRadius: Radii.pill, borderWidth: 1, borderColor: "rgba(0,215,255,0.28)", backgroundColor: "rgba(7,16,30,0.9)" },
+  syncBanner: { position: "absolute", zIndex: 30, alignSelf: "center", maxWidth: 340, flexDirection: "row", alignItems: "center", gap: 8, paddingHorizontal: 14, paddingVertical: 8, borderRadius: Radii.pill, borderWidth: 1, borderColor: "rgba(127,178,255,0.28)", backgroundColor: "rgba(7,16,30,0.9)" },
   syncText: { flexShrink: 1, fontFamily: "Inter_500Medium", fontSize: 12, color: Colors.blueBright },
 
   // Cabeçalho sobre o destaque (marca à esquerda, conta à direita).
@@ -1467,7 +1467,7 @@ const styles = StyleSheet.create({
   tilePressed: { opacity: 0.86, transform: [{ scale: 0.97 }] },
   tileFocused: { borderWidth: 2, borderColor: Colors.blueBright, transform: [{ scale: 1.06 }] },
   tileGradient: { borderRadius: 12 },
-  tileIcon: { width: 32, height: 32, alignItems: "center", justifyContent: "center", borderRadius: 10, backgroundColor: "rgba(0,215,255,0.1)" },
+  tileIcon: { width: 32, height: 32, alignItems: "center", justifyContent: "center", borderRadius: 10, backgroundColor: "rgba(127,178,255,0.1)" },
   tvTileIcon: { width: 26, height: 26, borderRadius: 8 },
   tileIconFocused: { backgroundColor: "rgba(255,255,255,0.18)" },
   tileCopy: { gap: 1 },

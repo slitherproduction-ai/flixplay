@@ -1526,7 +1526,7 @@ const modalStyles = StyleSheet.create({
   },
   serverRowActive: { borderColor: "rgba(16,185,129,0.45)" },
   // Foco dentro do cartão: fundo claro + contorno, sem ampliar (o cartão corta o que passa da borda).
-  rowFocused: { backgroundColor: "rgba(0,215,255,0.10)", borderRadius: Radii.medium, transform: [] },
+  rowFocused: { backgroundColor: "rgba(127,178,255,0.10)", borderRadius: Radii.medium, transform: [] },
   deleteFocused: { backgroundColor: "rgba(229,9,20,0.22)", transform: [] },
   useLabel: { fontFamily: "Inter_600SemiBold", fontSize: 12, color: Colors.muted },
   // TV (lido de longe)

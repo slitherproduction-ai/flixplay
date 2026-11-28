@@ -556,7 +556,7 @@ export function TvCatalogBrowser({
       <CatalogBackground />
       <LinearGradient
         pointerEvents="none"
-        colors={["rgba(20,125,255,0.10)", "rgba(7,11,20,0)"]}
+        colors={["rgba(47,123,255,0.10)", "rgba(7,11,20,0)"]}
         start={{ x: 0, y: 0 }}
         end={{ x: 0.6, y: 0.5 }}
         style={StyleSheet.absoluteFill}
@@ -696,7 +696,7 @@ const styles = StyleSheet.create({
 
   gridArea: { flex: 1, minWidth: 0 },
   eyebrow: { marginTop: 2, marginBottom: 10, fontFamily: "Inter_700Bold", fontSize: 9, letterSpacing: 1.3, color: Colors.blueBright },
-  searchBox: { flexDirection: "row", alignItems: "center", gap: 8, height: 36, marginBottom: 12, paddingHorizontal: 12, borderRadius: 10, borderWidth: 1, borderColor: "rgba(0,215,255,0.28)", backgroundColor: "rgba(13,20,34,0.9)" },
+  searchBox: { flexDirection: "row", alignItems: "center", gap: 8, height: 36, marginBottom: 12, paddingHorizontal: 12, borderRadius: 10, borderWidth: 1, borderColor: "rgba(127,178,255,0.28)", backgroundColor: "rgba(13,20,34,0.9)" },
   searchInput: { flex: 1, height: 36, paddingVertical: 0, fontFamily: "Inter_500Medium", fontSize: 12, color: Colors.text },
   gridContent: { paddingTop: 8, paddingHorizontal: 8 },
   poster: { overflow: "hidden", borderRadius: 9, borderWidth: 1, borderColor: "rgba(190,222,255,0.10)", backgroundColor: Colors.backgroundRaised },

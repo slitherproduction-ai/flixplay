@@ -461,7 +461,7 @@ const styles = StyleSheet.create({
   sectionHint: { fontSize: 10, color: Colors.muted },
   seasonRow: { gap: 8, paddingVertical: 4, paddingHorizontal: 2 },
   seasonChip: { minHeight: 30, justifyContent: "center", paddingHorizontal: 14, borderRadius: 15, borderWidth: 1, borderColor: "rgba(190,222,255,0.16)", backgroundColor: "rgba(17,27,45,0.78)" },
-  seasonChipSelected: { borderColor: "rgba(0,215,255,0.55)", backgroundColor: "rgba(0,215,255,0.12)" },
+  seasonChipSelected: { borderColor: "rgba(127,178,255,0.55)", backgroundColor: "rgba(127,178,255,0.12)" },
   seasonFocused: { backgroundColor: BRAND.colors.primary, borderWidth: 2, borderColor: Colors.blueBright, transform: [{ scale: 1.04 }] },
   seasonText: { fontFamily: "Inter_500Medium", fontSize: 11, color: "#C9D3E3" },
   seasonTextSelected: { fontFamily: "Inter_600SemiBold", color: Colors.white },

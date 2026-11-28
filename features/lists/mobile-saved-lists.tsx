@@ -200,7 +200,7 @@ const styles = StyleSheet.create({
   iconBtn: { width: 36, height: 36, borderRadius: 10, borderWidth: 1, borderColor: "rgba(244, 248, 255, 0.2)", alignItems: "center", justifyContent: "center" },
   iconBtnDanger: { borderColor: "rgba(255, 138, 138, 0.4)" },
   add: { flexDirection: "row", alignItems: "center", gap: 12, paddingVertical: 14, paddingHorizontal: 16, borderRadius: 18, borderWidth: 1.5, borderStyle: "dashed", borderColor: "rgba(136, 148, 168, 0.4)" },
-  addIcon: { width: 44, height: 44, borderRadius: 22, backgroundColor: "rgba(20, 125, 255, 0.16)", alignItems: "center", justifyContent: "center" },
+  addIcon: { width: 44, height: 44, borderRadius: 22, backgroundColor: "rgba(47,123,255, 0.16)", alignItems: "center", justifyContent: "center" },
   addText: { gap: 2 },
   addTitle: { fontFamily: TV.bold, fontSize: 15, color: TV.text },
   addSub: { fontFamily: TV.regular, fontSize: 12, color: TV.muted },

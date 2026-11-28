@@ -4,14 +4,14 @@ import { BRAND } from "@/constants/brand";
 export const Colors = {
   background: BRAND.colors.background,
   backgroundRaised: BRAND.colors.surface,
-  glass: "rgba(13, 20, 34, 0.52)",
-  glassSoft: "rgba(17, 27, 45, 0.42)",
-  glassStrong: "rgba(17, 27, 45, 0.74)",
+  glass: "rgba(16, 21, 31, 0.52)",
+  glassSoft: "rgba(16, 21, 31, 0.42)",
+  glassStrong: "rgba(16, 21, 31, 0.78)",
   border: BRAND.colors.border,
-  borderStrong: "rgba(0, 215, 255, 0.32)",
+  borderStrong: "rgba(238, 242, 248, 0.22)",
   text: BRAND.colors.textPrimary,
   muted: BRAND.colors.textSecondary,
-  subtle: "#63728A",
+  subtle: "#6B7585",
   blue: BRAND.colors.primary,
   blueBright: BRAND.colors.accent,
   red: BRAND.colors.error,
@@ -76,11 +76,9 @@ export const Type = {
   } satisfies TextStyle,
   micro: {
     fontFamily: "Inter_600SemiBold",
-    fontSize: 10,
-    lineHeight: 13,
-    letterSpacing: 0.7,
+    fontSize: 12,
+    lineHeight: 16,
     color: Colors.muted,
-    textTransform: "uppercase",
   } satisfies TextStyle,
 };
 

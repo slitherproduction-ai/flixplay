@@ -50,7 +50,7 @@ export function LanguageButton({ tv, scale = 1, style }: { tv: boolean; scale?: 
           style,
         ]}
       >
-        <AppIcon name="globe" size={tv ? n(13) : 18} color={tv && focused ? "#070B14" : "#00D7FF"} />
+        <AppIcon name="globe" size={tv ? n(13) : 18} color={tv && focused ? "#070B14" : "#7FB2FF"} />
         <AppText numberOfLines={1} style={[tv ? { fontSize: n(10), lineHeight: n(13) } : styles.phoneLabel, styles.pillLabel, { color: fg }]}>{label}</AppText>
         <AppIcon name="chevronDown" size={tv ? n(10) : 14} color={tv ? fg : "#9AA6BD"} />
       </TVFocusable>
@@ -76,7 +76,7 @@ export function LanguagePicker({ tv, scale = 1, onClose }: { tv: boolean; scale?
         <View style={styles.tvBackdrop}>
           <View accessibilityViewIsModal style={[styles.tvCard, { width: n(360), paddingTop: n(22), paddingHorizontal: n(20), paddingBottom: n(16), borderRadius: n(14), gap: n(5) }]}>
             <View style={[styles.row, { gap: n(7), paddingHorizontal: n(13) }]}>
-              <AppIcon name="globe" size={n(16)} color="#00D7FF" />
+              <AppIcon name="globe" size={n(16)} color="#7FB2FF" />
               <AppText style={[styles.tvTitle, { fontSize: n(17), lineHeight: n(22) }]}>Idioma do aplicativo</AppText>
             </View>
             <AppText style={[styles.muted, { fontSize: n(10), lineHeight: n(14), paddingHorizontal: n(13), marginTop: n(1), marginBottom: n(9) }]}>
@@ -102,7 +102,7 @@ export function LanguagePicker({ tv, scale = 1, onClose }: { tv: boolean; scale?
                     <AppText style={[styles.optionLabel, { fontSize: n(13), lineHeight: n(17) }, isFocused && styles.darkText]}>{option.label}</AppText>
                     <AppText style={[{ fontSize: n(9), lineHeight: n(12) }, isFocused ? styles.darkSub : styles.muted]}>{option.tvSub}</AppText>
                   </View>
-                  {selected ? <AppIcon name="check" size={n(14)} strokeWidth={2.4} color={isFocused ? "#070B14" : "#00D7FF"} /> : null}
+                  {selected ? <AppIcon name="check" size={n(14)} strokeWidth={2.4} color={isFocused ? "#070B14" : "#7FB2FF"} /> : null}
                 </TVFocusable>
               );
             })}
@@ -136,7 +136,7 @@ export function LanguagePicker({ tv, scale = 1, onClose }: { tv: boolean; scale?
                   <AppText style={styles.sheetOptionLabel}>{option.label}</AppText>
                   <AppText style={styles.sheetOptionSub}>{option.phoneSub}</AppText>
                 </View>
-                {selected ? <AppIcon name="check" size={22} strokeWidth={2.4} color="#00D7FF" /> : null}
+                {selected ? <AppIcon name="check" size={22} strokeWidth={2.4} color="#7FB2FF" /> : null}
               </TVFocusable>
             );
           })}

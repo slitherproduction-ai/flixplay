@@ -1,5 +1,4 @@
 import { Ionicons } from "@expo/vector-icons";
-import { LinearGradient } from "expo-linear-gradient";
 import type { ReactNode } from "react";
 import { StyleSheet, View, type StyleProp, type ViewStyle } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -17,19 +16,12 @@ import { useTVMode } from "@/hooks/use-tv-mode";
  */
 
 /** Brilho de marca no topo da tela. Fica atrás do conteúdo e não recebe toques. */
-export function PremiumBackdrop({ height = 420 }: { height?: number }) {
-  const insets = useSafeAreaInsets();
-  // Na TV o fundo é liso: o brilho atrás de cartões transparentes deixava tudo turvo.
-  const tvMode = useTVMode();
-  if (tvMode) return null;
-  return (
-    <LinearGradient
-      pointerEvents="none"
-      colors={["rgba(20,125,255,0.22)", "rgba(0,215,255,0.06)", "rgba(7,11,20,0)"]}
-      locations={[0, 0.4, 1]}
-      style={[premium.glow, { height: height + insets.top }]}
-    />
-  );
+/**
+ * Fundo das telas de Ajustes. Redesign autoral: liso, sem o brilho colorido
+ * de antes (a altura continua aceita para não mudar quem chama).
+ */
+export function PremiumBackdrop(_props: { height?: number }) {
+  return null;
 }
 
 /** Barra superior: Voltar circular, título centralizado e ação opcional à direita. */
@@ -240,19 +232,19 @@ export const premium = StyleSheet.create({
   topSpacer: { width: 42 },
 
   heading: { alignItems: "center", gap: 6, paddingTop: 2, paddingBottom: 2 },
-  headingIcon: { width: 56, height: 56, alignItems: "center", justifyContent: "center", marginBottom: 4, borderRadius: 18, borderWidth: 1, borderColor: "rgba(0,215,255,0.22)", backgroundColor: "rgba(20,125,255,0.14)" },
+  headingIcon: { width: 56, height: 56, alignItems: "center", justifyContent: "center", marginBottom: 4, borderRadius: 18, borderWidth: 1, borderColor: "rgba(127,178,255,0.22)", backgroundColor: "rgba(47,123,255,0.14)" },
   headingTitle: { textAlign: "center", fontFamily: "Inter_700Bold", fontSize: 28, lineHeight: 34, letterSpacing: -0.8, color: Colors.text },
   headingSubtitle: { maxWidth: 460, textAlign: "center", fontSize: 13, lineHeight: 19, color: Colors.muted },
 
-  card: { gap: 14, padding: 16, borderRadius: 20, borderWidth: 1, borderColor: "rgba(0,215,255,0.18)", backgroundColor: "rgba(20,125,255,0.08)" },
+  card: { gap: 14, padding: 16, borderRadius: 20, borderWidth: 1, borderColor: "rgba(127,178,255,0.18)", backgroundColor: "rgba(47,123,255,0.08)" },
   groupLabelRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginBottom: -8, paddingHorizontal: 4 },
   groupLabel: { fontFamily: "Inter_700Bold", fontSize: 11, letterSpacing: 1.1, color: Colors.muted },
   group: { overflow: "hidden", borderRadius: 16, borderWidth: 1, borderColor: "rgba(190,222,255,0.10)", backgroundColor: "rgba(13,20,34,0.72)" },
   dividerTop: { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: "rgba(190,222,255,0.14)" },
   row: { minHeight: 56, flexDirection: "row", alignItems: "center", gap: 12, paddingHorizontal: 14, paddingVertical: 10 },
-  rowFocused: { borderWidth: 2, borderColor: Colors.blueBright, backgroundColor: "rgba(0,215,255,0.08)", transform: [{ scale: 1 }] },
+  rowFocused: { borderWidth: 2, borderColor: Colors.blueBright, backgroundColor: "rgba(127,178,255,0.08)", transform: [{ scale: 1 }] },
   rowPressed: { backgroundColor: "rgba(255,255,255,0.05)" },
-  rowIcon: { width: 34, height: 34, alignItems: "center", justifyContent: "center", borderRadius: 10, backgroundColor: "rgba(0,215,255,0.10)" },
+  rowIcon: { width: 34, height: 34, alignItems: "center", justifyContent: "center", borderRadius: 10, backgroundColor: "rgba(127,178,255,0.10)" },
   rowIconDestructive: { backgroundColor: "rgba(229,9,20,0.12)" },
   rowCopy: { flex: 1, minWidth: 0, gap: 2 },
   rowTitle: { fontFamily: "Inter_600SemiBold", fontSize: 14, color: Colors.text },

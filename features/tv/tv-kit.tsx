@@ -21,7 +21,7 @@ export const TV = {
   soft: "#C9D2E0",
   muted: "#A9B4C7",
   dim: "#8894A8",
-  accent: "#00D7FF",
+  accent: "#7FB2FF",
   primary: "#147DFF",
   success: "#16C784",
   warning: "#F5B83D",

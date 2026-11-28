@@ -163,7 +163,7 @@ export function WelcomeBack({ server, tvMode }: { server: ServerProfile; tvMode:
           <Svg width={ring} height={ring} viewBox={`0 0 ${VIEW} ${VIEW}`} style={layer}>
             <Circle cx={VIEW / 2} cy={VIEW / 2} r={R} fill="none" stroke="#10213A" strokeWidth={1.5} />
             <AnimatedCircle
-              cx={VIEW / 2} cy={VIEW / 2} r={R} fill="none" stroke="#00D7FF" strokeWidth={3} strokeLinecap="round"
+              cx={VIEW / 2} cy={VIEW / 2} r={R} fill="none" stroke="#7FB2FF" strokeWidth={3} strokeLinecap="round"
               strokeDasharray={`${C} ${C}`}
               strokeDashoffset={progress.interpolate({ inputRange: [0, 1], outputRange: [C, 0] })}
               transform={`rotate(-90 ${VIEW / 2} ${VIEW / 2})`}
@@ -178,7 +178,7 @@ export function WelcomeBack({ server, tvMode }: { server: ServerProfile; tvMode:
             <Svg width={ring} height={ring} viewBox={`0 0 ${VIEW} ${VIEW}`}>
               <Defs>
                 <SvgGradient id="welcomeComet" x1="0" y1="0" x2="1" y2="0">
-                  <Stop offset="0" stopColor="#00D7FF" stopOpacity={0} />
+                  <Stop offset="0" stopColor="#7FB2FF" stopOpacity={0} />
                   <Stop offset="1" stopColor="#7FEBFF" stopOpacity={1} />
                 </SvgGradient>
               </Defs>
@@ -212,7 +212,7 @@ export function WelcomeBack({ server, tvMode }: { server: ServerProfile; tvMode:
             {[0, 1, 2].map((i) => (
               <View
                 key={i}
-                style={{ height: n(4.5), borderRadius: n(3), width: i === stage ? n(25) : n(4.5), backgroundColor: i < stage || stage === 3 ? "#00D7FF" : i === stage ? "#7FEBFF" : "#24344D" }}
+                style={{ height: n(4.5), borderRadius: n(3), width: i === stage ? n(25) : n(4.5), backgroundColor: i < stage || stage === 3 ? "#7FB2FF" : i === stage ? "#7FEBFF" : "#24344D" }}
               />
             ))}
           </View>
@@ -232,12 +232,12 @@ const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: "#070B14" },
   veil: { backgroundColor: "rgba(4,8,15,0.55)" },
   center: { flex: 1, alignItems: "center", justifyContent: "center" },
-  halo: { position: "absolute", backgroundColor: "rgba(0,215,255,0.16)" },
+  halo: { position: "absolute", backgroundColor: "rgba(127,178,255,0.16)" },
   copy: { alignItems: "center" },
-  greeting: { fontFamily: "Inter_600SemiBold", color: "#00D7FF", letterSpacing: 0.3, textAlign: "center" },
+  greeting: { fontFamily: "Inter_600SemiBold", color: "#7FB2FF", letterSpacing: 0.3, textAlign: "center" },
   title: { fontFamily: "Inter_700Bold", color: "#F4F8FF", letterSpacing: -0.8, textAlign: "center" },
   chip: { flexDirection: "row", alignItems: "center", backgroundColor: "rgba(11,26,46,0.8)", borderWidth: 1, borderColor: "#1E3654" },
-  initial: { alignItems: "center", justifyContent: "center", backgroundColor: "#00D7FF" },
+  initial: { alignItems: "center", justifyContent: "center", backgroundColor: "#7FB2FF" },
   initialText: { fontFamily: "Inter_700Bold", color: "#04080F" },
   listName: { fontFamily: "Inter_600SemiBold", color: "#F4F8FF" },
   dot: { backgroundColor: "#4A5A73" },

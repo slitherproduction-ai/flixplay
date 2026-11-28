@@ -113,7 +113,7 @@ const styles = StyleSheet.create({
   tvDivider: { borderTopWidth: 2, borderTopColor: TvTone.divider },
   tvSegment: { flexDirection: "row", gap: 6 },
   tvOption: { minWidth: 56, height: 32, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 4, paddingHorizontal: 12, borderRadius: 16, borderWidth: 2, borderColor: "transparent" },
-  tvOptionSelected: { backgroundColor: "rgba(0,215,255,0.14)" },
+  tvOptionSelected: { backgroundColor: "rgba(127,178,255,0.14)" },
   tvOptionText: { fontFamily: "Inter_600SemiBold", fontSize: 12, color: Colors.muted },
   tvOptionTextSelected: { fontFamily: "Inter_700Bold", color: Colors.blueBright },
 });

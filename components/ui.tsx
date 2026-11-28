@@ -555,7 +555,7 @@ export function HorizontalScroller({ children }: { children: React.ReactNode }) 
 export function EmptyState({ title, body }: { title: string; body: string }) {
   return (
     <View style={styles.emptyState}>
-      <LinearGradient colors={["rgba(0,215,255,0.16)", "rgba(20,125,255,0.04)"]} style={styles.emptyIcon}>
+      <LinearGradient colors={["rgba(127,178,255,0.16)", "rgba(47,123,255,0.04)"]} style={styles.emptyIcon}>
         <Ionicons name="film-outline" size={24} color={Colors.blueBright} />
       </LinearGradient>
       <AppText style={styles.emptyTitle}>{title}</AppText>
@@ -622,13 +622,13 @@ export const styles = StyleSheet.create({
     marginBottom: 2,
     borderRadius: Radii.pill,
     borderWidth: 1,
-    borderColor: "rgba(0,215,255,0.22)",
-    backgroundColor: "rgba(0,215,255,0.06)",
+    borderColor: "rgba(127,178,255,0.22)",
+    backgroundColor: "rgba(127,178,255,0.06)",
   },
   seeAllFocused: {
     borderWidth: 2,
     borderColor: Colors.blueBright,
-    backgroundColor: "rgba(0,215,255,0.18)",
+    backgroundColor: "rgba(127,178,255,0.18)",
     transform: [{ scale: 1.05 }],
   },
   seeAllText: {

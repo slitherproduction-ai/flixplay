@@ -215,6 +215,6 @@ const styles = StyleSheet.create({
   // Foco visível no controle remoto (TV): o aviso abre sozinho e precisa ser legível.
   primaryFocused: { borderWidth: 2, borderColor: Colors.blueBright, transform: [{ scale: 1.04 }] },
   secondaryFocused: { borderWidth: 2, borderColor: Colors.blueBright, backgroundColor: "rgba(255,255,255,0.14)", transform: [{ scale: 1.04 }] },
-  linkFocused: { borderRadius: 8, backgroundColor: "rgba(0,215,255,0.12)" },
+  linkFocused: { borderRadius: 8, backgroundColor: "rgba(127,178,255,0.12)" },
   disabled: { opacity: 0.55 },
 });

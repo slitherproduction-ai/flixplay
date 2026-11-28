@@ -288,7 +288,7 @@ const styles = StyleSheet.create({
     width: 280,
     height: 280,
     borderRadius: 140,
-    backgroundColor: "rgba(20, 125, 255, 0.07)",
+    backgroundColor: "rgba(47,123,255, 0.07)",
   },
   // The field is part of the virtualized header so Android never draws the
   // FlatList native surface above it.

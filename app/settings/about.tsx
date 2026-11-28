@@ -48,8 +48,15 @@ type VersionEntry = {
 
 const VERSION_HISTORY: VersionEntry[] = [
   {
-    version: "v2.17.83",
+    version: "v2.17.84",
     label: "Atual",
+    date: "2026.11",
+    changes: [
+      { tag: "Novidade", text: "Player ao vivo: o botão Fonte abre a lista de qualidades do canal (FHD, HD, SD…) para escolher. Na TV, o foco continua no botão depois da troca." },
+    ],
+  },
+  {
+    version: "v2.17.83",
     date: "2026.11",
     changes: [
       { tag: "Novidade", text: "DNS seguro (Ajustes › Player › Conexão): se a sua internet não encontrar o servidor da lista, o app descobre o endereço pelo Google, pela Cloudflare ou pelo Portal e conecta mesmo assim. A conexão continua saindo do seu aparelho." },

@@ -1,5 +1,10 @@
 /* Dicionário Português → English. Chave = texto exato em português (modelos com {0}, {1}…). Gerado a partir do código. */
 export const EN: Record<string, string> = {
+  "Continuar de onde parou": "Continue where you left off",
+  "Dica": "Tip",
+  "Boa noite": "Good evening",
+  "Boa tarde": "Good afternoon",
+  "Bom dia": "Good morning",
   "Endereço do servidor": "Server address",
   "Informe o host Xtream com a porta, o usuário e a senha.": "Enter the Xtream host with the port, the username and the password.",
   "Entre na sua lista": "Sign in to your list",

@@ -1,5 +1,11 @@
 /* Dicionário Português → English. Chave = texto exato em português (modelos com {0}, {1}…). Gerado a partir do código. */
 export const EN: Record<string, string> = {
+  "Em uso · ": "In use · ",
+  "Suas listas · {0}": "Your lists · {0}",
+  "Lista em uso": "List in use",
+  "{0} de {1} conexões": "{0} of {1} connections",
+  "Válida até {0}": "Valid until {0}",
+  "Preferências": "Preferences",
   "Tablet": "Tablet",
   "Smartphone": "Smartphone",
   "Suporte": "Support",

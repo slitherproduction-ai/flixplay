@@ -21,18 +21,18 @@ import { showDialog } from "@/components/app-dialog";
 
 /** Cores das superfícies da TV: níveis por tom, sem bordas. */
 export const TvTone = {
-  rail: "#0A101C",
-  surface: "#0E1524",
-  surfaceHigh: "#1A2438",
-  divider: "#141F33",
-  ring: "#F4F8FF",
+  rail: "#080B11",
+  surface: "#10151F",
+  surfaceHigh: "rgba(238,242,248,0.10)",
+  divider: "rgba(238,242,248,0.10)",
+  ring: "rgba(238,242,248,0.55)",
   danger: "#FF8A8A",
 } as const;
 
-/** Foco único da TV: anel claro, fundo mais claro e nenhum aumento. */
+/** Foco único da TV (redesign autoral): contorno fino e fundo levemente claro, sem aumento. */
 export const tvFocus = StyleSheet.create({
-  ring: { borderWidth: 2, borderColor: TvTone.ring, backgroundColor: TvTone.surfaceHigh, transform: [] },
-  ringOnly: { borderWidth: 2, borderColor: TvTone.ring, transform: [] },
+  ring: { borderWidth: 1.5, borderColor: TvTone.ring, backgroundColor: TvTone.surfaceHigh, transform: [] },
+  ringOnly: { borderWidth: 1.5, borderColor: TvTone.ring, transform: [] },
 });
 
 export type TvSettingsSection = "lists" | "player" | "parental" | "categories" | "diagnostics" | "about";
@@ -86,7 +86,7 @@ export function TvSettingsShell({ current, children }: { current: TvSettingsSect
     <ShellContext.Provider value>
       <View style={styles.root}>
         <View style={styles.rail} accessibilityRole="menu">
-          <AppText style={styles.railTitle}>AJUSTES</AppText>
+          <AppText style={styles.railTitle}>Ajustes</AppText>
           {ITEMS.map((item) => {
             const active = item.key === current;
             return (
@@ -100,6 +100,7 @@ export function TvSettingsShell({ current, children }: { current: TvSettingsSect
                 focusStyle={tvFocus.ring}
                 style={[styles.railItem, active && styles.railItemActive]}
               >
+                {active ? <View style={styles.railMarker} /> : null}
                 <Ionicons name={item.icon} size={17} color={active ? Colors.text : Colors.muted} />
                 <AppText numberOfLines={1} style={[styles.railLabel, active && styles.railLabelActive]}>{item.label}</AppText>
               </TVFocusable>
@@ -125,10 +126,11 @@ export function TvSettingsShell({ current, children }: { current: TvSettingsSect
 
 const styles = StyleSheet.create({
   root: { flex: 1, flexDirection: "row", backgroundColor: Colors.background },
-  rail: { width: 236, paddingTop: 34, paddingBottom: 24, paddingHorizontal: 16, gap: 3, backgroundColor: TvTone.rail },
-  railTitle: { paddingHorizontal: 12, paddingBottom: 14, fontFamily: "Inter_700Bold", fontSize: 10, letterSpacing: 1.8, color: Colors.muted },
-  railItem: { minHeight: 38, flexDirection: "row", alignItems: "center", gap: 10, paddingHorizontal: 12, borderRadius: 10, borderWidth: 2, borderColor: "transparent" },
-  railItemActive: { backgroundColor: TvTone.surfaceHigh },
+  rail: { width: 236, paddingTop: 34, paddingBottom: 24, paddingHorizontal: 16, gap: 3, backgroundColor: TvTone.rail, borderRightWidth: StyleSheet.hairlineWidth, borderRightColor: TvTone.divider },
+  railTitle: { paddingHorizontal: 12, paddingBottom: 16, fontFamily: "Inter_700Bold", fontSize: 18, letterSpacing: -0.3, color: Colors.text },
+  railItem: { minHeight: 38, flexDirection: "row", alignItems: "center", gap: 10, paddingHorizontal: 12, borderRadius: 10, borderWidth: 1.5, borderColor: "transparent" },
+  railItemActive: { backgroundColor: "rgba(238,242,248,0.05)" },
+  railMarker: { position: "absolute", left: -1, top: 10, bottom: 10, width: 3, borderRadius: 2, backgroundColor: Colors.text },
   railLabel: { flex: 1, fontFamily: "Inter_500Medium", fontSize: 13, color: Colors.muted },
   railLabelActive: { fontFamily: "Inter_700Bold", color: Colors.text },
   railDanger: { color: TvTone.danger, fontFamily: "Inter_600SemiBold" },

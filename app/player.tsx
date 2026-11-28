@@ -112,7 +112,7 @@ function formatRemaining(current: number, total: number): string {
   return `-${h}:${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
 }
 
-type Panel = "audio" | "subtitles" | "speed" | "ratio" | null;
+type Panel = "audio" | "subtitles" | "speed" | "ratio" | "quality" | null;
 type ActivePanel = Exclude<Panel, null>;
 
 
@@ -1410,13 +1410,19 @@ export default function PlayerScreen() {
     [allChannels, isCategoryBlocked, isContentBlocked, player, playerPreferences.streamPreference, requestHeaders, router, showControlsWithTimer],
   );
   switchChannelRef.current = handleSwitchChannel;
-  const handleCycleSource = useCallback(() => {
-    const sources = qualitySourcesRef.current;
-    if (sources.length < 2) return;
-    const index = sources.findIndex((source) => source.id === id);
-    handleSwitchChannel(sources[(index + 1) % sources.length].id);
+  // "Fonte" abre a lista de qualidades do canal; escolher troca e devolve o
+  // foco ao botão Fonte (na TV), em vez de voltar para Reproduzir/Pausar.
+  const sourcePillRef = useRef<TVFocusableHandle>(null);
+  const handleOpenSources = useCallback(() => {
+    if (qualitySourcesRef.current.length < 2) return;
+    handlePanel("quality");
+  }, [handlePanel]);
+  const handleSelectQuality = useCallback((sourceId: string) => {
+    if (sourceId !== id) handleSwitchChannel(sourceId);
+    setPanel(null);
     showControlsWithTimer();
-  }, [handleSwitchChannel, id, showControlsWithTimer]);
+    if (tvMode) setTimeout(() => sourcePillRef.current?.focus(), 60);
+  }, [handleSwitchChannel, id, showControlsWithTimer, tvMode]);
 
   const switchAuthorizedChannel = useCallback(() => {
     const channelId = pendingProtectedChannelId;
@@ -1890,8 +1896,8 @@ export default function PlayerScreen() {
                 {sourceLabel ? (
                   <TVFocusable
                     accessibilityRole="button"
-                    accessibilityLabel={`Fonte do canal: ${sourceLabel}. Trocar de fonte`}
-                    onPress={handleCycleSource}
+                    accessibilityLabel={`Fonte do canal: ${sourceLabel}. Escolher qualidade`}
+                    onPress={handleOpenSources}
                     style={({ pressed }) => [styles.phonePill, pressed && styles.pressed]}
                   >
                     <AppIcon name="live" size={15} color={Colors.white} />
@@ -1912,7 +1918,8 @@ export default function PlayerScreen() {
                 onCycleRatio={handleCycleRatio}
                 ratioLabel={selectedRatio.label}
                 sourceLabel={sourceLabel}
-                onCycleSource={handleCycleSource}
+                sourcePillRef={sourcePillRef}
+                onOpenSources={handleOpenSources}
                 favorite={isCurrentChannelFavorite}
                 onToggleFavorite={handleToggleChannelFavorite}
                 protectedContent={isCurrentContentBlocked}
@@ -1933,6 +1940,9 @@ export default function PlayerScreen() {
             onCancelNextEpisode={handleCancelNextEpisode}
             onSelectAudio={handleSelectAudio}
             onSelectSubtitle={handleSelectSubtitle}
+            qualityOptions={qualitySources}
+            currentQualityId={id}
+            onSelectQuality={handleSelectQuality}
             onSelectSpeed={handleSelectSpeed}
             onSelectRatio={handleSelectRatio}
             onTimelineFocus={handleTimelineFocus}
@@ -2206,7 +2216,8 @@ function TvTransportRow({
   onCycleRatio,
   ratioLabel,
   sourceLabel,
-  onCycleSource,
+  sourcePillRef,
+  onOpenSources,
   favorite,
   onToggleFavorite,
   protectedContent,
@@ -2224,7 +2235,8 @@ function TvTransportRow({
   onCycleRatio: () => void;
   ratioLabel: string;
   sourceLabel: string | null;
-  onCycleSource: () => void;
+  sourcePillRef: Ref<TVFocusableHandle>;
+  onOpenSources: () => void;
   favorite: boolean;
   onToggleFavorite: () => void;
   protectedContent: boolean;
@@ -2257,7 +2269,7 @@ function TvTransportRow({
       <TvPill ref={topControlsRef} appIcon="tracks" label="Áudio e legendas" accessibilityLabel="Faixas de áudio e legendas" onPress={onOpenTracks} />
       <TvPill appIcon="ratio" label={ratioLabel} accessibilityLabel={`Proporção de tela: ${ratioLabel}`} onPress={onCycleRatio} />
       {isLive && sourceLabel ? (
-        <TvPill appIcon="live" label={sourceLabel} accessibilityLabel={`Fonte do canal: ${sourceLabel}. Trocar de fonte`} onPress={onCycleSource} />
+        <TvPill ref={sourcePillRef} appIcon="live" label={sourceLabel} accessibilityLabel={`Fonte do canal: ${sourceLabel}. Escolher qualidade`} onPress={onOpenSources} />
       ) : null}
       {isLive ? (
         <TvPill
@@ -2577,6 +2589,9 @@ function PlayerBottomPanel({
   onSelectSubtitle,
   onSelectSpeed,
   onSelectRatio,
+  qualityOptions,
+  currentQualityId,
+  onSelectQuality,
   onTimelineFocus,
 }: {
   title: string;
@@ -2598,6 +2613,9 @@ function PlayerBottomPanel({
   nextEpg: EpgProgram | null;
   /** Número e grupo do canal ("102 · Esportes"). */
   liveMeta: string;
+  qualityOptions: { id: string; label: string }[];
+  currentQualityId: string;
+  onSelectQuality: (id: string) => void;
   /** "termina às 22:12" (filmes e episódios). */
   endsAt: string | null;
   /** Faixa de controles sob a barra de tempo (TV) ou ações do ao vivo (celular). */
@@ -2789,6 +2807,9 @@ function PlayerBottomPanel({
           onSelectSubtitle={onSelectSubtitle}
           onSelectSpeed={onSelectSpeed}
           onSelectRatio={onSelectRatio}
+          qualityOptions={qualityOptions}
+          currentQualityId={currentQualityId}
+          onSelectQuality={onSelectQuality}
         />
       ) : null}
     </View>
@@ -2807,6 +2828,9 @@ type ActivePanelSectionProps = {
   onSelectSubtitle: (o: SubtitleTrack | null) => void;
   onSelectSpeed: (v: number) => void;
   onSelectRatio: (o: RatioOption) => void;
+  qualityOptions: { id: string; label: string }[];
+  currentQualityId: string;
+  onSelectQuality: (id: string) => void;
 };
 
 function trackKey(track: AudioTrack | SubtitleTrack): string {
@@ -2824,7 +2848,17 @@ function trackLabel(track: AudioTrack | SubtitleTrack): string {
 
 function ActivePanelSection(props: ActivePanelSectionProps) {
   const { panel, selectedAudio, selectedSubtitle, audioTracks, subtitleTracks, playbackRate, selectedRatio,
-    onSelectAudio, onSelectSubtitle, onSelectSpeed, onSelectRatio } = props;
+    onSelectAudio, onSelectSubtitle, onSelectSpeed, onSelectRatio, qualityOptions, currentQualityId, onSelectQuality } = props;
+
+  if (panel === "quality") {
+    return (
+      <OptionPanel title="Qualidade">
+        {qualityOptions.map((opt) => (
+          <OptionChip key={opt.id} label={opt.label} selected={opt.id === currentQualityId} preferred={opt.id === currentQualityId} onSelect={() => onSelectQuality(opt.id)} />
+        ))}
+      </OptionPanel>
+    );
+  }
 
   if (panel === "audio") {
     return (
@@ -2931,10 +2965,13 @@ function OptionPanel({
 function OptionChip({
   label,
   selected,
+  preferred = false,
   onSelect,
 }: {
   label: string;
   selected: boolean;
+  /** Na TV, o foco entra direto nesta opção quando o painel abre. */
+  preferred?: boolean;
   onSelect: () => void;
 }) {
   const handlePress = useCallback(() => {
@@ -2944,6 +2981,7 @@ function OptionChip({
   return (
     <TVFocusable
       accessibilityRole="button"
+      hasTVPreferredFocus={preferred}
       onPress={handlePress}
       style={[styles.optionValue, selected && styles.optionValueSelected]}
     >

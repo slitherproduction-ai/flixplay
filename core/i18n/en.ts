@@ -1,5 +1,8 @@
 /* Dicionário Português → English. Chave = texto exato em português (modelos com {0}, {1}…). Gerado a partir do código. */
 export const EN: Record<string, string> = {
+  "Busca": "Search",
+  "Resultados para \"{0}\"": "Results for \"{0}\"",
+  "Resultados para \"{0}\" · com {1}": "Results for \"{0}\" · with {1}",
   "Elenco": "Cast",
   "Detalhes": "Details",
   "Termina às {0}": "Ends at {0}",

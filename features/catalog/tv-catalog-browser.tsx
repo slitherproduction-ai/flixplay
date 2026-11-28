@@ -505,9 +505,9 @@ export function TvCatalogBrowser({
 
   const eyebrow = selectedKey === SEARCH_KEY
     ? (submittedQuery
-      ? `RESULTADOS PARA "${submittedQuery.toLocaleUpperCase("pt-BR")}"${searchPerson ? `   •   COM ${searchPerson.toLocaleUpperCase("pt-BR")}` : ""}`
-      : "BUSCA")
-    : selectedCategory.name.toLocaleUpperCase("pt-BR");
+      ? `Resultados para "${submittedQuery}"${searchPerson ? ` · com ${searchPerson}` : ""}`
+      : "Busca")
+    : selectedCategory.name;
 
   const renderCategory = useCallback(({ item, index }: { item: CategoryRow; index: number }) => (
     <CategoryRowItem
@@ -586,7 +586,7 @@ export function TvCatalogBrowser({
 
       <View style={[styles.body, { paddingHorizontal: sidePadding, gap: panelGap }]}>
         <View style={[styles.panel, { width: panelWidth }]}>
-          <AppText style={styles.panelTitle}>CATEGORIAS</AppText>
+          <AppText style={styles.panelTitle}>Categorias</AppText>
           <FlatList
             data={categories}
             keyExtractor={(item) => item.key}
@@ -667,22 +667,22 @@ const styles = StyleSheet.create({
   body: { flex: 1, flexDirection: "row" },
   // Trilho das categorias: superfície única, sem moldura (TvTone.rail).
   panel: { paddingTop: 10, paddingHorizontal: 6, borderTopLeftRadius: 14, borderTopRightRadius: 14, backgroundColor: "rgba(10,16,28,0.92)" },
-  panelTitle: { marginBottom: 6, paddingHorizontal: 8, fontFamily: "Inter_700Bold", fontSize: 9, letterSpacing: 1.3, color: Colors.muted },
+  panelTitle: { marginBottom: 6, paddingHorizontal: 8, fontFamily: "Inter_500Medium", fontSize: 11, color: Colors.muted },
   panelList: { gap: 2, paddingBottom: 24 },
   categoryRow: { minHeight: 26, flexDirection: "row", alignItems: "center", gap: 7, paddingLeft: 10, paddingRight: 8, borderRadius: 7, borderWidth: 1, borderColor: "transparent" },
   // Selecionada = fundo elevado + ponto ciano; em foco = pílula clara (a
   // mesma regra do menu da Início e dos Ajustes).
-  categoryRowSelected: { backgroundColor: "#1A2438" },
-  categoryFocused: { backgroundColor: "#F4F8FF", borderColor: "#F4F8FF", transform: [{ scale: 1 }] },
+  categoryRowSelected: { backgroundColor: "rgba(238,242,248,0.05)" },
+  categoryFocused: { backgroundColor: "rgba(238,242,248,0.10)", borderColor: "rgba(238,242,248,0.55)", transform: [{ scale: 1 }] },
   categoryDot: { width: 5, height: 5, borderRadius: 3, marginRight: 1, backgroundColor: "transparent" },
-  categoryDotSelected: { backgroundColor: Colors.blueBright },
-  categoryDotFocused: { backgroundColor: Colors.background },
-  categoryMarker: { position: "absolute", left: 0, top: 6, bottom: 6, width: 2, borderRadius: 1, backgroundColor: Colors.blueBright },
+  categoryDotSelected: { backgroundColor: Colors.text },
+  categoryDotFocused: { backgroundColor: Colors.text },
+  categoryMarker: { position: "absolute", left: 0, top: 6, bottom: 6, width: 3, borderRadius: 2, backgroundColor: Colors.text },
   categoryName: { flex: 1, fontSize: 11, color: "#C9D3E3" },
   categoryNameSelected: { fontFamily: "Inter_600SemiBold", color: Colors.text },
   categoryCount: { fontSize: 9, color: Colors.muted },
   categoryCountSelected: { color: "#9AA6BD" },
-  categoryTextFocused: { fontFamily: "Inter_600SemiBold", color: Colors.background },
+  categoryTextFocused: { fontFamily: "Inter_600SemiBold", color: Colors.text },
   categoryPressed: { opacity: 0.7 },
   // Tablet (toque): alvos de 40 dp e texto maior.
   touchCategoryRow: { minHeight: 40, borderRadius: 9 },
@@ -695,13 +695,13 @@ const styles = StyleSheet.create({
   touchPosterMeta: { marginTop: 2, fontSize: 10, color: Colors.muted },
 
   gridArea: { flex: 1, minWidth: 0 },
-  eyebrow: { marginTop: 2, marginBottom: 10, fontFamily: "Inter_700Bold", fontSize: 9, letterSpacing: 1.3, color: Colors.blueBright },
+  eyebrow: { marginTop: 2, marginBottom: 10, fontFamily: "Inter_500Medium", fontSize: 11, color: Colors.muted },
   searchBox: { flexDirection: "row", alignItems: "center", gap: 8, height: 36, marginBottom: 12, paddingHorizontal: 12, borderRadius: 10, borderWidth: 1, borderColor: "rgba(127,178,255,0.28)", backgroundColor: "rgba(13,20,34,0.9)" },
   searchInput: { flex: 1, height: 36, paddingVertical: 0, fontFamily: "Inter_500Medium", fontSize: 12, color: Colors.text },
   gridContent: { paddingTop: 8, paddingHorizontal: 8 },
   poster: { overflow: "hidden", borderRadius: 9, borderWidth: 1, borderColor: "rgba(190,222,255,0.10)", backgroundColor: Colors.backgroundRaised },
   // Foco do pôster: anel branco + leve ampliação (branco = onde estou).
-  posterFocused: { borderWidth: 2, borderColor: "#FFFFFF", transform: [{ scale: 1.06 }] },
+  posterFocused: { borderWidth: 1.5, borderColor: "rgba(238,242,248,0.85)", transform: [{ scale: 1.03 }] },
   posterFallback: { ...StyleSheet.absoluteFill, alignItems: "center", justifyContent: "center", padding: 8 },
   posterFallbackText: { textAlign: "center", fontFamily: "Inter_600SemiBold", fontSize: 10, color: Colors.muted },
   posterQuality: { position: "absolute", top: 5, right: 5, paddingHorizontal: 4, paddingVertical: 1, borderRadius: 3, backgroundColor: "rgba(7,11,20,0.78)" },
@@ -711,6 +711,6 @@ const styles = StyleSheet.create({
   footer: { height: 46, marginBottom: 6, paddingHorizontal: 8, gap: 4, justifyContent: "center" },
   footerTitle: { fontFamily: "Inter_700Bold", fontSize: 18, lineHeight: 22, letterSpacing: -0.3, color: Colors.text },
   footerRow: { flexDirection: "row", alignItems: "center", gap: 5 },
-  footerMeta: { flex: 1, fontSize: 11, color: "#C9D2E3" },
-  footerCount: { fontSize: 10, color: "#9AA6BD" },
+  footerMeta: { flex: 1, fontSize: 11, color: "#B8C1CE" },
+  footerCount: { fontSize: 10, color: Colors.muted },
 });

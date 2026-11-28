@@ -1,5 +1,8 @@
 /* Dicionário Português → English. Chave = texto exato em português (modelos com {0}, {1}…). Gerado a partir do código. */
 export const EN: Record<string, string> = {
+  "Endereço do servidor": "Server address",
+  "Informe o host Xtream com a porta, o usuário e a senha.": "Enter the Xtream host with the port, the username and the password.",
+  "Entre na sua lista": "Sign in to your list",
   "Em uso · ": "In use · ",
   "Suas listas · {0}": "Your lists · {0}",
   "Lista em uso": "List in use",

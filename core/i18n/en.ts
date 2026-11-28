@@ -1,5 +1,8 @@
 /* Dicionário Português → English. Chave = texto exato em português (modelos com {0}, {1}…). Gerado a partir do código. */
 export const EN: Record<string, string> = {
+  "Elenco": "Cast",
+  "Detalhes": "Details",
+  "Termina às {0}": "Ends at {0}",
   "Destaque ELVANOQ": "ELVANOQ highlight",
   "Continue assistindo": "Continue watching",
   "Mais bem avaliado": "Top rated",

@@ -52,7 +52,7 @@ export function TvCategoryPanel({
               focusStyle={styles.categoryRowFocused}
             >
               {selected ? <View style={styles.categoryMarker} /> : null}
-              <AppText numberOfLines={1} style={[styles.categoryLabel, selected && styles.categoryLabelSelected]}>{item}</AppText>
+              <AppText numberOfLines={2} style={[styles.categoryLabel, selected && styles.categoryLabelSelected]}>{item}</AppText>
               <AppText style={styles.categoryCount}>{categoryCounts.get(item) ?? 0}</AppText>
             </TVFocusable>
           );
@@ -221,7 +221,8 @@ const styles = StyleSheet.create({
   categoryRowSelected: {},
   categoryMarker: { position: "absolute", left: 0, top: 8.5, width: 2, height: 13, borderRadius: 1, backgroundColor: Colors.text },
   categoryRowFocused: { backgroundColor: "rgba(238,242,248,0.10)", borderWidth: 1, borderColor: "rgba(238,242,248,0.55)", transform: [{ scale: 1 }] },
-  categoryLabel: { flex: 1, color: "#B8C1CE", fontFamily: "Inter_400Regular", fontSize: 12 },
+  // Nomes longos em até 2 linhas (antes cortavam).
+  categoryLabel: { flex: 1, color: "#B8C1CE", fontFamily: "Inter_400Regular", fontSize: 11, lineHeight: 13 },
   categoryLabelSelected: { color: Colors.text, fontFamily: "Inter_600SemiBold" },
   categoryCount: { color: "#6B7585", fontFamily: "Inter_500Medium", fontSize: 10, fontVariant: ["tabular-nums"] },
   preview: { overflow: "hidden" },

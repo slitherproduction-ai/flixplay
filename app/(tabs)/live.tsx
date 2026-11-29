@@ -193,7 +193,7 @@ function ListChannelRow({ channel, isFavorite, tvMode, onPress, onLongPress, onF
           <View style={styles.channelDetails}>
             <View style={styles.channelTitleRow}>
               {!tvMode ? <AppText style={styles.channelNumber}>{channel.number}</AppText> : null}
-              <AppText numberOfLines={1} style={[styles.channelTitle, tvMode && styles.tvChannelTitle]}>{channel.groupName ?? channel.name}</AppText>
+              <AppText numberOfLines={tvMode ? 2 : 1} style={[styles.channelTitle, tvMode && styles.tvChannelTitle]}>{channel.groupName ?? channel.name}</AppText>
               {channel.sourceIds ? <AppText numberOfLines={1} style={[styles.sourceCount, tvMode && styles.tvSourceCount]}>{`${channel.sourceIds.length} fontes`}</AppText> : null}
 
             </View>
@@ -1110,7 +1110,7 @@ const styles = StyleSheet.create({
   // Exact TV guide scale: compact enough for six-or-more visible channels,
   // while preserving a calm viewing distance on a 720p or 1080p panel.
   // TV/Fire TV: compact channel rows, matching the requested 12 px hierarchy.
-  tvChannelTitle: { flex: 1, fontFamily: "Inter_600SemiBold", fontSize: 12, lineHeight: 15 },
+  tvChannelTitle: { flex: 1, fontFamily: "Inter_600SemiBold", fontSize: 11, lineHeight: 13.5 },
   sourceCount: { fontFamily: "Inter_600SemiBold", fontSize: 11, color: Colors.muted },
   tvSourceCount: { fontFamily: "Inter_400Regular", fontSize: 10, lineHeight: 15, color: "#8C97A8" },
   liveBadge: {

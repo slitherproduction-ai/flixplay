@@ -1,5 +1,10 @@
 # Changelog
 
+## [2.17.85] — 2026-11-29
+
+- **TV igual ao canvas do redesign autoral** (medidas do canvas × 0,725 na tela de 960×540 dp): Início com destaque de 400, menu ícone + texto (Ajustes com texto), Assistir/Minha Lista, Continuar assistindo primeiro (cartões 181×101 com barra, título e "N min restantes") e Novidades depois; TV ao Vivo em três colunas com divisórias (busca compacta, totais, marcador, logo ou iniciais, número, coração), prévia com Ao vivo, "número · categoria", horários e guia com AGORA; Player com "● Ao vivo  101 · Grupo", programa atual e "A seguir", tempos embaixo da barra ("Termina às · −m:ss"), botões redondos sem fundo, pílulas translúcidas e "1x" (velocidade) nos filmes; Detalhes novos para TV (`features/details/tv-canvas-details.tsx`): fundo inteiro, meta "ano · gênero · duração · ★ nota", Versão em botões, Continuar com "restam N min" e barra, Termina às/Elenco, Recomendados para você, temporadas sublinhadas e episódios com "✓ Assistido"/"Restam N min"; Ajustes com menu do canvas (Idioma entre Categorias e Diagnóstico), Listas em duas colunas e Reprodução com botões de opção; Sobre nas medidas do canvas com "Voltar · Ajustes".
+- Build Android `20261103`.
+
 ## [2.17.83] — 2026-11-27
 
 - **DNS seguro / anti-bloqueio de DNS** (`services/dnsFallback.ts`; especificação em `claude/dns-alternativo.md` do Projeto). Quando a chamada Xtream falha por erro de rede no DNS do sistema, o app pergunta o IP ao Google (`https://8.8.8.8/resolve`), à Cloudflare (`https://1.1.1.1/dns-query`) e ao Portal (função `dns-resolve` do Supabase), repete pelo IP com o cabeçalho `Host` original e lembra do servidor por 6 h. Respostas de bloqueio (`0.0.0.0`, `127.x`) são descartadas. Só em `http://`; HTTPS segue como antes. Pedido do dono do servidor: nada passa por servidor de terceiros, a conexão continua saindo do aparelho (`services/xtream.ts`).

@@ -49,8 +49,15 @@ type VersionEntry = {
 
 const VERSION_HISTORY: VersionEntry[] = [
   {
-    version: "v2.17.84",
+    version: "v2.17.85",
     label: "Atual",
+    date: "2026.11",
+    changes: [
+      { tag: "Novidade", text: "Visual novo na TV, o mesmo de todas as versões: Início, TV ao Vivo, Player, Detalhes, Ajustes e Sobre com textos mais calmos e foco discreto." },
+    ],
+  },
+  {
+    version: "v2.17.84",
     date: "2026.11",
     changes: [
       { tag: "Novidade", text: "Player ao vivo: o botão Fonte abre a lista de qualidades do canal (FHD, HD, SD…) para escolher. Na TV, o foco continua no botão depois da troca." },
@@ -974,6 +981,7 @@ type CheckState = "idle" | "checking" | "done";
 const BACKDROP_TV = require("@/assets/images/brand/ELVANOQ_login_tv_backdrop_v5.jpg");
 const BACKDROP_MOBILE = require("@/assets/images/brand/ELVANOQ_login_mobile_backdrop_v5.jpg");
 const MARK = require("@/assets/images/brand/ELVANOQ_mark.png");
+const WORDMARK = require("@/assets/images/brand/ELVANOQ_wordmark_white_transparent.png");
 const A = { text: "#EEF2F8", sub: "#B8C1CE", muted: "#8C97A8", faint: "#7C8797", line: "rgba(238,242,248,0.10)", link: "#7FB2FF", ok: "#5EE0A8", bg: "#080B11" };
 
 /** "2026.11" → "novembro de 2026" (no idioma do app). */
@@ -1054,47 +1062,48 @@ export default function AboutScreen() {
 
   const device = tvMode ? "Android TV" : isTablet ? "Tablet" : "Smartphone";
 
+  const st = tvMode ? tvStyles : styles;
   const hero = (
-    <View style={styles.hero}>
-      <View style={styles.identity}>
-        <View style={styles.ring}>
-          <Svg width={56} height={56} viewBox="0 0 56 56" style={StyleSheet.absoluteFill}>
+    <View style={st.hero}>
+      <View style={st.identity}>
+        <View style={st.ring}>
+          <Svg width={tvMode ? 40.5 : 56} height={tvMode ? 40.5 : 56} viewBox="0 0 56 56" style={StyleSheet.absoluteFill}>
             <Circle cx={28} cy={28} r={26} fill="none" stroke={A.text} strokeWidth={1.6} />
           </Svg>
-          <Image source={MARK} contentFit="contain" style={styles.mark} accessibilityLabel="ELVANOQ Play" />
+          <Image source={MARK} contentFit="contain" style={st.mark} accessibilityLabel="ELVANOQ Play" />
         </View>
         <View>
-          <AppText style={styles.appName}>{APP_INFO.name}</AppText>
-          <AppText style={styles.platform}>{`para ${device}`}</AppText>
+          <AppText style={st.appName}>{APP_INFO.name}</AppText>
+          <AppText style={st.platform}>{`para ${device}`}</AppText>
         </View>
       </View>
-      <AppText style={styles.version}>{`Versão ${APP_INFO.version}`}</AppText>
-      {current ? <AppText style={styles.released}>{`Lançada em ${releaseMonth(current.date)}`}</AppText> : null}
-      <View style={styles.statusRow} accessibilityLiveRegion="polite">
+      <AppText style={st.version}>{`Versão ${APP_INFO.version}`}</AppText>
+      {current ? <AppText style={st.released}>{`Lançada em ${releaseMonth(current.date)}`}</AppText> : null}
+      <View style={st.statusRow} accessibilityLiveRegion="polite">
         {checkState === "checking"
           ? <ActivityIndicator size="small" color={A.link} />
-          : <Ionicons name={status.icon} size={16} color={status.color} />}
-        <AppText style={[styles.statusText, actionError ? { color: status.color } : null]}>{status.text}</AppText>
+          : <Ionicons name={status.icon} size={tvMode ? 12 : 16} color={status.color} />}
+        <AppText style={[st.statusText, actionError ? { color: status.color } : null]}>{status.text}</AppText>
       </View>
-      <View style={styles.actions}>
+      <View style={st.actions}>
         <TVFocusable
           accessibilityRole="button"
           hasTVPreferredFocus
           disabled={checkState === "checking"}
           onPress={handleCheckUpdates}
-          focusStyle={styles.focus}
-          style={({ pressed }) => [styles.primary, pressed && styles.pressed, checkState === "checking" && styles.disabled]}
+          focusStyle={st.focus}
+          style={({ pressed }) => [st.primary, pressed && st.pressed, checkState === "checking" && st.disabled]}
         >
-          <AppText style={styles.primaryText}>{checkState === "checking" ? "Verificando…" : "Verificar atualizações"}</AppText>
+          <AppText style={st.primaryText}>{checkState === "checking" ? "Verificando…" : "Verificar atualizações"}</AppText>
         </TVFocusable>
         {checkState === "done" && updateResult?.hasUpdate ? (
           <TVFocusable
             accessibilityRole="button"
             onPress={() => setModalVisible(true)}
-            focusStyle={styles.focus}
-            style={({ pressed }) => [styles.secondary, pressed && styles.pressed]}
+            focusStyle={st.focus}
+            style={({ pressed }) => [st.secondary, pressed && st.pressed]}
           >
-            <AppText style={styles.secondaryText}>Ver atualização</AppText>
+            <AppText style={st.secondaryText}>Ver atualização</AppText>
           </TVFocusable>
         ) : null}
         <TVFocusable
@@ -1102,11 +1111,11 @@ export default function AboutScreen() {
           accessibilityState={{ checked: autoUpdateOn }}
           accessibilityLabel="Verificar ao abrir o app"
           onPress={() => setPreference("autoUpdate", !autoUpdateOn)}
-          focusStyle={styles.focus}
-          style={({ pressed }) => [styles.secondary, pressed && styles.pressed]}
+          focusStyle={st.focus}
+          style={({ pressed }) => [st.secondary, pressed && st.pressed]}
         >
-          <AppText style={styles.secondaryText}>Ao abrir</AppText>
-          <Switch focusable={false} pointerEvents="none" value={autoUpdateOn} trackColor={{ false: "#2A3240", true: "#2F7BFF" }} thumbColor={Colors.white} style={styles.switch} />
+          <AppText style={st.secondaryText}>Ao abrir</AppText>
+          <Switch focusable={false} pointerEvents="none" value={autoUpdateOn} trackColor={{ false: "#2A3240", true: "#2F7BFF" }} thumbColor={Colors.white} style={st.switch} />
         </TVFocusable>
       </View>
     </View>
@@ -1117,7 +1126,7 @@ export default function AboutScreen() {
       {current ? (
         <Section label="O que mudou" first={wide}>
           {current.changes.map((change, index) => (
-            <AppText key={`${current.version}-${index}`} style={[styles.newsText, index === 0 && styles.newsLead]}>{change.text}</AppText>
+            <AppText key={`${current.version}-${index}`} style={[st.newsText, index === 0 && st.newsLead]}>{change.text}</AppText>
           ))}
         </Section>
       ) : null}
@@ -1127,15 +1136,15 @@ export default function AboutScreen() {
           action={older.length > 3 ? { label: showAll ? "Ver menos" : "Ver todas", onPress: () => setShowAll((value) => !value) } : undefined}
         >
           {visibleOlder.map((entry, index) => (
-            <View key={entry.version} style={[styles.olderRow, index > 0 && styles.rowDivider]}>
-              <AppText style={styles.olderVersion}>{entry.version.replace(/^v/, "")}</AppText>
-              <AppText numberOfLines={showAll ? undefined : 2} style={styles.olderText}>{entry.changes[0]?.text ?? ""}</AppText>
+            <View key={entry.version} style={[st.olderRow, index > 0 && st.rowDivider]}>
+              <AppText style={st.olderVersion}>{entry.version.replace(/^v/, "")}</AppText>
+              <AppText numberOfLines={showAll ? undefined : 2} style={st.olderText}>{entry.changes[0]?.text ?? ""}</AppText>
             </View>
           ))}
         </Section>
       ) : null}
       <Section label="Ficha do aplicativo">
-        <View style={[styles.credits, wide && styles.creditsWide]}>
+        <View style={[st.credits, wide && st.creditsWide]}>
           <Credit label="Build" value={String(APP_INFO.build)} wide={wide} />
           <Credit label="Aparelho" value={device} wide={wide} />
           <Credit label="Distribuição" value="Portal ELVANOQ" wide={wide} />
@@ -1143,11 +1152,11 @@ export default function AboutScreen() {
             accessibilityRole="link"
             accessibilityLabel="Abrir o site elvanoqplay.app"
             onPress={openPortal}
-            focusStyle={styles.focus}
-            style={({ pressed }) => [styles.credit, wide && styles.creditWide, pressed && styles.pressed]}
+            focusStyle={st.focus}
+            style={({ pressed }) => [st.credit, wide && st.creditWide, pressed && st.pressed]}
           >
-            <AppText style={styles.creditLabel}>Suporte</AppText>
-            <AppText style={[styles.creditValue, { color: A.link }]}>elvanoqplay.app</AppText>
+            <AppText style={st.creditLabel}>Suporte</AppText>
+            <AppText style={[st.creditValue, { color: A.link }]}>elvanoqplay.app</AppText>
           </TVFocusable>
         </View>
       </Section>
@@ -1156,16 +1165,21 @@ export default function AboutScreen() {
 
   if (wide) {
     return (
-      <View style={[styles.screen, styles.row]}>
-        <View style={[styles.leftColumn, tvMode && styles.leftColumnTv]}>
-          <Image source={BACKDROP_TV} contentFit="cover" style={[StyleSheet.absoluteFill, styles.backdropImage]} />
+      <View style={[st.screen, st.row]}>
+        <View style={[st.leftColumn, tvMode && st.leftColumnTv]}>
+          <Image source={BACKDROP_TV} contentFit="cover" style={[StyleSheet.absoluteFill, st.backdropImage]} />
           <LinearGradient colors={["rgba(8,11,17,0.3)", "rgba(8,11,17,0.6)", A.bg]} locations={[0, 0.45, 0.92]} style={StyleSheet.absoluteFill} />
-          {!tvMode ? <PremiumTopBar title="" onBack={() => router.back()} /> : null}
-          <View style={styles.heroBottom}>{hero}</View>
+          {!tvMode ? <PremiumTopBar title="" onBack={() => router.back()} /> : (
+            <View style={st.tvTopRow}>
+              <AppText style={st.tvBack}>Voltar · Ajustes</AppText>
+              <Image source={WORDMARK} contentFit="contain" style={st.tvWordmark} accessibilityLabel="ELVANOQ" />
+            </View>
+          )}
+          <View style={st.heroBottom}>{hero}</View>
         </View>
-        <ScrollView showsVerticalScrollIndicator={false} style={styles.rightColumn} contentContainerStyle={[styles.rightContent, { paddingBottom: insets.bottom + 40 }]}>
+        <ScrollView showsVerticalScrollIndicator={false} style={st.rightColumn} contentContainerStyle={[st.rightContent, tvMode && st.rightContentTv, { paddingBottom: insets.bottom + 40 }]}>
           {sections}
-          <AppText style={styles.footer}>Sua mídia. Sua experiência.</AppText>
+          <AppText style={st.footer}>Sua mídia. Sua experiência.</AppText>
         </ScrollView>
         <UpdateModal result={updateResult} visible={modalVisible} onClose={handleCloseModal} />
       </View>
@@ -1173,17 +1187,17 @@ export default function AboutScreen() {
   }
 
   return (
-    <View style={styles.screen}>
+    <View style={st.screen}>
       <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: insets.bottom + 40 }}>
-        <View style={[styles.phoneTop, { paddingTop: insets.top + 8 }]}>
-          <Image source={BACKDROP_MOBILE} contentFit="cover" style={[StyleSheet.absoluteFill, styles.backdropImage]} />
+        <View style={[st.phoneTop, { paddingTop: insets.top + 8 }]}>
+          <Image source={BACKDROP_MOBILE} contentFit="cover" style={[StyleSheet.absoluteFill, st.backdropImage]} />
           <LinearGradient colors={["rgba(8,11,17,0.25)", "rgba(8,11,17,0.55)", A.bg]} locations={[0, 0.45, 1]} style={StyleSheet.absoluteFill} />
           <PremiumTopBar title="" onBack={() => router.back()} />
-          <View style={styles.phoneHero}>{hero}</View>
+          <View style={st.phoneHero}>{hero}</View>
         </View>
-        <View style={styles.phoneSections}>
+        <View style={st.phoneSections}>
           {sections}
-          <AppText style={styles.footer}>Sua mídia. Sua experiência.</AppText>
+          <AppText style={st.footer}>Sua mídia. Sua experiência.</AppText>
         </View>
       </ScrollView>
       <UpdateModal result={updateResult} visible={modalVisible} onClose={handleCloseModal} />
@@ -1192,13 +1206,14 @@ export default function AboutScreen() {
 }
 
 function Section({ label, children, action, first = false }: { label: string; children: ReactNode; action?: { label: string; onPress: () => void }; first?: boolean }) {
+  const st = useTVMode() ? tvStyles : styles;
   return (
-    <View style={[styles.section, first && styles.sectionFirst]}>
-      <View style={styles.sectionHead}>
-        <AppText style={styles.sectionLabel}>{label}</AppText>
+    <View style={[st.section, first && st.sectionFirst]}>
+      <View style={st.sectionHead}>
+        <AppText style={st.sectionLabel}>{label}</AppText>
         {action ? (
-          <TVFocusable accessibilityRole="button" onPress={action.onPress} focusStyle={styles.focus} hitSlop={10} style={({ pressed }) => [styles.sectionAction, pressed && styles.pressed]}>
-            <AppText style={styles.sectionActionText}>{action.label}</AppText>
+          <TVFocusable accessibilityRole="button" onPress={action.onPress} focusStyle={st.focus} hitSlop={10} style={({ pressed }) => [st.sectionAction, pressed && st.pressed]}>
+            <AppText style={st.sectionActionText}>{action.label}</AppText>
           </TVFocusable>
         ) : null}
       </View>
@@ -1208,15 +1223,16 @@ function Section({ label, children, action, first = false }: { label: string; ch
 }
 
 function Credit({ label, value, wide }: { label: string; value: string; wide: boolean }) {
+  const st = useTVMode() ? tvStyles : styles;
   return (
-    <View style={[styles.credit, wide && styles.creditWide]}>
-      <AppText style={styles.creditLabel}>{label}</AppText>
-      <AppText numberOfLines={1} style={styles.creditValue}>{value}</AppText>
+    <View style={[st.credit, wide && st.creditWide]}>
+      <AppText style={st.creditLabel}>{label}</AppText>
+      <AppText numberOfLines={1} style={st.creditValue}>{value}</AppText>
     </View>
   );
 }
 
-const styles = StyleSheet.create({
+const rawStyles = {
   screen: { flex: 1, backgroundColor: A.bg },
   row: { flexDirection: "row" },
   backdropImage: { opacity: 0.5 },
@@ -1226,7 +1242,12 @@ const styles = StyleSheet.create({
   phoneSections: { paddingHorizontal: 24 },
 
   leftColumn: { width: 460, overflow: "hidden", paddingHorizontal: 40, paddingTop: 24, paddingBottom: 40 },
-  leftColumnTv: { width: 420, paddingTop: 30 },
+  // TV: coluna da arte de 500 px do canvas, com padding 36 44 44 48 (escala abaixo).
+  leftColumnTv: { width: 500, paddingTop: 36, paddingRight: 44, paddingBottom: 44, paddingLeft: 48 },
+  rightContentTv: { paddingLeft: 40, paddingRight: 48, paddingTop: 36 },
+  tvTopRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
+  tvBack: { fontSize: 14, color: A.faint },
+  tvWordmark: { width: 80, height: 15, opacity: 0.9 },
   heroBottom: { flex: 1, justifyContent: "flex-end" },
   rightColumn: { flex: 1, borderLeftWidth: StyleSheet.hairlineWidth, borderLeftColor: A.line },
   rightContent: { paddingHorizontal: 40, paddingTop: 24 },
@@ -1270,7 +1291,25 @@ const styles = StyleSheet.create({
   footer: { alignSelf: "center", marginTop: 44, fontSize: 13, color: A.faint },
   pressed: { opacity: 0.74 },
   disabled: { opacity: 0.55 },
-});
+};
+
+/** TV: medidas do canvas (1324×745) × 0,725 na tela de 960×540 dp. */
+const SCALED_KEYS = new Set(["fontSize", "lineHeight", "letterSpacing", "width", "height", "minHeight", "gap", "rowGap", "columnGap", "borderRadius", "marginTop", "marginBottom", "paddingTop", "paddingBottom", "paddingLeft", "paddingRight", "paddingHorizontal", "paddingVertical", "paddingRight", "minWidth"]);
+function scaleStyles<T extends Record<string, Record<string, unknown>>>(input: T, factor: number): T {
+  const out: Record<string, Record<string, unknown>> = {};
+  for (const [name, style] of Object.entries(input)) {
+    const next: Record<string, unknown> = {};
+    for (const [key, value] of Object.entries(style)) {
+      next[key] = SCALED_KEYS.has(key) && typeof value === "number" ? Math.round(value * factor * 10) / 10 : value;
+    }
+    out[name] = next;
+  }
+  return out as T;
+}
+
+const styles = StyleSheet.create(rawStyles as never) as unknown as typeof rawStyles;
+const tvStyles = StyleSheet.create(scaleStyles(rawStyles as Record<string, Record<string, unknown>>, 0.725) as never) as unknown as typeof rawStyles;
+
 
 const modalStyles = StyleSheet.create({
   backdrop: { flex: 1, backgroundColor: "rgba(0,0,0,0.72)", justifyContent: "center", alignItems: "center", paddingHorizontal: 20 },

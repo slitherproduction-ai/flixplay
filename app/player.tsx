@@ -94,6 +94,15 @@ import { AppIcon, type AppIconName } from "@/components/app-icon";
 import { displayCategory } from "@/features/catalog/display";
 
 /** Format seconds → hh:mm:ss */
+/** "8:41" ou "1:02:15" (canvas). */
+function shortTime(secs: number): string {
+  if (!Number.isFinite(secs) || secs < 0) return "0:00";
+  const h = Math.floor(secs / 3600);
+  const m = Math.floor((secs % 3600) / 60);
+  const s = Math.floor(secs % 60);
+  return h > 0 ? `${h}:${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}` : `${m}:${String(s).padStart(2, "0")}`;
+}
+
 function formatTime(secs: number): string {
   if (!Number.isFinite(secs) || secs < 0) return "0:00:00";
   const h = Math.floor(secs / 3600);
@@ -1569,6 +1578,12 @@ export default function PlayerScreen() {
     showControlsWithTimer();
   }, [audioTracks.length, showControlsWithTimer, subtitleTracks.length]);
 
+  // TV (canvas): pílula "1x" abre as velocidades.
+  const handleOpenSpeed = useCallback(() => {
+    setPanel((current) => (current === "speed" ? null : "speed"));
+    showControlsWithTimer();
+  }, [showControlsWithTimer]);
+
   const handleToggleChannelFavorite = useCallback(() => {
     if (contentType !== "live" || !id) return;
     toggleFavoriteChannel(id);
@@ -1930,6 +1945,8 @@ export default function PlayerScreen() {
                 protectedContent={isCurrentContentBlocked}
                 onOpenParentalSettings={handleOpenParentalSettings}
                 onOpenExternal={Platform.OS === "android" && !isCurrentContentBlocked ? handleOpenExternalPlayer : undefined}
+                speedLabel={`${playbackRate}x`.replace(".", ",")}
+                onOpenSpeed={handleOpenSpeed}
               />
             ) : null}
             onProgressLayout={handleProgressLayout}
@@ -2083,7 +2100,6 @@ function PlayerTopBar({
         <View style={styles.topSpacer} />
         <View style={styles.tvClockBlock}>
           <AppText style={styles.tvClockText}>{hhmm(new Date())}</AppText>
-          {endsAt ? <AppText style={styles.tvEndsText}>{endsAt}</AppText> : null}
         </View>
       </View>
     );
@@ -2229,6 +2245,8 @@ function TvTransportRow({
   protectedContent,
   onOpenParentalSettings,
   onOpenExternal,
+  speedLabel,
+  onOpenSpeed,
 }: {
   playButtonRef: Ref<TVFocusableHandle>;
   topControlsRef: Ref<TVFocusableHandle>;
@@ -2248,6 +2266,8 @@ function TvTransportRow({
   protectedContent: boolean;
   onOpenParentalSettings: () => void;
   onOpenExternal?: () => void;
+  speedLabel: string;
+  onOpenSpeed: () => void;
 }) {
   return (
     <View style={styles.tvTransport}>
@@ -2268,12 +2288,15 @@ function TvTransportRow({
             accessibilityLabel={isPlaying ? "Pausar" : "Reproduzir"}
             onPress={onTogglePlayback}
           />
-          <TvPill label="−10s" accessibilityLabel="Voltar 10 segundos" onPress={onBackward} />
-          <TvPill label="+10s" accessibilityLabel="Avançar 10 segundos" onPress={onForward} />
+          <TvPill round icon="refresh" flip accessibilityLabel="Voltar 10 segundos" onPress={onBackward} />
+          <TvPill round icon="refresh" accessibilityLabel="Avançar 10 segundos" onPress={onForward} />
         </>
       )}
       <View style={styles.topSpacer} />
       <TvPill ref={isLive ? playButtonRef : topControlsRef} preferred={isLive} appIcon="tracks" label="Áudio e legendas" accessibilityLabel="Faixas de áudio e legendas" onPress={onOpenTracks} />
+      {!isLive ? (
+        <TvPill appIcon="speed" label={speedLabel} accessibilityLabel={`Velocidade: ${speedLabel}`} onPress={onOpenSpeed} />
+      ) : null}
       {isLive && sourceLabel ? (
         <TvPill ref={sourcePillRef} appIcon="live" label={sourceLabel} accessibilityLabel={`Fonte do canal: ${sourceLabel}. Escolher qualidade`} onPress={onOpenSources} />
       ) : null}
@@ -2307,11 +2330,14 @@ type TvPillProps = {
   active?: boolean;
   round?: boolean;
   preferred?: boolean;
+  /** Espelha o ícone (voltar 10 s com a mesma seta do avançar). */
+  flip?: boolean;
 };
 
-const TvPill = forwardRef<TVFocusableHandle, TvPillProps>(function TvPill({ icon, appIcon, filled = false, label, accessibilityLabel, onPress, active = false, round = false, preferred = false }, ref) {
+const TvPill = forwardRef<TVFocusableHandle, TvPillProps>(function TvPill({ icon, appIcon, filled = false, label, accessibilityLabel, onPress, active = false, round = false, preferred = false, flip = false }, ref) {
   const [focused, setFocused] = useState(false);
-  const color = focused || round ? Colors.background : active ? Colors.blueBright : Colors.white;
+  // Canvas: botões translúcidos com texto claro; foco = fundo leve + contorno claro.
+  const color = active ? Colors.blueBright : Colors.white;
   return (
     <TVFocusable
       ref={ref}
@@ -2324,8 +2350,8 @@ const TvPill = forwardRef<TVFocusableHandle, TvPillProps>(function TvPill({ icon
       focusStyle={round ? styles.tvPillRoundFocused : styles.tvPillFocused}
       style={[styles.tvPill, round && styles.tvPillRound, !label && !round && styles.tvPillIconOnly]}
     >
-      {icon ? <Ionicons name={icon} size={round ? 17 : 15} color={color} /> : null}
-      {appIcon ? <AppIcon name={appIcon} size={16} color={color} filled={filled} /> : null}
+      {icon ? <Ionicons name={icon} size={round ? 17 : 13} color={color} style={flip ? styles.tvIconFlip : undefined} /> : null}
+      {appIcon ? <AppIcon name={appIcon} size={13} color={color} filled={filled} /> : null}
       {label ? <AppText numberOfLines={1} style={[styles.tvPillText, { color }]}>{label}</AppText> : null}
     </TVFocusable>
   );
@@ -2663,8 +2689,43 @@ function PlayerBottomPanel({
 
   const rightLabel = isLive ? "AO VIVO" : formatRemaining(currentTime, duration);
 
+  // TV (canvas PlayerFilmeTV / PlayerAoVivoTV): sem logo; "● Ao vivo  101 · Grupo",
+  // título, programa atual e "A seguir" à direita; tempos embaixo da barra.
+  const tvLiveLeft = isLive ? Math.max(0, Math.ceil(((currentEpg?.endTimestamp ?? 0) - Date.now()) / 60_000)) : 0;
+  const tvTimes = Platform.isTV
+    ? isLive
+      ? { left: currentEpg?.start ?? "", center: currentEpg?.endTimestamp ? `${tvLiveLeft} min restantes` : currentEpg?.title ? "" : "Transmissão ao vivo", right: currentEpg?.end ?? "" }
+      : { left: shortTime(currentTime), center: "", right: [endsAt ? endsAt.replace(/^termina/, "Termina") : "", duration > 0 ? `−${shortTime(Math.max(0, duration - currentTime))}` : ""].filter(Boolean).join(" · ") }
+    : null;
+
   return (
-    <View style={styles.bottomPanel}>
+    <View style={[styles.bottomPanel, Platform.isTV && styles.tvBottomPanel]}>
+      {Platform.isTV ? (
+        <View style={styles.tvSummary}>
+          {isLive ? (
+            <View style={styles.tvSummaryMetaRow}>
+              <View style={styles.tvLiveDot} />
+              <AppText style={styles.tvLiveWord}>Ao vivo</AppText>
+              {liveMeta ? <AppText numberOfLines={1} style={styles.tvSummaryMeta}>{liveMeta}</AppText> : null}
+            </View>
+          ) : (
+            <AppText numberOfLines={1} style={styles.tvSummaryMeta}>
+              {[contentType === "episode" ? "Episódio" : "Filme", subtitle].filter(Boolean).join(" · ")}
+            </AppText>
+          )}
+          <AppText numberOfLines={1} style={styles.tvSummaryTitle}>{title}</AppText>
+          {isLive && (currentEpg?.title || nextEpg?.title) ? (
+            <View style={styles.tvNowRow}>
+              <AppText numberOfLines={1} style={styles.tvNowTitle}>{currentEpg?.title ?? ""}</AppText>
+              {nextEpg?.title ? (
+                <AppText numberOfLines={1} style={styles.tvNextText}>
+                  {`A seguir · ${nextEpg.start ? `${nextEpg.start} ` : ""}`}<AppText style={styles.tvNextTitle}>{nextEpg.title}</AppText>
+                </AppText>
+              ) : null}
+            </View>
+          ) : null}
+        </View>
+      ) : (
       <View style={styles.mediaSummary}>
         <ChannelLogo image={artwork} name={title} size={Platform.isTV ? 52 : 38} />
         <View style={styles.mediaSummaryCopy}>
@@ -2701,6 +2762,7 @@ function PlayerBottomPanel({
           </View>
         ) : null}
       </View>
+      )}
       {contentType === "episode" && (canSkipIntro || nextEpisode) ? (
         <View style={styles.episodeActions}>
           {canSkipIntro ? (
@@ -2747,7 +2809,7 @@ function PlayerBottomPanel({
       ) : null}
       {/* Progress / Timeline */}
       <View style={styles.timelineRow}>
-        <AppText style={styles.timeText}>{leftLabel}</AppText>
+        {tvTimes ? null : <AppText style={styles.timeText}>{leftLabel}</AppText>}
         <TVFocusable
           ref={timelineFocusRef}
           focusable={seekableOnTv}
@@ -2770,7 +2832,7 @@ function PlayerBottomPanel({
           onResponderMove={onProgressMove}
           onResponderRelease={onProgressRelease}
           onResponderTerminationRequest={() => true}
-          style={[styles.timeline, styles.timelineInner, isLive && styles.timelineLive]}
+          style={[styles.timeline, styles.timelineInner, isLive && styles.timelineLive, tvTimes && styles.tvTimeline]}
         >
           <View
             style={[
@@ -2784,14 +2846,22 @@ function PlayerBottomPanel({
             <View
               style={[
                 styles.timelineKnob,
+                tvTimes && styles.tvTimelineKnob,
                 { left: `${Math.round(Math.max(0, progressPct * 100 - 1))}%` },
               ]}
             />
           ) : null}
         </View>
         </TVFocusable>
-        <AppText style={styles.timeText}>{rightLabel}</AppText>
+        {tvTimes ? null : <AppText style={styles.timeText}>{rightLabel}</AppText>}
       </View>
+      {tvTimes ? (
+        <View style={styles.tvTimesRow}>
+          <AppText style={[styles.tvTimeText, !isLive && styles.tvTimeTextStrong]}>{tvTimes.left}</AppText>
+          {tvTimes.center ? <AppText style={styles.tvTimeText}>{tvTimes.center}</AppText> : null}
+          <AppText style={styles.tvTimeText}>{tvTimes.right}</AppText>
+        </View>
+      ) : null}
       {timelineFocused ? (
         <AppText style={styles.timelineHint}>◀ voltar   ▶ avançar   (segure apertando para ir mais rápido)</AppText>
       ) : null}
@@ -3238,21 +3308,39 @@ const styles = StyleSheet.create({
 
   // TV: relógio no topo e faixa única de controles embaixo.
   tvClockBlock: { alignItems: "flex-end", gap: 1 },
-  tvClockText: { fontFamily: "Inter_600SemiBold", fontSize: 14, color: Colors.white },
+  tvClockText: { fontFamily: "Inter_600SemiBold", fontSize: 11, color: Colors.white },
   tvEndsText: { fontFamily: "Inter_500Medium", fontSize: 10, color: "rgba(244,248,255,0.7)" },
-  tvTransport: { flexDirection: "row", alignItems: "center", gap: 6, marginTop: 4 },
-  tvZapHint: { flexDirection: "row", alignItems: "center", gap: 8 },
-  tvZapKeys: { width: 20, height: 30, borderRadius: 6, borderWidth: 1, borderColor: "rgba(238,242,248,0.24)", alignItems: "center", justifyContent: "center" },
-  tvZapKeyText: { fontSize: 7, lineHeight: 10, color: Colors.white, textAlign: "center" },
-  tvZapText: { fontFamily: "Inter_500Medium", fontSize: 11, color: "#C5CDD9" },
+  tvTransport: { flexDirection: "row", alignItems: "center", gap: 6, marginTop: 13 },
+  tvZapHint: { flexDirection: "row", alignItems: "center", gap: 7 },
+  tvZapKeys: { width: 22, height: 32, borderRadius: 6, borderWidth: 0.75, borderColor: "rgba(238,242,248,0.22)", alignItems: "center", justifyContent: "center" },
+  tvZapKeyText: { fontSize: 8, lineHeight: 10, color: Colors.white, textAlign: "center" },
+  tvZapText: { fontFamily: "Inter_400Regular", fontSize: 11, color: "#B8C1CE" },
   ratioChip: { height: 34, flexDirection: "row", alignItems: "center", gap: 4, paddingHorizontal: 10, borderRadius: 9, borderWidth: 1, borderColor: "rgba(238,242,248,0.24)" },
   ratioChipText: { maxWidth: 120, fontFamily: "Inter_600SemiBold", fontSize: 12, color: Colors.white },
-  tvPill: { height: 30, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 6, paddingHorizontal: 12, borderRadius: 15, borderWidth: 0, backgroundColor: "rgba(244,248,255,0.12)" },
-  tvPillIconOnly: { width: 30, paddingHorizontal: 0 },
-  tvPillRound: { width: 34, height: 34, borderRadius: 17, paddingHorizontal: 0, backgroundColor: "rgba(244,248,255,0.86)" },
-  tvPillFocused: { backgroundColor: "#F4F8FF", borderWidth: 0, transform: [] },
-  tvPillRoundFocused: { backgroundColor: "#FFFFFF", borderWidth: 2, borderColor: "#FFFFFF", transform: [{ scale: 1.08 }] },
-  tvPillText: { fontFamily: "Inter_600SemiBold", fontSize: 11 },
+  // Canvas (× 0,725): pílulas de 32 dp com fundo 0,06; redondos de 37,5 dp sem fundo.
+  tvPill: { height: 32, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 6, paddingHorizontal: 10, borderRadius: 8.5, borderWidth: 1, borderColor: "transparent", backgroundColor: "rgba(238,242,248,0.06)" },
+  tvPillIconOnly: { width: 32, paddingHorizontal: 0 },
+  tvPillRound: { width: 37.5, height: 37.5, borderRadius: 19, paddingHorizontal: 0, backgroundColor: "transparent" },
+  tvPillFocused: { backgroundColor: "rgba(238,242,248,0.12)", borderWidth: 1, borderColor: "rgba(238,242,248,0.6)", transform: [] },
+  tvPillRoundFocused: { backgroundColor: "rgba(238,242,248,0.12)", borderWidth: 1, borderColor: "rgba(238,242,248,0.6)", transform: [] },
+  tvPillText: { fontFamily: "Inter_500Medium", fontSize: 11 },
+  tvIconFlip: { transform: [{ scaleX: -1 }] },
+  tvBottomPanel: { gap: 0, paddingHorizontal: 0 },
+  tvSummary: { gap: 0 },
+  tvSummaryMetaRow: { flexDirection: "row", alignItems: "center", gap: 7 },
+  tvLiveDot: { width: 5, height: 5, borderRadius: 3, backgroundColor: "#FF5A5F" },
+  tvLiveWord: { marginRight: 3, fontFamily: "Inter_600SemiBold", fontSize: 11, color: Colors.text },
+  tvSummaryMeta: { fontFamily: "Inter_400Regular", fontSize: 11, lineHeight: 14, color: "#B8C1CE" },
+  tvSummaryTitle: { marginTop: 5, fontFamily: "Inter_700Bold", fontSize: 23, lineHeight: 28, letterSpacing: -0.45, color: Colors.text },
+  tvNowRow: { marginTop: 8, flexDirection: "row", alignItems: "baseline", justifyContent: "space-between", gap: 12 },
+  tvNowTitle: { flexShrink: 1, fontFamily: "Inter_600SemiBold", fontSize: 12.5, color: Colors.text },
+  tvNextText: { flexShrink: 0, maxWidth: "50%", fontFamily: "Inter_400Regular", fontSize: 10, color: "#8C97A8" },
+  tvNextTitle: { fontFamily: "Inter_400Regular", fontSize: 10, color: "#B8C1CE" },
+  tvTimeline: { height: 3, borderRadius: 1.5, backgroundColor: "rgba(238,242,248,0.16)" },
+  tvTimelineKnob: { top: -4.5, width: 11.5, height: 11.5, borderRadius: 6, borderWidth: 0 },
+  tvTimesRow: { marginTop: 2, flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
+  tvTimeText: { fontFamily: "Inter_400Regular", fontSize: 10, color: "#8C97A8", fontVariant: ["tabular-nums"] },
+  tvTimeTextStrong: { fontFamily: "Inter_600SemiBold", color: Colors.text },
   tvSummaryEyebrow: { fontFamily: "Inter_700Bold", fontSize: 12, color: Colors.blueBright },
   tvEpgRow: { flexDirection: "row", alignItems: "center", gap: 8 },
   tvEpgLabel: { width: 58, fontFamily: "Inter_700Bold", fontSize: 12, color: Colors.blueBright },

@@ -131,14 +131,15 @@ export function GroupRow({
   const color = destructive ? "#FF8B91" : iconColor;
   const content = (
     <>
-      {icon ? <View style={[premium.rowIcon, tvMode && premium.tvRowIcon, destructive && premium.rowIconDestructive]}><Ionicons name={icon} size={tvMode ? 17 : 18} color={color} /></View> : null}
+      {/* TV (canvas): linhas só com texto, sem ícone. */}
+      {icon && !tvMode ? <View style={[premium.rowIcon, destructive && premium.rowIconDestructive]}><Ionicons name={icon} size={18} color={color} /></View> : null}
       <View style={premium.rowCopy}>
         <AppText numberOfLines={1} style={[premium.rowTitle, tvMode && premium.tvRowTitle, destructive && { color }]}>{title}</AppText>
         {subtitle ? <AppText numberOfLines={2} style={[premium.rowMeta, tvMode && premium.tvRowMeta]}>{subtitle}</AppText> : null}
       </View>
       {value ? <AppText numberOfLines={1} style={[premium.rowValue, tvMode && premium.tvRowValue]}>{value}</AppText> : null}
       {right}
-      {onPress && (chevron ?? !right) ? <Ionicons name="chevron-forward" size={tvMode ? 18 : 16} color={Colors.subtle} /> : null}
+      {onPress && (chevron ?? !right) ? <Ionicons name="chevron-forward" size={tvMode ? 12 : 16} color={Colors.subtle} /> : null}
     </>
   );
   const rowStyle = [premium.row, tvMode && premium.tvRow, divider && (tvMode ? premium.tvDividerTop : premium.dividerTop)];
@@ -268,24 +269,25 @@ export const premium = StyleSheet.create({
   disabled: { opacity: 0.5 },
 
   // TV (2.17.58): superfícies sem borda, foco único (tvFocus) e textos para ler de longe.
-  tvShellContent: { gap: 14, paddingHorizontal: 44, paddingTop: 34, paddingBottom: 40 },
+  // Canvas ReproducaoTV (× 0,725): conteúdo com padding 40 56 30 48.
+  tvShellContent: { gap: 10, paddingLeft: 35, paddingRight: 40.5, paddingTop: 29, paddingBottom: 22 },
   tvTopRight: { alignSelf: "flex-end" },
-  tvHeading: { gap: 6, paddingBottom: 6 },
-  tvHeadingTitle: { fontFamily: "Inter_700Bold", fontSize: 26, lineHeight: 31, letterSpacing: -0.6, color: Colors.text },
-  tvHeadingSubtitle: { fontSize: 12, lineHeight: 17, color: Colors.muted },
-  tvGroupLabelRow: { marginBottom: -6, marginTop: 6, paddingHorizontal: 2 },
-  tvGroupLabel: { fontSize: 11 },
+  tvHeading: { gap: 3, paddingBottom: 0 },
+  tvHeadingTitle: { fontFamily: "Inter_700Bold", fontSize: 17.5, lineHeight: 22, letterSpacing: -0.35, color: Colors.text },
+  tvHeadingSubtitle: { fontFamily: "Inter_400Regular", fontSize: 10, lineHeight: 14, color: Colors.muted },
+  tvGroupLabelRow: { marginBottom: -8, marginTop: 6, paddingTop: 0, paddingHorizontal: 0, borderTopWidth: 0 },
+  tvGroupLabel: { fontFamily: "Inter_400Regular", fontSize: 10, color: Colors.muted },
   tvGroup: { borderWidth: 0, borderRadius: 0, backgroundColor: "transparent" },
-  tvRow: { minHeight: 54, gap: 14, paddingHorizontal: 14, paddingVertical: 10, borderRadius: 12, borderWidth: 1.5, borderColor: "transparent" },
+  tvRow: { minHeight: 37.5, gap: 11.5, paddingHorizontal: 10, paddingVertical: 7, marginHorizontal: -10, borderRadius: 7, borderWidth: 1, borderColor: "transparent" },
   tvDividerTop: { borderTopColor: TvTone.divider },
   tvRowIcon: { width: 22, height: 32 },
-  tvRowTitle: { fontSize: 13 },
-  tvRowMeta: { fontSize: 10, lineHeight: 14 },
-  tvRowValue: { fontSize: 12, color: Colors.muted },
-  tvButton: { minHeight: 38, borderRadius: 19, paddingHorizontal: 18 },
+  tvRowTitle: { fontFamily: "Inter_500Medium", fontSize: 11.5 },
+  tvRowMeta: { marginTop: 2, fontFamily: "Inter_400Regular", fontSize: 10, lineHeight: 14, color: Colors.muted },
+  tvRowValue: { fontFamily: "Inter_400Regular", fontSize: 11, color: "#B8C1CE" },
+  tvButton: { minHeight: 30.5, height: 30.5, borderRadius: 8.5, paddingHorizontal: 11.5 },
   tvSecondaryButton: { borderWidth: 1.5, borderColor: "rgba(238,242,248,0.16)", backgroundColor: "transparent" },
   tvDestructiveButton: { borderWidth: 1.5, borderColor: "transparent", backgroundColor: "transparent" },
-  tvButtonText: { fontSize: 12 },
+  tvButtonText: { fontSize: 10 },
   // Botão branco: o anel claro sumiria nele, então o foco é o contorno azul.
   tvPrimaryFocused: { borderWidth: 1.5, borderColor: Colors.blueBright, transform: [] },
 });

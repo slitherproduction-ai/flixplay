@@ -84,7 +84,6 @@ function ChoiceRow<T extends string | number>({ title, subtitle, value, options,
       <View style={styles.tvSegment}>{options.map((option) => {
         const selected = value === option.value;
         return <TVFocusable key={String(option.value)} accessibilityRole="radio" accessibilityState={{ checked: selected }} accessibilityLabel={`${title}: ${option.label}`} onPress={() => onChange(option.value)} focusStyle={tvFocus.ring} style={[styles.tvOption, selected && styles.tvOptionSelected]}>
-          {selected ? <Ionicons name="checkmark" size={14} color={Colors.blueBright} /> : null}
           <AppText style={[styles.tvOptionText, selected && styles.tvOptionTextSelected]}>{option.label}</AppText>
         </TVFocusable>;
       })}</View>
@@ -109,11 +108,12 @@ const styles = StyleSheet.create({
   optionTextSelected: { color: Colors.background },
   agentRow: { gap: 10, paddingHorizontal: 14, paddingVertical: 14 },
   agentInput: { fontSize: 13 },
-  tvChoiceRow: { minHeight: 58, paddingHorizontal: 16, gap: 16 },
-  tvDivider: { borderTopWidth: 2, borderTopColor: TvTone.divider },
+  // Canvas ReproducaoTV: botões de 24,5 dp com contorno; o escolhido com fundo claro.
+  tvChoiceRow: { minHeight: 37.5, paddingHorizontal: 0, paddingVertical: 7, gap: 11.5 },
+  tvDivider: { borderTopWidth: 0.75, borderTopColor: "rgba(238,242,248,0.07)" },
   tvSegment: { flexDirection: "row", gap: 6 },
-  tvOption: { minWidth: 56, height: 32, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 4, paddingHorizontal: 12, borderRadius: 16, borderWidth: 2, borderColor: "transparent" },
-  tvOptionSelected: { backgroundColor: "rgba(127,178,255,0.14)" },
-  tvOptionText: { fontFamily: "Inter_600SemiBold", fontSize: 12, color: Colors.muted },
-  tvOptionTextSelected: { fontFamily: "Inter_700Bold", color: Colors.blueBright },
+  tvOption: { minWidth: 40, height: 24.5, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 4, paddingHorizontal: 10, borderRadius: 6.5, borderWidth: 0.75, borderColor: "rgba(238,242,248,0.16)" },
+  tvOptionSelected: { backgroundColor: "rgba(238,242,248,0.12)", borderColor: "rgba(238,242,248,0.5)" },
+  tvOptionText: { fontFamily: "Inter_400Regular", fontSize: 10, color: "#B8C1CE" },
+  tvOptionTextSelected: { fontFamily: "Inter_600SemiBold", color: Colors.text },
 });

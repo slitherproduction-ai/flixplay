@@ -89,7 +89,14 @@ export function TvSettingsShell({ current, children }: { current: TvSettingsSect
           <AppText style={styles.railTitle}>Ajustes</AppText>
           {ITEMS.map((item) => {
             const active = item.key === current;
-            return (
+            // Canvas: Idioma entre Categorias visíveis e Diagnóstico.
+            const language = item.key === "diagnostics" ? (
+              <TVFocusable key="language" accessibilityRole="menuitem" accessibilityLabel="Idioma" onPress={() => setLanguageOpen(true)} focusStyle={tvFocus.ring} style={styles.railItem}>
+                <Ionicons name="globe-outline" size={12} color={Colors.muted} />
+                <AppText numberOfLines={1} style={styles.railLabel}>Idioma</AppText>
+              </TVFocusable>
+            ) : null;
+            return [language, (
               <TVFocusable
                 key={item.key}
                 accessibilityRole="menuitem"
@@ -101,18 +108,14 @@ export function TvSettingsShell({ current, children }: { current: TvSettingsSect
                 style={[styles.railItem, active && styles.railItemActive]}
               >
                 {active ? <View style={styles.railMarker} /> : null}
-                <Ionicons name={item.icon} size={17} color={active ? Colors.text : Colors.muted} />
+                <Ionicons name={item.icon} size={12} color={active ? Colors.text : Colors.muted} />
                 <AppText numberOfLines={1} style={[styles.railLabel, active && styles.railLabelActive]}>{item.label}</AppText>
               </TVFocusable>
-            );
+            )];
           })}
-          <TVFocusable accessibilityRole="menuitem" accessibilityLabel="Idioma" onPress={() => setLanguageOpen(true)} focusStyle={tvFocus.ring} style={styles.railItem}>
-            <Ionicons name="globe-outline" size={17} color={Colors.muted} />
-            <AppText numberOfLines={1} style={styles.railLabel}>Idioma</AppText>
-          </TVFocusable>
           <View style={styles.railSpacer} />
           <TVFocusable accessibilityRole="button" accessibilityLabel="Sair da conta" onPress={confirmLogout} focusStyle={tvFocus.ring} style={styles.railItem}>
-            <Ionicons name="log-out-outline" size={17} color={TvTone.danger} />
+            <Ionicons name="log-out-outline" size={12} color={TvTone.danger} />
             <AppText style={[styles.railLabel, styles.railDanger]}>Sair da conta</AppText>
           </TVFocusable>
           <AppText style={styles.railVersion}>{APP_INFO.name} {APP_INFO.versionLabel}</AppText>
@@ -126,15 +129,16 @@ export function TvSettingsShell({ current, children }: { current: TvSettingsSect
 
 const styles = StyleSheet.create({
   root: { flex: 1, flexDirection: "row", backgroundColor: Colors.background },
-  rail: { width: 236, paddingTop: 34, paddingBottom: 24, paddingHorizontal: 16, gap: 3, backgroundColor: TvTone.rail, borderRightWidth: StyleSheet.hairlineWidth, borderRightColor: TvTone.divider },
-  railTitle: { paddingHorizontal: 12, paddingBottom: 16, fontFamily: "Inter_700Bold", fontSize: 18, letterSpacing: -0.3, color: Colors.text },
-  railItem: { minHeight: 38, flexDirection: "row", alignItems: "center", gap: 10, paddingHorizontal: 12, borderRadius: 10, borderWidth: 1.5, borderColor: "transparent" },
-  railItemActive: { backgroundColor: "rgba(238,242,248,0.05)" },
-  railMarker: { position: "absolute", left: -1, top: 10, bottom: 10, width: 3, borderRadius: 2, backgroundColor: Colors.text },
-  railLabel: { flex: 1, fontFamily: "Inter_500Medium", fontSize: 13, color: Colors.muted },
-  railLabelActive: { fontFamily: "Inter_700Bold", color: Colors.text },
-  railDanger: { color: TvTone.danger, fontFamily: "Inter_600SemiBold" },
+  // Canvas AjustesAutoralTV (× 0,725): menu de 290 px com padding 40 24 32 44.
+  rail: { width: 210, paddingTop: 29, paddingBottom: 23, paddingLeft: 32, paddingRight: 17.5, gap: 3, backgroundColor: TvTone.rail, borderRightWidth: 0.75, borderRightColor: TvTone.divider },
+  railTitle: { paddingBottom: 19, fontFamily: "Inter_700Bold", fontSize: 17.5, letterSpacing: -0.35, color: Colors.text },
+  railItem: { height: 30.5, flexDirection: "row", alignItems: "center", gap: 8.5, paddingHorizontal: 10, borderRadius: 7, borderWidth: 1, borderColor: "transparent" },
+  railItemActive: { backgroundColor: "rgba(238,242,248,0.06)" },
+  railMarker: { position: "absolute", left: 0, top: 8, width: 2, height: 14.5, borderRadius: 1, backgroundColor: Colors.text },
+  railLabel: { flex: 1, fontFamily: "Inter_500Medium", fontSize: 11, color: "#B8C1CE" },
+  railLabelActive: { fontFamily: "Inter_600SemiBold", color: Colors.text },
+  railDanger: { color: TvTone.danger, fontFamily: "Inter_500Medium" },
   railSpacer: { flex: 1 },
-  railVersion: { paddingHorizontal: 12, paddingTop: 6, fontSize: 9, color: Colors.subtle },
+  railVersion: { paddingTop: 6, fontFamily: "Inter_400Regular", fontSize: 10, color: "#7C8797" },
   content: { flex: 1, minWidth: 0 },
 });

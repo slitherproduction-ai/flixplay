@@ -7,10 +7,10 @@ import {
   shouldUseIp,
 } from "@/services/dnsFallback";
 
-const realFetch = global.fetch;
+const realFetch = globalThis.fetch;
 
 function mockDoh() {
-  global.fetch = jest.fn(async (url: string) => {
+  globalThis.fetch = jest.fn(async (url: string) => {
     if (url.includes("8.8.8.8")) {
       return { ok: true, json: async () => ({ Status: 0, Answer: [{ type: 1, data: "0.0.0.0", TTL: 30 }, { type: 1, data: "203.0.113.10", TTL: 120 }] }) };
     }
@@ -26,7 +26,7 @@ describe("dnsFallback", () => {
     mockDoh();
   });
   afterAll(() => {
-    global.fetch = realFetch;
+    globalThis.fetch = realFetch;
   });
 
   it("troca o domínio pelo IP e descarta respostas de bloqueio", async () => {

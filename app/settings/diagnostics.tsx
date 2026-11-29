@@ -286,7 +286,7 @@ function Metric({ label, value }: { label: string; value: number }) {
 const styles = StyleSheet.create({
   content: { gap: 12 },
   summary: { flexDirection: "row", gap: 8 },
-  metric: { flex: 1, alignItems: "center", justifyContent: "center", gap: 1, paddingVertical: 8, borderRadius: 12, borderWidth: 1, borderColor: "rgba(0,215,255,0.18)", backgroundColor: "rgba(20,125,255,0.08)" },
+  metric: { flex: 1, alignItems: "center", justifyContent: "center", gap: 1, paddingVertical: 8, borderRadius: 12, borderWidth: 1, borderColor: "rgba(127,178,255,0.18)", backgroundColor: "rgba(47,123,255,0.08)" },
   metricWide: { flex: 2, paddingHorizontal: 10 },
   metricValue: { fontFamily: "Inter_700Bold", fontSize: 17, color: Colors.text },
   metricText: { fontFamily: "Inter_600SemiBold", fontSize: 13, color: Colors.text },

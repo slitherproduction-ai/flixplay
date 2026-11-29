@@ -2,7 +2,7 @@ import { Ionicons } from "@expo/vector-icons";
 import { appLocale } from "@/core/i18n";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useRouter } from "expo-router";
-import { useCallback, useState } from "react";
+import { useCallback, useState, type ReactNode } from "react";
 import {
   ActivityIndicator,
   Linking,
@@ -13,13 +13,14 @@ import {
   View,
 } from "react-native";
 import { Image } from "expo-image";
-import { PremiumBackdrop, PremiumTopBar } from "@/components/premium-screen";
+import { LinearGradient } from "expo-linear-gradient";
+import Svg, { Circle } from "react-native-svg";
+import { PremiumTopBar } from "@/components/premium-screen";
 import { TVFocusable } from "@/components/tv-focusable";
 import { AppText } from "@/components/ui";
 import { APP_INFO } from "@/constants/app";
-import { BRAND, BrandAssets } from "@/constants/brand";
 import { PORTAL_ORIGIN } from "@/constants/portal";
-import { Colors, Radii, Shadows } from "@/constants/theme";
+import { Colors, Shadows } from "@/constants/theme";
 import { useResponsiveLayout } from "@/hooks/use-responsive-layout";
 import { useAppStore } from "@/store/useAppStore";
 import { useTVMode } from "@/hooks/use-tv-mode";
@@ -750,12 +751,6 @@ function getVisibleChangelog(currentVersion: string): VersionEntry[] {
 
 const CHANGELOG = getVisibleChangelog(APP_INFO.version);
 
-const TAG_COLORS: Record<ChangeTag, { backgroundColor: string; color: string }> = {
-  Novidade: { backgroundColor: "rgba(59,130,246,0.16)", color: Colors.blueBright },
-  Melhoria: { backgroundColor: "rgba(16,185,129,0.15)", color: "#5EEAD4" },
-  Correção: { backgroundColor: "rgba(245,158,11,0.15)", color: "#FBBF24" },
-};
-
 function formatPublishedAt(iso: string | null): string {
   if (!iso) return "";
   try {
@@ -969,18 +964,34 @@ function UpdateModal({
 }
 
 // ─── Main screen ──────────────────────────────────────────────────────────────
-// Sobre no padrão das demais telas: destaque com o ícone do app e a versão,
-// cartão de atualizações com o estado da última verificação, novidades da
-// versão atual, recursos em grade e informações agrupadas.
+// Redesign autoral (canvas "Direção autoral · Sobre"): o fundo do ELVANOQ no
+// topo, a versão como título, o estado da verificação numa frase, o que mudou,
+// as versões anteriores em índice e a ficha do aplicativo. Sem caixas: seções
+// separadas por linhas finas.
 
 type CheckState = "idle" | "checking" | "done";
 
-const FEATURES: { icon: keyof typeof Ionicons.glyphMap; title: string; body: string }[] = [
-  { icon: "play-circle-outline", title: "Reprodução fluida", body: "ExoPlayer com HLS adaptativo" },
-  { icon: "server-outline", title: "Suas listas", body: "Xtream Codes, código e M3U" },
-  { icon: "calendar-outline", title: "Guia ao vivo", body: "EPG e catch-up do provedor" },
-  { icon: "film-outline", title: "Catálogo rico", body: "Capas e dados do TMDB" },
-];
+const BACKDROP_TV = require("@/assets/images/brand/ELVANOQ_login_tv_backdrop_v5.jpg");
+const BACKDROP_MOBILE = require("@/assets/images/brand/ELVANOQ_login_mobile_backdrop_v5.jpg");
+const MARK = require("@/assets/images/brand/ELVANOQ_mark.png");
+const A = { text: "#EEF2F8", sub: "#B8C1CE", muted: "#8C97A8", faint: "#7C8797", line: "rgba(238,242,248,0.10)", link: "#7FB2FF", ok: "#5EE0A8", bg: "#080B11" };
+
+/** "2026.11" → "novembro de 2026" (no idioma do app). */
+function releaseMonth(date: string): string {
+  const [year, month] = date.split(".").map((part) => Number(part));
+  if (!year || !month) return date;
+  try {
+    return new Date(year, month - 1, 1).toLocaleDateString(appLocale(), { month: "long", year: "numeric" });
+  } catch {
+    return date;
+  }
+}
+
+function previousVersions(currentVersion: string): VersionEntry[] {
+  const normalized = currentVersion.startsWith("v") ? currentVersion : `v${currentVersion}`;
+  const index = VERSION_HISTORY.findIndex((entry) => entry.version === normalized);
+  return VERSION_HISTORY.slice((index >= 0 ? index : 0) + 1);
+}
 
 export default function AboutScreen() {
   const router = useRouter();
@@ -993,12 +1004,13 @@ export default function AboutScreen() {
   const [checkState, setCheckState] = useState<CheckState>("idle");
   const [updateResult, setUpdateResult] = useState<UpdateCheckResult | null>(null);
   const [modalVisible, setModalVisible] = useState(false);
-  const [showPrevious, setShowPrevious] = useState(false);
+  const [showAll, setShowAll] = useState(false);
 
   const wide = tvMode || isTabletLandscape;
   const current = CHANGELOG[0];
-  const previous = CHANGELOG[1];
   const autoUpdateOn = autoUpdate !== false;
+  const older = previousVersions(APP_INFO.version);
+  const visibleOlder = showAll ? older : older.slice(0, 3);
 
   const handleCheckUpdates = useCallback(async () => {
     setActionError(null);
@@ -1029,277 +1041,234 @@ export default function AboutScreen() {
     });
   }, []);
 
-  // Estado da última verificação, exibido dentro do cartão (sem alertas).
+  // Estado da última verificação, numa frase (sem alertas).
   let status: { icon: keyof typeof Ionicons.glyphMap; color: string; text: string } = {
     icon: "time-outline",
-    color: Colors.muted,
+    color: A.muted,
     text: autoUpdateOn ? "Verificação automática ao abrir o app" : "Verificação automática desligada",
   };
-  if (checkState === "checking") status = { icon: "sync-outline", color: Colors.blueBright, text: "Consultando o Portal ELVANOQ Play…" };
+  if (checkState === "checking") status = { icon: "sync-outline", color: A.link, text: "Consultando o Portal ELVANOQ Play…" };
   else if (actionError) status = { icon: "alert-circle-outline", color: "#FF8B91", text: actionError };
-  else if (checkState === "done" && updateResult?.hasUpdate) status = { icon: "arrow-up-circle-outline", color: Colors.blueBright, text: `Nova versão ${updateResult.latestVersion ?? ""} disponível` };
-  else if (checkState === "done") status = { icon: "checkmark-circle-outline", color: Colors.green, text: "Você está com a versão mais recente" };
+  else if (checkState === "done" && updateResult?.hasUpdate) status = { icon: "arrow-up-circle-outline", color: A.link, text: `Nova versão ${updateResult.latestVersion ?? ""} disponível` };
+  else if (checkState === "done") status = { icon: "checkmark", color: A.ok, text: "É a versão mais recente. Verificado agora." };
 
-  const platformLabel = tvMode ? "Android TV" : isTablet ? "Tablet Android" : "Smartphone Android";
+  const device = tvMode ? "Android TV" : isTablet ? "Tablet" : "Smartphone";
 
-  return (
-    <View style={styles.screen}>
-      <PremiumBackdrop />
-      <ScrollView
-        showsVerticalScrollIndicator={false}
-        contentContainerStyle={[
-          styles.content,
-          { paddingTop: insets.top + (tvMode ? 28 : 12), paddingBottom: insets.bottom + 40 },
-          tvMode && styles.tvContent,
-          (isTablet || tvMode) && styles.wideContent,
-        ]}
-      >
-        <PremiumTopBar title="Sobre" onBack={() => router.back()} />
-
-        {/* Destaque */}
-        <View style={[styles.hero, wide && styles.heroWide]}>
-          <View style={styles.iconShadow}>
-            <Image source={BrandAssets.icon} contentFit="cover" style={[styles.appIcon, wide && styles.appIconWide]} accessibilityLabel="Ícone do ELVANOQ" />
-          </View>
-          <View style={[styles.heroCopy, wide && styles.heroCopyWide]}>
-            <AppText style={[styles.appName, wide && styles.appNameWide]}>{APP_INFO.name}</AppText>
-            <AppText style={[styles.tagline, wide && styles.taglineWide]}>Sua mídia. Sua experiência.</AppText>
-            <View style={[styles.versionRow, wide && styles.versionRowWide]}>
-              <View style={styles.versionPill}>
-                <AppText style={styles.versionPillText}>Versão {APP_INFO.version}</AppText>
-              </View>
-              <AppText style={styles.buildText}>Build {APP_INFO.build}</AppText>
-            </View>
-          </View>
+  const hero = (
+    <View style={styles.hero}>
+      <View style={styles.identity}>
+        <View style={styles.ring}>
+          <Svg width={56} height={56} viewBox="0 0 56 56" style={StyleSheet.absoluteFill}>
+            <Circle cx={28} cy={28} r={26} fill="none" stroke={A.text} strokeWidth={1.6} />
+          </Svg>
+          <Image source={MARK} contentFit="contain" style={styles.mark} accessibilityLabel="ELVANOQ Play" />
         </View>
-
-        {/* Atualizações */}
-        <View style={styles.updateCard}>
-          <View style={styles.updateHeader}>
-            <View style={styles.updateIcon}><Ionicons name="cloud-download-outline" size={20} color={Colors.blueBright} /></View>
-            <View style={styles.updateCopy}>
-              <AppText style={styles.updateTitle}>Atualizações</AppText>
-              <AppText style={styles.updateSubtitle}>Distribuídas pelo Portal ELVANOQ Play</AppText>
-            </View>
-          </View>
-          <View style={styles.statusRow} accessibilityLiveRegion="polite">
-            {checkState === "checking"
-              ? <ActivityIndicator size="small" color={Colors.blueBright} />
-              : <Ionicons name={status.icon} size={16} color={status.color} />}
-            <AppText style={[styles.statusText, { color: status.color }]}>{status.text}</AppText>
-          </View>
-          <View style={[styles.updateActions, wide && styles.updateActionsWide]}>
-            <TVFocusable
-              accessibilityRole="button"
-              hasTVPreferredFocus
-              disabled={checkState === "checking"}
-              onPress={handleCheckUpdates}
-              focusStyle={styles.primaryFocused}
-              style={({ pressed }) => [styles.primaryButton, wide && styles.primaryButtonWide, pressed && styles.pressed, checkState === "checking" && styles.disabled]}
-            >
-              <Ionicons name="refresh" size={17} color={Colors.background} />
-              <AppText style={styles.primaryButtonText}>{checkState === "checking" ? "Verificando…" : "Verificar atualizações"}</AppText>
-            </TVFocusable>
-            {checkState === "done" && updateResult?.hasUpdate ? (
-              <TVFocusable
-                accessibilityRole="button"
-                onPress={() => setModalVisible(true)}
-                focusStyle={styles.secondaryFocused}
-                style={({ pressed }) => [styles.secondaryButton, pressed && styles.pressed]}
-              >
-                <Ionicons name="download-outline" size={17} color={Colors.text} />
-                <AppText style={styles.secondaryButtonText}>Ver atualização</AppText>
-              </TVFocusable>
-            ) : null}
-          </View>
-          <View style={styles.divider} />
+        <View>
+          <AppText style={styles.appName}>{APP_INFO.name}</AppText>
+          <AppText style={styles.platform}>{`para ${device}`}</AppText>
+        </View>
+      </View>
+      <AppText style={styles.version}>{`Versão ${APP_INFO.version}`}</AppText>
+      {current ? <AppText style={styles.released}>{`Lançada em ${releaseMonth(current.date)}`}</AppText> : null}
+      <View style={styles.statusRow} accessibilityLiveRegion="polite">
+        {checkState === "checking"
+          ? <ActivityIndicator size="small" color={A.link} />
+          : <Ionicons name={status.icon} size={16} color={status.color} />}
+        <AppText style={[styles.statusText, actionError ? { color: status.color } : null]}>{status.text}</AppText>
+      </View>
+      <View style={styles.actions}>
+        <TVFocusable
+          accessibilityRole="button"
+          hasTVPreferredFocus
+          disabled={checkState === "checking"}
+          onPress={handleCheckUpdates}
+          focusStyle={styles.focus}
+          style={({ pressed }) => [styles.primary, pressed && styles.pressed, checkState === "checking" && styles.disabled]}
+        >
+          <AppText style={styles.primaryText}>{checkState === "checking" ? "Verificando…" : "Verificar atualizações"}</AppText>
+        </TVFocusable>
+        {checkState === "done" && updateResult?.hasUpdate ? (
           <TVFocusable
-            accessibilityRole="switch"
-            accessibilityState={{ checked: autoUpdateOn }}
-            accessibilityLabel="Verificar ao abrir o app"
-            onPress={() => setPreference("autoUpdate", !autoUpdateOn)}
-            focusStyle={styles.rowFocused}
-            style={({ pressed }) => [styles.toggleRow, pressed && styles.pressed]}
+            accessibilityRole="button"
+            onPress={() => setModalVisible(true)}
+            focusStyle={styles.focus}
+            style={({ pressed }) => [styles.secondary, pressed && styles.pressed]}
           >
-            <View style={styles.rowCopy}>
-              <AppText style={styles.rowTitle}>Verificar ao abrir o app</AppText>
-              <AppText style={styles.rowMeta}>Avisa quando houver uma nova versão</AppText>
-            </View>
-            <Switch focusable={false} pointerEvents="none" value={autoUpdateOn} trackColor={{ false: "#293246", true: Colors.blue }} thumbColor={Colors.white} />
+            <AppText style={styles.secondaryText}>Ver atualização</AppText>
           </TVFocusable>
-        </View>
-
-        {/* Novidades */}
-        {current ? (
-          <>
-            <GroupLabel title={`NOVIDADES DA VERSÃO ${current.version.replace(/^v/, "")}`} />
-            <View style={styles.group}>
-              {current.changes.map((change, index) => (
-                <ChangeRow key={`${current.version}-${index}`} change={change} divider={index > 0} />
-              ))}
-            </View>
-          </>
         ) : null}
-        {previous ? (
-          <>
-            <TVFocusable
-              accessibilityRole="button"
-              accessibilityState={{ expanded: showPrevious }}
-              onPress={() => setShowPrevious((value) => !value)}
-              focusStyle={styles.rowFocused}
-              style={({ pressed }) => [styles.previousToggle, pressed && styles.pressed]}
-            >
-              <AppText style={styles.previousToggleText}>{showPrevious ? "Ocultar" : "Ver"} versão anterior ({previous.version.replace(/^v/, "")})</AppText>
-              <Ionicons name={showPrevious ? "chevron-up" : "chevron-down"} size={15} color={Colors.blueBright} />
-            </TVFocusable>
-            {showPrevious ? (
-              <View style={styles.group}>
-                {previous.changes.map((change, index) => (
-                  <ChangeRow key={`${previous.version}-${index}`} change={change} divider={index > 0} />
-                ))}
-              </View>
-            ) : null}
-          </>
-        ) : null}
+        <TVFocusable
+          accessibilityRole="switch"
+          accessibilityState={{ checked: autoUpdateOn }}
+          accessibilityLabel="Verificar ao abrir o app"
+          onPress={() => setPreference("autoUpdate", !autoUpdateOn)}
+          focusStyle={styles.focus}
+          style={({ pressed }) => [styles.secondary, pressed && styles.pressed]}
+        >
+          <AppText style={styles.secondaryText}>Ao abrir</AppText>
+          <Switch focusable={false} pointerEvents="none" value={autoUpdateOn} trackColor={{ false: "#2A3240", true: "#2F7BFF" }} thumbColor={Colors.white} style={styles.switch} />
+        </TVFocusable>
+      </View>
+    </View>
+  );
 
-        {/* Recursos */}
-        <GroupLabel title="RECURSOS" />
-        <View style={styles.featureGrid}>
-          {FEATURES.map((feature) => (
-            <View key={feature.title} style={[styles.featureTile, wide && styles.featureTileWide]}>
-              <View style={styles.featureIcon}><Ionicons name={feature.icon} size={18} color={Colors.blueBright} /></View>
-              <AppText numberOfLines={1} style={styles.featureTitle}>{feature.title}</AppText>
-              <AppText numberOfLines={2} style={styles.featureBody}>{feature.body}</AppText>
+  const sections = (
+    <>
+      {current ? (
+        <Section label="O que mudou" first={wide}>
+          {current.changes.map((change, index) => (
+            <AppText key={`${current.version}-${index}`} style={[styles.newsText, index === 0 && styles.newsLead]}>{change.text}</AppText>
+          ))}
+        </Section>
+      ) : null}
+      {older.length ? (
+        <Section
+          label="Versões anteriores"
+          action={older.length > 3 ? { label: showAll ? "Ver menos" : "Ver todas", onPress: () => setShowAll((value) => !value) } : undefined}
+        >
+          {visibleOlder.map((entry, index) => (
+            <View key={entry.version} style={[styles.olderRow, index > 0 && styles.rowDivider]}>
+              <AppText style={styles.olderVersion}>{entry.version.replace(/^v/, "")}</AppText>
+              <AppText numberOfLines={showAll ? undefined : 2} style={styles.olderText}>{entry.changes[0]?.text ?? ""}</AppText>
             </View>
           ))}
-        </View>
-
-        {/* Informações */}
-        <GroupLabel title="INFORMAÇÕES" />
-        <View style={styles.group}>
-          <InfoRow label="Versão" value={`${APP_INFO.version} (build ${APP_INFO.build})`} />
-          <InfoRow label="Aparelho" value={platformLabel} divider />
-          <InfoRow label="Distribuição" value="Portal ELVANOQ Play" divider />
+        </Section>
+      ) : null}
+      <Section label="Ficha do aplicativo">
+        <View style={[styles.credits, wide && styles.creditsWide]}>
+          <Credit label="Build" value={String(APP_INFO.build)} wide={wide} />
+          <Credit label="Aparelho" value={device} wide={wide} />
+          <Credit label="Distribuição" value="Portal ELVANOQ" wide={wide} />
           <TVFocusable
             accessibilityRole="link"
             accessibilityLabel="Abrir o site elvanoqplay.app"
             onPress={openPortal}
-            focusStyle={styles.rowFocused}
-            style={({ pressed }) => [styles.infoRow, styles.dividerTop, pressed && styles.pressed]}
+            focusStyle={styles.focus}
+            style={({ pressed }) => [styles.credit, wide && styles.creditWide, pressed && styles.pressed]}
           >
-            <AppText style={styles.infoLabel}>Site e suporte</AppText>
-            <View style={styles.linkValue}>
-              <AppText style={styles.linkText}>elvanoqplay.app</AppText>
-              <Ionicons name="open-outline" size={14} color={Colors.blueBright} />
-            </View>
+            <AppText style={styles.creditLabel}>Suporte</AppText>
+            <AppText style={[styles.creditValue, { color: A.link }]}>elvanoqplay.app</AppText>
           </TVFocusable>
         </View>
+      </Section>
+    </>
+  );
 
-        <AppText style={styles.footer}>ELVANOQ · Sua mídia. Sua experiência.</AppText>
+  if (wide) {
+    return (
+      <View style={[styles.screen, styles.row]}>
+        <View style={[styles.leftColumn, tvMode && styles.leftColumnTv]}>
+          <Image source={BACKDROP_TV} contentFit="cover" style={[StyleSheet.absoluteFill, styles.backdropImage]} />
+          <LinearGradient colors={["rgba(8,11,17,0.3)", "rgba(8,11,17,0.6)", A.bg]} locations={[0, 0.45, 0.92]} style={StyleSheet.absoluteFill} />
+          {!tvMode ? <PremiumTopBar title="" onBack={() => router.back()} /> : null}
+          <View style={styles.heroBottom}>{hero}</View>
+        </View>
+        <ScrollView showsVerticalScrollIndicator={false} style={styles.rightColumn} contentContainerStyle={[styles.rightContent, { paddingBottom: insets.bottom + 40 }]}>
+          {sections}
+          <AppText style={styles.footer}>Sua mídia. Sua experiência.</AppText>
+        </ScrollView>
+        <UpdateModal result={updateResult} visible={modalVisible} onClose={handleCloseModal} />
+      </View>
+    );
+  }
+
+  return (
+    <View style={styles.screen}>
+      <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: insets.bottom + 40 }}>
+        <View style={[styles.phoneTop, { paddingTop: insets.top + 8 }]}>
+          <Image source={BACKDROP_MOBILE} contentFit="cover" style={[StyleSheet.absoluteFill, styles.backdropImage]} />
+          <LinearGradient colors={["rgba(8,11,17,0.25)", "rgba(8,11,17,0.55)", A.bg]} locations={[0, 0.45, 1]} style={StyleSheet.absoluteFill} />
+          <PremiumTopBar title="" onBack={() => router.back()} />
+          <View style={styles.phoneHero}>{hero}</View>
+        </View>
+        <View style={styles.phoneSections}>
+          {sections}
+          <AppText style={styles.footer}>Sua mídia. Sua experiência.</AppText>
+        </View>
       </ScrollView>
-
       <UpdateModal result={updateResult} visible={modalVisible} onClose={handleCloseModal} />
     </View>
   );
 }
 
-function GroupLabel({ title }: { title: string }) {
-  return <AppText style={styles.groupLabel}>{title}</AppText>;
-}
-
-function ChangeRow({ change, divider }: { change: ChangeItem; divider: boolean }) {
-  // Etiqueta desconhecida não pode derrubar a tela Sobre.
-  const colors = TAG_COLORS[change.tag] ?? TAG_COLORS.Melhoria;
+function Section({ label, children, action, first = false }: { label: string; children: ReactNode; action?: { label: string; onPress: () => void }; first?: boolean }) {
   return (
-    <View style={[styles.changeRow, divider && styles.dividerTop]}>
-      <View style={[styles.changeTag, { backgroundColor: colors.backgroundColor }]}>
-        <AppText style={[styles.changeTagText, { color: colors.color }]}>{change.tag}</AppText>
+    <View style={[styles.section, first && styles.sectionFirst]}>
+      <View style={styles.sectionHead}>
+        <AppText style={styles.sectionLabel}>{label}</AppText>
+        {action ? (
+          <TVFocusable accessibilityRole="button" onPress={action.onPress} focusStyle={styles.focus} hitSlop={10} style={({ pressed }) => [styles.sectionAction, pressed && styles.pressed]}>
+            <AppText style={styles.sectionActionText}>{action.label}</AppText>
+          </TVFocusable>
+        ) : null}
       </View>
-      <AppText style={styles.changeText}>{change.text}</AppText>
+      {children}
     </View>
   );
 }
 
-function InfoRow({ label, value, divider = false }: { label: string; value: string; divider?: boolean }) {
+function Credit({ label, value, wide }: { label: string; value: string; wide: boolean }) {
   return (
-    <View style={[styles.infoRow, divider && styles.dividerTop]}>
-      <AppText style={styles.infoLabel}>{label}</AppText>
-      <AppText numberOfLines={1} style={styles.infoValue}>{value}</AppText>
+    <View style={[styles.credit, wide && styles.creditWide]}>
+      <AppText style={styles.creditLabel}>{label}</AppText>
+      <AppText numberOfLines={1} style={styles.creditValue}>{value}</AppText>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: Colors.background },
-  content: { gap: 18, paddingHorizontal: 20 },
-  tvContent: { paddingHorizontal: 46 },
-  wideContent: { width: "100%", maxWidth: 820, alignSelf: "center" },
+  screen: { flex: 1, backgroundColor: A.bg },
+  row: { flexDirection: "row" },
+  backdropImage: { opacity: 0.5 },
 
-  hero: { alignItems: "center", gap: 14, paddingTop: 6, paddingBottom: 4 },
-  heroWide: { flexDirection: "row", alignItems: "center", gap: 22 },
-  iconShadow: { borderRadius: 26, shadowColor: "#147DFF", shadowOpacity: 0.45, shadowRadius: 24, shadowOffset: { width: 0, height: 10 }, elevation: 10 },
-  appIcon: { width: 104, height: 104, borderRadius: 26 },
-  appIconWide: { width: 96, height: 96, borderRadius: 24 },
-  heroCopy: { alignItems: "center", gap: 4 },
-  heroCopyWide: { alignItems: "flex-start" },
-  appName: { fontFamily: "Inter_700Bold", fontSize: 32, lineHeight: 38, letterSpacing: -1, color: Colors.text },
-  appNameWide: { fontSize: 30, lineHeight: 36 },
-  tagline: { fontSize: 13, color: Colors.muted },
-  taglineWide: { fontSize: 12 },
-  versionRow: { flexDirection: "row", alignItems: "center", gap: 10, marginTop: 6 },
-  versionRowWide: { marginTop: 8 },
-  versionPill: { paddingHorizontal: 11, paddingVertical: 5, borderRadius: Radii.pill, borderWidth: 1, borderColor: "rgba(0,215,255,0.32)", backgroundColor: "rgba(0,215,255,0.10)" },
-  versionPillText: { fontFamily: "Inter_700Bold", fontSize: 12, color: Colors.blueBright },
-  buildText: { fontFamily: "Inter_500Medium", fontSize: 11, color: Colors.subtle },
+  phoneTop: { minHeight: 420, overflow: "hidden" },
+  phoneHero: { paddingHorizontal: 24, paddingTop: 110 },
+  phoneSections: { paddingHorizontal: 24 },
 
-  updateCard: { gap: 12, padding: 16, borderRadius: 20, borderWidth: 1, borderColor: "rgba(0,215,255,0.18)", backgroundColor: "rgba(20,125,255,0.08)" },
-  updateHeader: { flexDirection: "row", alignItems: "center", gap: 12 },
-  updateIcon: { width: 40, height: 40, alignItems: "center", justifyContent: "center", borderRadius: 12, backgroundColor: "rgba(0,215,255,0.12)" },
-  updateCopy: { flex: 1, gap: 2 },
-  updateTitle: { fontFamily: "Inter_700Bold", fontSize: 16, color: Colors.text },
-  updateSubtitle: { fontSize: 12, color: Colors.muted },
-  statusRow: { flexDirection: "row", alignItems: "center", gap: 8, paddingHorizontal: 12, paddingVertical: 10, borderRadius: 12, backgroundColor: "rgba(7,11,20,0.5)" },
-  statusText: { flex: 1, fontFamily: "Inter_500Medium", fontSize: 12, lineHeight: 16 },
-  updateActions: { gap: 8 },
-  updateActionsWide: { flexDirection: "row" },
-  primaryButton: { minHeight: 48, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 8, paddingHorizontal: 20, borderRadius: 14, backgroundColor: BRAND.colors.textPrimary },
-  primaryButtonWide: { alignSelf: "flex-start" },
-  primaryButtonText: { fontFamily: "Inter_600SemiBold", fontSize: 14, color: Colors.background },
-  primaryFocused: { borderWidth: 2, borderColor: Colors.blueBright, transform: [{ scale: 1.04 }] },
-  secondaryButton: { minHeight: 48, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 8, paddingHorizontal: 20, borderRadius: 14, borderWidth: 1, borderColor: "rgba(244,248,255,0.22)", backgroundColor: "rgba(17,27,45,0.82)" },
-  secondaryButtonText: { fontFamily: "Inter_600SemiBold", fontSize: 14, color: Colors.text },
-  secondaryFocused: { borderWidth: 2, borderColor: Colors.blueBright, backgroundColor: "rgba(255,255,255,0.14)", transform: [{ scale: 1.04 }] },
-  divider: { height: StyleSheet.hairlineWidth, backgroundColor: "rgba(190,222,255,0.16)" },
-  toggleRow: { minHeight: 52, flexDirection: "row", alignItems: "center", gap: 12, borderRadius: 12 },
-  rowFocused: { borderWidth: 2, borderColor: Colors.blueBright, backgroundColor: "rgba(0,215,255,0.08)", transform: [{ scale: 1 }] },
-  rowCopy: { flex: 1, gap: 2 },
-  rowTitle: { fontFamily: "Inter_600SemiBold", fontSize: 14, color: Colors.text },
-  rowMeta: { fontSize: 11, color: Colors.muted },
+  leftColumn: { width: 460, overflow: "hidden", paddingHorizontal: 40, paddingTop: 24, paddingBottom: 40 },
+  leftColumnTv: { width: 420, paddingTop: 30 },
+  heroBottom: { flex: 1, justifyContent: "flex-end" },
+  rightColumn: { flex: 1, borderLeftWidth: StyleSheet.hairlineWidth, borderLeftColor: A.line },
+  rightContent: { paddingHorizontal: 40, paddingTop: 24 },
 
-  groupLabel: { marginBottom: -8, paddingHorizontal: 4, fontFamily: "Inter_700Bold", fontSize: 11, letterSpacing: 1.1, color: Colors.muted },
-  group: { overflow: "hidden", borderRadius: 16, borderWidth: 1, borderColor: "rgba(190,222,255,0.10)", backgroundColor: "rgba(13,20,34,0.72)" },
-  dividerTop: { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: "rgba(190,222,255,0.14)" },
-  changeRow: { flexDirection: "row", alignItems: "flex-start", gap: 10, paddingHorizontal: 14, paddingVertical: 12 },
-  changeTag: { minWidth: 68, alignItems: "center", paddingHorizontal: 6, paddingVertical: 3, borderRadius: 6 },
-  changeTagText: { fontFamily: "Inter_700Bold", fontSize: 9, letterSpacing: 0.3 },
-  changeText: { flex: 1, fontSize: 13, lineHeight: 18, color: "#D6DEEB" },
-  previousToggle: { alignSelf: "flex-start", flexDirection: "row", alignItems: "center", gap: 6, marginTop: -6, paddingHorizontal: 8, paddingVertical: 8, borderRadius: 10 },
-  previousToggleText: { fontFamily: "Inter_600SemiBold", fontSize: 12, color: Colors.blueBright },
+  hero: { gap: 0 },
+  identity: { flexDirection: "row", alignItems: "center", gap: 12 },
+  ring: { width: 56, height: 56, alignItems: "center", justifyContent: "center" },
+  mark: { width: 24, height: 24 },
+  appName: { fontFamily: "Inter_600SemiBold", fontSize: 15, color: A.text },
+  platform: { marginTop: 2, fontSize: 13, color: A.muted },
+  version: { marginTop: 22, fontFamily: "Inter_700Bold", fontSize: 34, lineHeight: 40, letterSpacing: -0.85, color: A.text },
+  released: { marginTop: 6, fontSize: 15, color: "#A9B3C2" },
+  statusRow: { marginTop: 22, flexDirection: "row", alignItems: "center", gap: 8 },
+  statusText: { flex: 1, fontSize: 14, lineHeight: 19, color: "#C5CDD9" },
+  actions: { marginTop: 18, flexDirection: "row", flexWrap: "wrap", gap: 10 },
+  primary: { height: 44, paddingHorizontal: 18, borderRadius: 12, alignItems: "center", justifyContent: "center", backgroundColor: A.text },
+  primaryText: { fontFamily: "Inter_600SemiBold", fontSize: 14, color: A.bg },
+  secondary: { height: 44, paddingHorizontal: 16, borderRadius: 12, flexDirection: "row", alignItems: "center", gap: 8, borderWidth: 1, borderColor: "rgba(238,242,248,0.16)" },
+  secondaryText: { fontFamily: "Inter_500Medium", fontSize: 14, color: A.text },
+  switch: { transform: [{ scale: 0.8 }] },
+  focus: { borderWidth: 1.5, borderColor: "rgba(238,242,248,0.6)", backgroundColor: "rgba(238,242,248,0.10)", transform: [{ scale: 1 }] },
 
-  featureGrid: { flexDirection: "row", flexWrap: "wrap", gap: 10 },
-  featureTile: { width: "48.4%", gap: 6, padding: 14, borderRadius: 16, borderWidth: 1, borderColor: "rgba(190,222,255,0.10)", backgroundColor: "rgba(13,20,34,0.72)" },
-  featureTileWide: { width: "23.6%" },
-  featureIcon: { width: 32, height: 32, alignItems: "center", justifyContent: "center", borderRadius: 9, backgroundColor: "rgba(0,215,255,0.10)" },
-  featureTitle: { fontFamily: "Inter_600SemiBold", fontSize: 13, color: Colors.text },
-  featureBody: { fontSize: 11, lineHeight: 15, color: Colors.muted },
-
-  infoRow: { minHeight: 50, flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 12, paddingHorizontal: 14 },
-  infoLabel: { fontSize: 13, color: Colors.muted },
-  infoValue: { flexShrink: 1, fontFamily: "Inter_600SemiBold", fontSize: 13, color: Colors.text },
-  linkValue: { flexDirection: "row", alignItems: "center", gap: 5 },
-  linkText: { fontFamily: "Inter_600SemiBold", fontSize: 13, color: Colors.blueBright },
-  footer: { alignSelf: "center", marginTop: 4, fontSize: 10, color: Colors.subtle },
-  pressed: { opacity: 0.74, transform: [{ scale: 0.99 }] },
+  section: { marginTop: 40, paddingTop: 22, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: A.line },
+  sectionFirst: { marginTop: 0 },
+  sectionHead: { flexDirection: "row", alignItems: "baseline", justifyContent: "space-between" },
+  sectionLabel: { fontSize: 13, color: A.muted },
+  sectionAction: { paddingVertical: 4, paddingHorizontal: 6, borderRadius: 8 },
+  sectionActionText: { fontSize: 13, color: A.link },
+  newsText: { marginTop: 10, fontSize: 15, lineHeight: 23, color: A.sub },
+  newsLead: { fontFamily: "Inter_600SemiBold", fontSize: 18, lineHeight: 26, color: A.text },
+  olderRow: { flexDirection: "row", gap: 14, paddingVertical: 14 },
+  rowDivider: { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: "rgba(238,242,248,0.07)" },
+  olderVersion: { width: 76, fontFamily: "Inter_600SemiBold", fontSize: 15, color: A.text },
+  olderText: { flex: 1, fontSize: 14, lineHeight: 20, color: A.sub },
+  credits: { marginTop: 18, flexDirection: "row", flexWrap: "wrap", rowGap: 20 },
+  creditsWide: {},
+  credit: { width: "50%", paddingRight: 12, borderRadius: 8 },
+  creditWide: { width: "25%" },
+  creditLabel: { fontSize: 11, letterSpacing: 0.9, color: A.faint },
+  creditValue: { marginTop: 3, fontFamily: "Inter_600SemiBold", fontSize: 16, color: A.text },
+  footer: { alignSelf: "center", marginTop: 44, fontSize: 13, color: A.faint },
+  pressed: { opacity: 0.74 },
   disabled: { opacity: 0.55 },
 });
 

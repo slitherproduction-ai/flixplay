@@ -146,11 +146,23 @@ const EpisodeCard = memo(function EpisodeCard({
           <View style={styles.episodeTrack}><View style={[styles.episodeFill, { width: `${progress}%` }]} /></View>
         ) : null}
       </View>
-      <AppText style={styles.episodeNumber}>EPISÓDIO {episode.episodeNumber}</AppText>
+      <AppText style={styles.episodeNumber}>{`Episódio ${episode.episodeNumber}`}</AppText>
       <AppText numberOfLines={2} style={styles.episodeTitle}>{episode.title || "Episódio"}</AppText>
     </TVFocusable>
   );
 });
+
+/** "01:45:00", "105 min" ou "1h 45min" → minutos. */
+function durationMinutes(value?: string | null): number {
+  const text = String(value ?? "").trim();
+  if (!text) return 0;
+  const clock = /^(\d{1,2}):(\d{2})(?::(\d{2}))?$/.exec(text);
+  if (clock) return clock[3] !== undefined ? Number(clock[1]) * 60 + Number(clock[2]) : Number(clock[1]) * 60 + Number(clock[2]);
+  const hours = /(\d+)\s*h/i.exec(text);
+  const minutes = /(\d+)\s*min/i.exec(text);
+  if (hours || minutes) return (hours ? Number(hours[1]) * 60 : 0) + (minutes ? Number(minutes[1]) : 0);
+  return 0;
+}
 
 export function TvDetailsContent({
   movie,
@@ -205,9 +217,20 @@ export function TvDetailsContent({
   const releaseDate = formatReleaseDate(tmdb?.releaseDate);
   const year = item?.year ?? 0;
 
+  // "Termina às" (redesign autoral): hora em que o filme acaba se começar agora
+  // (ou continuar de onde parou).
+  const endsAt = useMemo(() => {
+    const total = durationMinutes(movie?.duration);
+    if (!total || show) return "";
+    const watched = history.find((entry) => entry.contentId === item?.id);
+    const left = watched && watched.durationMs > 0 ? Math.max(1, Math.round((watched.durationMs - watched.positionMs) / 60000)) : total;
+    const end = new Date(Date.now() + left * 60000);
+    return `Termina às ${String(end.getHours()).padStart(2, "0")}:${String(end.getMinutes()).padStart(2, "0")}`;
+  }, [history, item?.id, movie?.duration, show]);
   const metaParts = [
     releaseDate || (year > 0 ? String(year) : ""),
     movie?.duration ?? (seasonsCount > 0 ? `${seasonsCount} temporada${seasonsCount !== 1 ? "s" : ""}` : ""),
+    endsAt,
   ].filter(Boolean);
 
   // Como no Roku, a disponibilidade do trailer é anunciada na linha de status.
@@ -269,11 +292,7 @@ export function TvDetailsContent({
         ) : null}
         <View style={[styles.hero, { minHeight: heroHeight, paddingHorizontal: horizontalPadding }, touch && styles.touchHero]}>
           <View style={[styles.copy, { marginRight: posterWidth + 48 }]}>
-            <View style={styles.eyebrowRow}>
-              <AppText style={styles.eyebrow}>DETALHES</AppText>
-              <View style={styles.eyebrowDot} />
-              <AppText style={styles.eyebrowKind}>{show ? "SÉRIE" : "FILME"}</AppText>
-            </View>
+            <AppText style={styles.eyebrowKind}>{show ? "Série" : "Filme"}</AppText>
             <AppText numberOfLines={2} style={[styles.title, touch && styles.touchTitle]}>{title}</AppText>
             <View style={styles.metaRow}>
               {rating > 0 ? (
@@ -426,13 +445,10 @@ const styles = StyleSheet.create({
   content: { paddingBottom: 40 },
   hero: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingHorizontal: 32, paddingTop: 34 },
   copy: { flex: 1, gap: 8 },
-  eyebrowRow: { flexDirection: "row", alignItems: "center", gap: 7 },
-  eyebrow: { fontFamily: "Inter_700Bold", fontSize: 9, letterSpacing: 1.6, color: Colors.blueBright },
-  eyebrowDot: { width: 3, height: 3, borderRadius: 2, backgroundColor: Colors.subtle },
-  eyebrowKind: { fontFamily: "Inter_600SemiBold", fontSize: 9, letterSpacing: 1.4, color: Colors.muted },
+  eyebrowKind: { fontFamily: "Inter_500Medium", fontSize: 11, color: "#B8C1CE" },
   title: { fontFamily: "Inter_700Bold", fontSize: 28, lineHeight: 33, letterSpacing: -0.9, color: Colors.text, textShadowColor: "rgba(0,0,0,0.4)", textShadowRadius: 10 },
   metaRow: { flexDirection: "row", alignItems: "center", gap: 8 },
-  ratingPill: { flexDirection: "row", alignItems: "center", gap: 4, paddingHorizontal: 7, paddingVertical: 2, borderRadius: 5, backgroundColor: "rgba(245,184,61,0.16)" },
+  ratingPill: { flexDirection: "row", alignItems: "center", gap: 4 },
   ratingText: { fontFamily: "Inter_700Bold", fontSize: 10, color: Colors.amber },
   qualityPill: { paddingHorizontal: 5, paddingVertical: 1, borderRadius: 4, borderWidth: 1, borderColor: "rgba(244,248,255,0.5)" },
   qualityText: { fontFamily: "Inter_700Bold", fontSize: 9, color: Colors.text },
@@ -450,29 +466,29 @@ const styles = StyleSheet.create({
   actionPrimary: { backgroundColor: BRAND.colors.textPrimary },
   actionGlass: { borderWidth: 1, borderColor: "rgba(244,248,255,0.22)", backgroundColor: "rgba(17,27,45,0.82)" },
   actionIcon: { width: 36, paddingHorizontal: 0, borderRadius: 18 },
-  actionFocused: { backgroundColor: Colors.white, borderWidth: 2, borderColor: Colors.blueBright, transform: [{ scale: 1.05 }] },
+  actionFocused: { backgroundColor: "rgba(238,242,248,0.12)", borderWidth: 1.5, borderColor: "rgba(238,242,248,0.6)", transform: [] },
   actionText: { fontFamily: "Inter_600SemiBold", fontSize: 12 },
   status: { minHeight: 16, fontSize: 10, color: Colors.blueBright },
-  posterFrame: { padding: 4, borderRadius: 14, borderWidth: 1, borderColor: "rgba(244,248,255,0.16)", backgroundColor: "rgba(17,27,45,0.9)", shadowColor: "#000", shadowOpacity: 0.5, shadowRadius: 24, shadowOffset: { width: 0, height: 12 }, elevation: 12 },
+  posterFrame: { padding: 0, borderRadius: 12, borderWidth: 0, backgroundColor: "#10151F", shadowColor: "#000", shadowOpacity: 0.5, shadowRadius: 24, shadowOffset: { width: 0, height: 12 }, elevation: 12 },
   posterImage: { flex: 1, borderRadius: 10, backgroundColor: Colors.backgroundRaised },
   section: { gap: 10, marginTop: 6, marginBottom: 14, paddingHorizontal: 32 },
   sectionHeader: { flexDirection: "row", alignItems: "baseline", gap: 12 },
   sectionTitle: { fontFamily: "Inter_600SemiBold", fontSize: 15, color: Colors.text },
   sectionHint: { fontSize: 10, color: Colors.muted },
   seasonRow: { gap: 8, paddingVertical: 4, paddingHorizontal: 2 },
-  seasonChip: { minHeight: 30, justifyContent: "center", paddingHorizontal: 14, borderRadius: 15, borderWidth: 1, borderColor: "rgba(190,222,255,0.16)", backgroundColor: "rgba(17,27,45,0.78)" },
-  seasonChipSelected: { borderColor: "rgba(0,215,255,0.55)", backgroundColor: "rgba(0,215,255,0.12)" },
-  seasonFocused: { backgroundColor: BRAND.colors.primary, borderWidth: 2, borderColor: Colors.blueBright, transform: [{ scale: 1.04 }] },
+  seasonChip: { minHeight: 30, justifyContent: "center", paddingHorizontal: 10, borderRadius: 8, borderWidth: 1.5, borderColor: "transparent", borderBottomWidth: 2, borderBottomColor: "transparent" },
+  seasonChipSelected: { borderBottomColor: Colors.text },
+  seasonFocused: { backgroundColor: "rgba(238,242,248,0.10)", borderWidth: 1.5, borderColor: "rgba(238,242,248,0.55)", transform: [] },
   seasonText: { fontFamily: "Inter_500Medium", fontSize: 11, color: "#C9D3E3" },
   seasonTextSelected: { fontFamily: "Inter_600SemiBold", color: Colors.white },
   cardRow: { gap: 12, paddingVertical: 6, paddingHorizontal: 2 },
-  cardFocused: { borderWidth: 2, borderColor: Colors.blueBright, transform: [{ scale: 1.05 }] },
+  cardFocused: { borderWidth: 1.5, borderColor: "rgba(238,242,248,0.7)", transform: [] },
   episodeCard: { width: 156, borderRadius: 10, borderWidth: 1, borderColor: "transparent" },
   episodeImage: { aspectRatio: 16 / 9, overflow: "hidden", borderRadius: 9, backgroundColor: Colors.backgroundRaised },
   episodeDuration: { position: "absolute", right: 6, bottom: 6, fontFamily: "Inter_600SemiBold", fontSize: 9, color: Colors.text },
   episodeTrack: { position: "absolute", right: 0, bottom: 0, left: 0, height: 3, backgroundColor: "rgba(255,255,255,0.2)" },
-  episodeFill: { height: "100%", backgroundColor: Colors.blueBright },
-  episodeNumber: { marginTop: 6, paddingHorizontal: 2, fontFamily: "Inter_700Bold", fontSize: 9, letterSpacing: 0.8, color: Colors.blueBright },
+  episodeFill: { height: "100%", backgroundColor: Colors.text },
+  episodeNumber: { marginTop: 6, paddingHorizontal: 2, fontFamily: "Inter_500Medium", fontSize: 10, color: "#8C97A8" },
   episodeTitle: { marginTop: 2, paddingHorizontal: 2, fontFamily: "Inter_500Medium", fontSize: 11, lineHeight: 14, color: Colors.text },
   recommendation: { width: 96, borderRadius: 9, borderWidth: 1, borderColor: "transparent" },
   recommendationPoster: { width: "100%", aspectRatio: 2 / 3, overflow: "hidden", borderRadius: 8, backgroundColor: Colors.backgroundRaised },

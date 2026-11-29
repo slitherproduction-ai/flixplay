@@ -122,7 +122,7 @@ const styles = StyleSheet.create({
   rowHidden: { backgroundColor: "rgba(13,20,34,0.45)" },
   name: { flex: 1, fontSize: 14, color: Colors.text },
   nameHidden: { color: Colors.subtle },
-  pill: { paddingHorizontal: 8, paddingVertical: 3, borderRadius: 999, backgroundColor: "rgba(0,215,255,0.10)" },
+  pill: { paddingHorizontal: 8, paddingVertical: 3, borderRadius: 999, backgroundColor: "rgba(127,178,255,0.10)" },
   pillHidden: { backgroundColor: "rgba(255,255,255,0.06)" },
   pillText: { fontFamily: "Inter_600SemiBold", fontSize: 10, color: Colors.blueBright },
   pillTextHidden: { color: Colors.subtle },
@@ -130,7 +130,7 @@ const styles = StyleSheet.create({
   // TV: sem bordas; aba escolhida com texto azul (foco é o anel claro).
   tvSegment: { borderWidth: 0, backgroundColor: TvTone.surface, alignSelf: "flex-start", gap: 6, padding: 4 },
   tvSegmentButton: { flex: 0, paddingHorizontal: 18, minHeight: 38, borderRadius: 19, borderWidth: 2, borderColor: "transparent" },
-  tvSegmentSelected: { backgroundColor: "rgba(0,215,255,0.14)" },
+  tvSegmentSelected: { backgroundColor: "rgba(127,178,255,0.14)" },
   tvSegmentTextSelected: { fontFamily: "Inter_700Bold", color: Colors.blueBright },
   tvRow: { borderLeftWidth: 0, borderRightWidth: 0, borderTopWidth: 0, borderBottomWidth: 0, borderRadius: 12, marginBottom: 2, backgroundColor: TvTone.surface, borderWidth: 2, borderColor: "transparent" },
 });

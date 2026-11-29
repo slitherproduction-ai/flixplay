@@ -115,7 +115,7 @@ const styles = StyleSheet.create({
   splashVeil: { ...StyleSheet.absoluteFill, backgroundColor: "rgba(1, 5, 12, 0.08)" },
   splashLoading: { position: "absolute", bottom: 28, alignSelf: "center", width: 30, height: 30, alignItems: "center", justifyContent: "center", borderRadius: 15, backgroundColor: "rgba(0,0,0,0.24)" },
   loadingText: { color: Colors.muted, fontSize: 14 },
-  recoveryIcon: { width: 62, height: 62, borderRadius: 31, alignItems: "center", justifyContent: "center", backgroundColor: "rgba(20,125,255,0.12)" },
+  recoveryIcon: { width: 62, height: 62, borderRadius: 31, alignItems: "center", justifyContent: "center", backgroundColor: "rgba(47,123,255,0.12)" },
   recoveryTitle: { color: Colors.text, fontSize: 20, fontWeight: "700", textAlign: "center" },
   recoveryBody: { color: Colors.muted, fontSize: 14, lineHeight: 20, textAlign: "center", maxWidth: 420 },
   primaryButton: { minHeight: 50, minWidth: 230, borderRadius: 25, paddingHorizontal: 22, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 8, borderWidth: 1, borderColor: "rgba(255,255,255,0.82)", backgroundColor: Colors.white },

@@ -52,7 +52,7 @@ export function ListProblemDialog({ problem, onRetry, onEdit, onOtherList, extra
               <View style={styles.sheetHead}>
                 <View style={styles.sheetIcon}><Ionicons name="warning-outline" size={24} color={TV.warning} /></View>
                 <View style={styles.headText}>
-                  <AppText style={styles.sheetEyebrow}>A LISTA NÃO ABRIU</AppText>
+                  <AppText style={styles.sheetEyebrow}>A lista não abriu</AppText>
                   <AppText style={styles.sheetTitle}>{problem.title}</AppText>
                 </View>
               </View>
@@ -102,7 +102,7 @@ export function ListProblemDialog({ problem, onRetry, onEdit, onOtherList, extra
                 <Ionicons name="warning-outline" size={24} color={TV.warning} />
               </View>
               <View style={styles.headText}>
-                <TvEyebrow color={TV.warning}>A LISTA NÃO ABRIU</TvEyebrow>
+                <TvEyebrow color={TV.warning}>A lista não abriu</TvEyebrow>
                 <AppText style={styles.title}>{problem.title}</AppText>
                 <AppText style={styles.message}>{problem.message}</AppText>
               </View>
@@ -183,7 +183,7 @@ const styles = StyleSheet.create({
   sheetContent: { gap: 16 },
   sheetHead: { flexDirection: "row", alignItems: "flex-start", gap: 14 },
   sheetIcon: { width: 48, height: 48, borderRadius: 14, backgroundColor: "rgba(245, 184, 61, 0.14)", alignItems: "center", justifyContent: "center" },
-  sheetEyebrow: { fontFamily: TV.semi, fontSize: 11, letterSpacing: 1.6, color: TV.warning },
+  sheetEyebrow: { fontFamily: TV.semi, fontSize: 12, color: TV.warning },
   sheetTitle: { marginTop: 4, fontFamily: TV.bold, fontSize: 22, lineHeight: 27, letterSpacing: -0.3, color: TV.text },
   sheetMessage: { fontFamily: TV.regular, fontSize: 14, lineHeight: 21, color: TV.soft },
   sheetChecks: { borderRadius: 14, backgroundColor: "#141F33", paddingVertical: 4, paddingHorizontal: 14 },
@@ -192,7 +192,7 @@ const styles = StyleSheet.create({
   checkRowLabel: { flexDirection: "row", alignItems: "center", gap: 8 },
   checkRowLabelText: { fontFamily: TV.semi, fontSize: 13 },
   checkRowDetail: { flexShrink: 1, fontFamily: TV.regular, fontSize: 13, color: TV.muted },
-  sheetAdvice: { borderRadius: 14, backgroundColor: "rgba(20, 125, 255, 0.1)", borderWidth: 1, borderColor: "rgba(20, 125, 255, 0.3)", paddingVertical: 12, paddingHorizontal: 14, gap: 4 },
+  sheetAdvice: { borderRadius: 14, backgroundColor: "rgba(47,123,255, 0.1)", borderWidth: 1, borderColor: "rgba(47,123,255, 0.3)", paddingVertical: 12, paddingHorizontal: 14, gap: 4 },
   sheetAdviceTitle: { fontFamily: TV.bold, fontSize: 13, color: TV.text },
   sheetAdviceText: { fontFamily: TV.regular, fontSize: 13, lineHeight: 19, color: TV.soft },
   sheetActions: { gap: 8 },
@@ -217,7 +217,7 @@ const styles = StyleSheet.create({
   checkHead: { flexDirection: "row", alignItems: "center", gap: 5 },
   checkLabel: { fontFamily: TV.semi, fontSize: 9.5, lineHeight: 13 },
   checkDetail: { fontFamily: TV.regular, fontSize: 10, lineHeight: 14, color: TV.muted },
-  advice: { borderRadius: 10, backgroundColor: "rgba(20, 125, 255, 0.1)", borderWidth: 0.5, borderColor: "rgba(20, 125, 255, 0.3)", paddingVertical: 13, paddingHorizontal: 15, gap: 4 },
+  advice: { borderRadius: 10, backgroundColor: "rgba(47,123,255, 0.1)", borderWidth: 0.5, borderColor: "rgba(47,123,255, 0.3)", paddingVertical: 13, paddingHorizontal: 15, gap: 4 },
   adviceTitle: { fontFamily: TV.bold, fontSize: 10.5, lineHeight: 14, color: TV.text },
   adviceText: { fontFamily: TV.regular, fontSize: 10.5, lineHeight: 16, color: TV.soft },
   actions: { flexDirection: "row", gap: 8 },

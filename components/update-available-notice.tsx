@@ -91,7 +91,7 @@ export function UpdateAvailableNotice() {
               <Ionicons name="arrow-up" size={21} color={Colors.blueBright} />
             </View>
             <View style={styles.headerCopy}>
-              <AppText style={styles.eyebrow}>ATUALIZAÇÃO DISPONÍVEL</AppText>
+              <AppText style={styles.eyebrow}>Atualização disponível</AppText>
               <AppText style={styles.title}>ELVANOQ Play {result.latestVersion}</AppText>
             </View>
           </View>
@@ -184,7 +184,7 @@ const styles = StyleSheet.create({
   header: { flexDirection: "row", alignItems: "center", gap: 11 },
   iconWrap: { width: 42, height: 42, borderRadius: 14, alignItems: "center", justifyContent: "center", backgroundColor: "rgba(34,211,238,0.12)" },
   headerCopy: { flex: 1, gap: 2 },
-  eyebrow: { color: Colors.blueBright, fontSize: 10, lineHeight: 14, letterSpacing: 1.1, fontFamily: "Inter_700Bold" },
+  eyebrow: { color: Colors.blueBright, fontSize: 12, lineHeight: 14, fontFamily: "Inter_700Bold" },
   title: { color: Colors.text, fontSize: 18, fontFamily: "Inter_700Bold" },
   body: { color: Colors.muted, fontSize: 13, lineHeight: 19 },
   versionCard: { minHeight: 58, flexDirection: "row", alignItems: "center", gap: 10, padding: 10, borderRadius: 14, backgroundColor: "rgba(255,255,255,0.045)", borderWidth: 1, borderColor: "rgba(255,255,255,0.08)" },
@@ -215,6 +215,6 @@ const styles = StyleSheet.create({
   // Foco visível no controle remoto (TV): o aviso abre sozinho e precisa ser legível.
   primaryFocused: { borderWidth: 2, borderColor: Colors.blueBright, transform: [{ scale: 1.04 }] },
   secondaryFocused: { borderWidth: 2, borderColor: Colors.blueBright, backgroundColor: "rgba(255,255,255,0.14)", transform: [{ scale: 1.04 }] },
-  linkFocused: { borderRadius: 8, backgroundColor: "rgba(0,215,255,0.12)" },
+  linkFocused: { borderRadius: 8, backgroundColor: "rgba(127,178,255,0.12)" },
   disabled: { opacity: 0.55 },
 });

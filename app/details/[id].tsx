@@ -664,7 +664,7 @@ function ContentSummary({
           <IconButton icon="chevron-back" label="Voltar" onPress={onBack} />
           <View style={styles.topPill}>
             <Ionicons name="information-circle-outline" size={15} color={Colors.muted} />
-            <AppText style={styles.topPillText}>DETALHES</AppText>
+            <AppText style={styles.topPillText}>Detalhes</AppText>
           </View>
           <IconButton
             icon={isFavorite ? "bookmark" : "bookmark-outline"}
@@ -719,7 +719,7 @@ function ContentSummary({
           ) : null}
           {tmdbMetadata?.cast.length ? (
             <View style={[styles.castSection, tvMode && styles.tvCastSection]}>
-              <AppText style={styles.castTitle}>ELENCO</AppText>
+              <AppText style={styles.castTitle}>Elenco</AppText>
               <AppText numberOfLines={2} style={styles.castText}>{tmdbMetadata.cast.map((person) => person.character ? `${person.name} (${person.character})` : person.name).join(" · ")}</AppText>
             </View>
           ) : null}
@@ -1104,7 +1104,6 @@ const styles = StyleSheet.create({
   topPillText: {
     fontFamily: "Inter_600SemiBold",
     fontSize: 9,
-    letterSpacing: 0.7,
     color: Colors.muted,
   },
   titleBlock: { flexDirection: "row", gap: 14, paddingHorizontal: 20, marginTop: -62 },
@@ -1161,7 +1160,7 @@ const styles = StyleSheet.create({
   tvTrailerButtonText: { fontSize: 11 },
   castSection: { gap: 3, marginTop: 2 },
   tvCastSection: { maxWidth: 900, marginTop: 5 },
-  castTitle: { fontFamily: "Inter_700Bold", fontSize: 9, letterSpacing: 0.8, color: Colors.subtle },
+  castTitle: { fontFamily: "Inter_500Medium", fontSize: 12, color: Colors.muted },
   castText: { fontSize: 10, lineHeight: 15, color: Colors.muted },
   synopsisSource: { flexDirection: "row", alignItems: "center", gap: 4, marginTop: 4 },
   synopsisSourceText: { fontSize: 9, color: Colors.subtle },

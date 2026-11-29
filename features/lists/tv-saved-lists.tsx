@@ -366,7 +366,7 @@ const styles = StyleSheet.create({
   iconBtnDanger: { borderColor: "rgba(255, 138, 138, 0.4)" },
   addCard: { height: 100, borderRadius: 14, borderWidth: 1, borderStyle: "dashed", borderColor: "rgba(136, 148, 168, 0.4)", padding: 18, flexDirection: "row", alignItems: "center", gap: 12 },
   addCardFocus: { borderStyle: "solid", borderWidth: 1.5, borderColor: TV.ring, backgroundColor: TV.surfaceHigh },
-  addIcon: { width: 40, height: 40, borderRadius: 20, backgroundColor: "rgba(20, 125, 255, 0.16)", alignItems: "center", justifyContent: "center" },
+  addIcon: { width: 40, height: 40, borderRadius: 20, backgroundColor: "rgba(47,123,255, 0.16)", alignItems: "center", justifyContent: "center" },
   addText: { gap: 4 },
   addTitle: { fontFamily: TV.bold, fontSize: 14, color: TV.text },
   addSub: { fontFamily: TV.regular, fontSize: 10, color: TV.muted },

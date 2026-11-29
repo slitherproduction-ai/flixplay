@@ -37,7 +37,7 @@ export default function PlayerSettingsScreen() {
       <PremiumTopBar title="Player" onBack={() => router.back()} />
       <PremiumHeading icon="play-circle-outline" title={tvMode ? "Reprodução" : "Preferências do player"} subtitle={tvMode ? "Como o player se comporta em canais, filmes e séries." : "Controles, transmissão e retomada."} />
 
-      <GroupLabel title="REPRODUÇÃO" />
+      <GroupLabel title="Reprodução" />
       <Group>
         <GroupRow icon="hardware-chip-outline" title="Motor de reprodução" subtitle="Seleção automática com fallback entre HLS e TS" value="Expo Video" />
         <ChoiceRow divider title="Tempo dos controles" subtitle="Ocultar após inatividade" value={player.osdTimeoutMs} options={[{ label: "3s", value: 3000 }, { label: "5s", value: 5000 }, { label: "7s", value: 7000 }]} onChange={(value) => setPreference("osdTimeoutMs", value)} />
@@ -46,19 +46,19 @@ export default function PlayerSettingsScreen() {
         <ChoiceRow divider title="Modo de vídeo" subtitle="Use Compatível só se a imagem não aparecer ou sair quebrada" value={readVideoMode(preferences)} options={[{ label: "Automático", value: "auto" }, { label: "Compatível", value: "compatible" }]} onChange={(value) => setPreference(VIDEO_MODE_KEY, value)} />
       </Group>
 
-      <GroupLabel title="CONEXÃO" />
+      <GroupLabel title="Conexão" />
       <Group>
         <ChoiceRow title="DNS seguro" subtitle="Usado quando a sua internet não encontra o servidor da lista. A conexão continua saindo do seu aparelho" value={parseDnsMode(preferences[DNS_MODE_KEY])} options={[{ label: "Automático", value: "auto" }, { label: "Google", value: "google" }, { label: "Cloudflare", value: "cloudflare" }, { label: "Desligado", value: "off" }]} onChange={(value) => setPreference(DNS_MODE_KEY, value)} />
       </Group>
 
-      <GroupLabel title="COMPORTAMENTO" />
+      <GroupLabel title="Comportamento" />
       <Group>
         <ToggleRow icon="radio-outline" title="Abrir último canal" subtitle="Retomar ao abrir o aplicativo" value={autoOpen} onPress={() => setPreference("autoOpenLastChannel", !autoOpen)} />
         <ToggleRow divider icon="layers-outline" title="Juntar qualidades" subtitle="FHD, HD e SD do mesmo canal numa linha, com troca de fonte. Desligue se algum canal juntar errado" value={joinQualities} onPress={() => setPreference(JOIN_QUALITIES_KEY, !joinQualities)} />
         <ToggleRow divider icon="tv-outline" title="Modo Android TV" subtitle={Platform.isTV ? "Detectado automaticamente neste aparelho" : tvMode ? "Ativado manualmente" : "Navegação por controle remoto"} value={tvMode} disabled={Platform.isTV} onPress={() => { if (!Platform.isTV) setPreference("tvModeEnabled", !tvMode); }} />
       </Group>
 
-      <GroupLabel title="AVANÇADO" />
+      <GroupLabel title="Avançado" />
       <Group>
         <View style={styles.agentRow}>
           <View style={premium.rowCopy}><AppText style={premium.rowTitle}>User-Agent</AppText><AppText style={premium.rowMeta}>Identificação enviada ao servidor pelo player</AppText></View>
@@ -113,7 +113,7 @@ const styles = StyleSheet.create({
   tvDivider: { borderTopWidth: 2, borderTopColor: TvTone.divider },
   tvSegment: { flexDirection: "row", gap: 6 },
   tvOption: { minWidth: 56, height: 32, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 4, paddingHorizontal: 12, borderRadius: 16, borderWidth: 2, borderColor: "transparent" },
-  tvOptionSelected: { backgroundColor: "rgba(0,215,255,0.14)" },
+  tvOptionSelected: { backgroundColor: "rgba(127,178,255,0.14)" },
   tvOptionText: { fontFamily: "Inter_600SemiBold", fontSize: 12, color: Colors.muted },
   tvOptionTextSelected: { fontFamily: "Inter_700Bold", color: Colors.blueBright },
 });

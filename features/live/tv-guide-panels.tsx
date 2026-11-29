@@ -178,7 +178,7 @@ export function TvChannelPreview({ channel, width, active }: ChannelPreviewProps
         <VideoView key={surfaceKey} player={player} contentFit="cover" nativeControls={false} surfaceType="textureView" style={StyleSheet.absoluteFill} />
         {channel.logo ? <Image source={{ uri: channel.logo }} contentFit="contain" style={styles.previewWatermark} /> : null}
         <LinearGradient colors={["rgba(3,8,16,0.06)", "rgba(3,8,16,0.66)"]} style={StyleSheet.absoluteFill} />
-        <View style={styles.previewLiveBadge}><View style={styles.liveDot} /><AppText style={styles.previewLiveText}>AO VIVO</AppText></View>
+        <View style={styles.previewLiveBadge}><View style={styles.liveDot} /><AppText style={styles.previewLiveText}>Ao vivo</AppText></View>
       </View>
       <View style={styles.previewCopy}>
         <AppText numberOfLines={2} style={styles.previewChannel}>{channel.name}</AppText>
@@ -195,7 +195,7 @@ export function TvChannelPreview({ channel, width, active }: ChannelPreviewProps
         <AppText numberOfLines={2} style={styles.previewDescription}>{epg.description || "Programação ao vivo do canal selecionado."}</AppText>
         <View style={styles.previewGuide}>
           <View style={[styles.previewGuideItem, styles.previewGuideItemActive]}><AppText style={styles.previewGuideLabel}>AGORA</AppText><AppText numberOfLines={1} style={styles.previewGuideTitle}>{epg.title || "Ao vivo"}</AppText></View>
-          <View style={styles.previewGuideItem}><AppText style={styles.previewGuideLabel}>PRÓXIMO</AppText><AppText numberOfLines={1} style={styles.previewGuideTitle}>{channel.nextProgram || "Programação não informada"}</AppText></View>
+          <View style={styles.previewGuideItem}><AppText style={[styles.previewGuideLabel, styles.previewGuideLabelNext]}>A seguir</AppText><AppText numberOfLines={1} style={styles.previewGuideTitle}>{channel.nextProgram || "Programação não informada"}</AppText></View>
         </View>
       </View>
     </View>
@@ -203,35 +203,36 @@ export function TvChannelPreview({ channel, width, active }: ChannelPreviewProps
 }
 
 const styles = StyleSheet.create({
-  categoryPane: { width: 220, flexShrink: 0, minHeight: 0, gap: 10, padding: 10, borderRadius: 12, backgroundColor: "rgba(9,18,33,0.70)", borderWidth: 1, borderColor: "rgba(152,196,240,0.14)" },
+  categoryPane: { width: 220, flexShrink: 0, minHeight: 0, gap: 10, padding: 10, paddingLeft: 0, borderRightWidth: 0.5, borderRightColor: "rgba(238,242,248,0.10)" },
   categoryList: { gap: 2, paddingBottom: 10 },
   categoryRow: { minHeight: 33, flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 8, paddingHorizontal: 9, borderRadius: 7 },
-  categoryRowSelected: { backgroundColor: "rgba(61,155,235,0.20)" },
-  categoryRowFocused: { backgroundColor: "rgba(69,165,238,0.30)", borderWidth: 1, borderColor: "rgba(156,221,255,0.92)", transform: [{ scale: 1 }] },
-  categoryLabel: { flex: 1, color: "rgba(231,240,251,0.82)", fontFamily: "Inter_500Medium", fontSize: 12 },
+  categoryRowSelected: { backgroundColor: "rgba(238,242,248,0.05)", borderLeftWidth: 2, borderLeftColor: Colors.text },
+  categoryRowFocused: { backgroundColor: "rgba(238,242,248,0.10)", borderWidth: 1, borderColor: "rgba(238,242,248,0.55)", transform: [{ scale: 1 }] },
+  categoryLabel: { flex: 1, color: "#B8C1CE", fontFamily: "Inter_500Medium", fontSize: 12 },
   categoryLabelSelected: { color: Colors.text, fontFamily: "Inter_700Bold" },
   categoryCount: { color: Colors.subtle, fontFamily: "Inter_600SemiBold", fontSize: 10, fontVariant: ["tabular-nums"] },
-  preview: { borderRadius: 16, borderWidth: 1, borderColor: "rgba(190,224,255,0.24)", backgroundColor: "rgba(7,16,29,0.96)", overflow: "hidden" },
-  previewStage: { aspectRatio: 16 / 9, backgroundColor: "#07101d", overflow: "hidden" },
+  preview: { overflow: "hidden" },
+  previewStage: { aspectRatio: 16 / 9, borderRadius: 10, backgroundColor: "#10151F", overflow: "hidden" },
   previewPlaceholder: { alignItems: "center", justifyContent: "center", gap: 12 },
   previewPlaceholderText: { color: Colors.muted, fontFamily: "Inter_600SemiBold", fontSize: 12 },
   previewWatermark: { position: "absolute", right: 14, bottom: 13, width: 66, height: 42, opacity: 0.78 },
-  previewLiveBadge: { position: "absolute", top: 11, right: 11, flexDirection: "row", alignItems: "center", gap: 5, paddingHorizontal: 8, paddingVertical: 5, borderRadius: 8, backgroundColor: "rgba(116,16,36,0.88)" },
+  previewLiveBadge: { position: "absolute", top: 11, left: 11, flexDirection: "row", alignItems: "center", gap: 5, paddingHorizontal: 8, paddingVertical: 5, borderRadius: 7, backgroundColor: "rgba(8,11,17,0.7)" },
   liveDot: { width: 5, height: 5, borderRadius: 3, backgroundColor: Colors.red },
-  previewLiveText: { fontFamily: "Inter_700Bold", fontSize: 8, letterSpacing: 0.5, color: "#FFD8DD" },
-  previewCopy: { gap: 7, padding: 13 },
+  previewLiveText: { fontFamily: "Inter_700Bold", fontSize: 8, color: Colors.text },
+  previewCopy: { gap: 7, paddingVertical: 13 },
   previewChannel: { fontFamily: "Inter_700Bold", fontSize: 16, lineHeight: 20, color: Colors.text },
   previewProgram: { fontFamily: "Inter_600SemiBold", fontSize: 12, lineHeight: 16, color: Colors.text },
   previewTimeline: { flexDirection: "row", alignItems: "center", gap: 7 },
   previewTime: { fontSize: 10, color: Colors.subtle, fontVariant: ["tabular-nums"] },
   previewTrack: { flex: 1, height: 4, borderRadius: 3, overflow: "hidden", backgroundColor: "rgba(255,255,255,0.16)" },
-  previewFill: { height: "100%", borderRadius: 3, backgroundColor: Colors.blueBright },
+  previewFill: { height: "100%", borderRadius: 3, backgroundColor: Colors.text },
   previewLoading: { minHeight: 22, flexDirection: "row", alignItems: "center", gap: 8 },
   previewLoadingText: { fontSize: 11, color: Colors.muted },
-  previewDescription: { fontSize: 10, lineHeight: 14, color: "rgba(215,229,245,0.72)" },
+  previewDescription: { fontSize: 10, lineHeight: 14, color: "#B8C1CE" },
   previewGuide: { flexDirection: "row", gap: 8, marginTop: 2 },
-  previewGuideItem: { flex: 1, gap: 3, minHeight: 48, paddingHorizontal: 9, paddingVertical: 7, borderRadius: 8, borderWidth: 1, borderColor: "rgba(174,208,241,0.13)", backgroundColor: "rgba(11,24,42,0.68)" },
-  previewGuideItemActive: { borderLeftWidth: 3, borderLeftColor: Colors.blueBright, backgroundColor: "rgba(26,93,153,0.20)" },
-  previewGuideLabel: { color: Colors.blueBright, fontFamily: "Inter_700Bold", fontSize: 8, letterSpacing: 0.7 },
+  previewGuideItem: { flex: 1, gap: 3, minHeight: 48, paddingHorizontal: 9, paddingVertical: 7, borderRadius: 8, borderWidth: 0.5, borderColor: "rgba(238,242,248,0.10)" },
+  previewGuideItemActive: { borderLeftWidth: 3, borderLeftColor: Colors.text, backgroundColor: "rgba(238,242,248,0.08)" },
+  previewGuideLabel: { color: "#FF5A5F", fontFamily: "Inter_700Bold", fontSize: 8, letterSpacing: 0.5 },
+  previewGuideLabelNext: { color: Colors.muted, letterSpacing: 0 },
   previewGuideTitle: { color: Colors.text, fontFamily: "Inter_600SemiBold", fontSize: 11 },
 });

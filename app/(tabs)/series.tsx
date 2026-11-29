@@ -288,7 +288,7 @@ const styles = StyleSheet.create({
     width: 280,
     height: 280,
     borderRadius: 140,
-    backgroundColor: "rgba(20, 125, 255, 0.07)",
+    backgroundColor: "rgba(47,123,255, 0.07)",
   },
   // The field is part of the virtualized header so Android never draws the
   // FlatList native surface above it.
@@ -334,7 +334,7 @@ const styles = StyleSheet.create({
     gap: 14,
   },
   headingCopy: { flex: 1, gap: 4 },
-  kicker: { fontFamily: "Inter_600SemiBold", fontSize: 10, letterSpacing: 1.2, color: Colors.red },
+  kicker: { fontFamily: "Inter_600SemiBold", fontSize: 12, color: Colors.red },
   subtitle: { fontSize: 13, color: Colors.muted },
   libraryIcon: {
     width: 48,

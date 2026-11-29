@@ -193,19 +193,19 @@ export function Chip({
       // White selected filters use dark copy. Keep that surface white while
       // focused instead of letting TVFocusable's default blue overlay muddy
       // the active state.
-      focusStyle={selected && selectedTone === "light" ? styles.chipSelectedLightFocused : undefined}
+      focusStyle={selected ? styles.chipSelectedLightFocused : undefined}
       style={({ pressed }) => [styles.chip, compact && styles.chipCompact, selected && (selectedTone === "light" ? styles.chipSelectedLight : styles.chipSelected), pressed && styles.pressed]}
     >
       {icon ? (
         <Ionicons
           name={icon}
           size={12}
-          color={selected ? (selectedTone === "light" ? Colors.background : Colors.blueBright) : Colors.subtle}
+          color={selected ? Colors.background : Colors.subtle}
           style={{ marginRight: 2 }}
         />
       ) : null}
       {/* Selecionado (tom padrão): fundo elevado + ponto ciano, como na TV. */}
-      {selected && selectedTone === "blue" && !icon ? <View style={styles.chipDot} /> : null}
+      {/* Redesign autoral: selecionado = pílula clara com texto escuro (sem ponto). */}
       <AppText style={[styles.chipText, compact && styles.chipTextCompact, selected && (selectedTone === "light" ? styles.chipTextSelectedLight : styles.chipTextSelected)]}>{label}</AppText>
     </TVFocusable>
   );
@@ -555,7 +555,7 @@ export function HorizontalScroller({ children }: { children: React.ReactNode }) 
 export function EmptyState({ title, body }: { title: string; body: string }) {
   return (
     <View style={styles.emptyState}>
-      <LinearGradient colors={["rgba(0,215,255,0.16)", "rgba(20,125,255,0.04)"]} style={styles.emptyIcon}>
+      <LinearGradient colors={["rgba(127,178,255,0.16)", "rgba(47,123,255,0.04)"]} style={styles.emptyIcon}>
         <Ionicons name="film-outline" size={24} color={Colors.blueBright} />
       </LinearGradient>
       <AppText style={styles.emptyTitle}>{title}</AppText>
@@ -622,13 +622,13 @@ export const styles = StyleSheet.create({
     marginBottom: 2,
     borderRadius: Radii.pill,
     borderWidth: 1,
-    borderColor: "rgba(0,215,255,0.22)",
-    backgroundColor: "rgba(0,215,255,0.06)",
+    borderColor: "rgba(127,178,255,0.22)",
+    backgroundColor: "rgba(127,178,255,0.06)",
   },
   seeAllFocused: {
     borderWidth: 2,
     borderColor: Colors.blueBright,
-    backgroundColor: "rgba(0,215,255,0.18)",
+    backgroundColor: "rgba(127,178,255,0.18)",
     transform: [{ scale: 1.05 }],
   },
   seeAllText: {
@@ -645,8 +645,8 @@ export const styles = StyleSheet.create({
     paddingHorizontal: 15,
     borderRadius: Radii.pill,
     borderWidth: 1,
-    borderColor: "transparent",
-    backgroundColor: "#0E1524",
+    borderColor: "rgba(238,242,248,0.16)",
+    backgroundColor: "transparent",
   },
   chipDot: { width: 6, height: 6, marginRight: 3, borderRadius: 3, backgroundColor: Colors.blueBright },
   chipCompact: {
@@ -657,29 +657,29 @@ export const styles = StyleSheet.create({
     // Category filters are navigation controls, not a destructive/primary
     // confirmation. A saturated blue state remains legible on TV and avoids
     // the glaring white pill visible from across the room.
-    borderColor: "transparent",
-    backgroundColor: "#1A2438",
+    borderColor: Colors.text,
+    backgroundColor: Colors.text,
   },
   chipSelectedLight: {
     borderColor: "rgba(255,255,255,0.96)",
     backgroundColor: Colors.white,
   },
   chipSelectedLightFocused: {
-    backgroundColor: Colors.white,
-    borderWidth: 2,
+    backgroundColor: Colors.text,
+    borderWidth: 1.5,
     borderColor: Colors.blueBright,
     opacity: 1,
-    transform: [{ scale: 1.025 }],
+    transform: [],
   },
   chipText: {
     fontFamily: "Inter_500Medium",
-    fontSize: 12,
-    color: "#C9D2E3",
+    fontSize: 13,
+    color: "#B8C1CE",
   },
   chipTextCompact: { fontSize: 11 },
   chipTextSelected: {
     fontFamily: "Inter_600SemiBold",
-    color: Colors.text,
+    color: Colors.background,
   },
   chipTextSelectedLight: {
     color: Colors.background,

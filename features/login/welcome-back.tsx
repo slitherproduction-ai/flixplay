@@ -38,7 +38,6 @@ const TIPS_TOUCH = [
 ];
 /** Tempo mínimo em cada etapa, para o anel não "piscar" quando tudo já está salvo. */
 export const WELCOME_STAGE_MS = 380;
-const READY_MS = 520;
 const FADE_MS = 420;
 
 let shownThisLaunch = false;
@@ -57,6 +56,24 @@ const AnimatedCircle = Animated.createAnimatedComponent(Circle);
 const R = 72;
 const C = 2 * Math.PI * R;
 const VIEW = 165;
+const TIP_MS = 3000;
+const TOTALS_MS = 1500;
+const A = { text: "#EEF2F8", sub: "#B8C1CE", muted: "#8C97A8", bg: "#080B11" };
+
+/** Último filme ou episódio em andamento desta lista (para "Continuar de onde parou"). */
+function lastInProgress(serverId: string) {
+  const items = useAppStore.getState().history
+    .filter((item) => (!item.serverId || item.serverId === serverId) && item.type !== "live" && item.durationMs > 0)
+    .filter((item) => item.positionMs / item.durationMs > 0.03 && item.positionMs / item.durationMs < 0.95)
+    .sort((a, b) => (a.updatedAt < b.updatedAt ? 1 : -1));
+  return items[0] ?? null;
+}
+
+function catalogTotals() {
+  const cache = useAppStore.getState().contentCache;
+  const live = cache.liveCount ?? cache.liveChannels.length;
+  return { live, movies: cache.vodMovies.length, series: cache.seriesList.length };
+}
 
 export function WelcomeBack({ server, tvMode }: { server: ServerProfile; tvMode: boolean }) {
   const router = useRouter();
@@ -68,33 +85,35 @@ export function WelcomeBack({ server, tvMode }: { server: ServerProfile; tvMode:
 
   const progress = useRef(new Animated.Value(0)).current;
   const spin = useRef(new Animated.Value(0)).current;
-  const orbit = useRef(new Animated.Value(0)).current;
-  const sat = useRef(new Animated.Value(0)).current;
-  const breath = useRef(new Animated.Value(0)).current;
   const intro = useRef(new Animated.Value(0)).current;
   const fade = useRef(new Animated.Value(1)).current;
+  const iris = useRef(new Animated.Value(0)).current;
   const tipFade = useRef(new Animated.Value(0)).current;
+  const totalsAnim = useRef(new Animated.Value(0)).current;
   const [stage, setStage] = useState(0);
-  const [tipIndex, setTipIndex] = useState(0);
+  const [k, setK] = useState(0);
   const leaving = useRef(false);
   const tips = tvMode ? TIPS_TV : TIPS_TOUCH;
+  // Cada abertura começa numa dica diferente: as que a pessoa ainda não viu aparecem primeiro.
+  const tipStart = useMemo(() => {
+    const prefs = useAppStore.getState().preferences;
+    const start = Number(prefs["welcomeTipStart"] ?? 0) || 0;
+    useAppStore.getState().setPreference("welcomeTipStart", (start + 1) % 1000);
+    return start;
+  }, []);
+  const [tipIndex, setTipIndex] = useState(tipStart);
   const greeting = useMemo(() => welcomeGreeting(), []);
+  const resume = useMemo(() => lastInProgress(server.id), [server.id]);
+  const totals = useMemo(() => catalogTotals(), []);
 
   useEffect(() => {
     shownThisLaunch = true;
     const timers: ReturnType<typeof setTimeout>[] = [];
     const later = (fn: () => void, ms: number) => { timers.push(setTimeout(fn, ms)); };
-    const loops = [
-      Animated.loop(Animated.timing(spin, { toValue: 1, duration: 1600, easing: Easing.inOut(Easing.quad), useNativeDriver: true })),
-      Animated.loop(Animated.timing(orbit, { toValue: 1, duration: 9000, easing: Easing.linear, useNativeDriver: true })),
-      Animated.loop(Animated.timing(sat, { toValue: 1, duration: 3200, easing: Easing.linear, useNativeDriver: true })),
-      Animated.loop(Animated.sequence([
-        Animated.timing(breath, { toValue: 1, duration: 1400, easing: Easing.inOut(Easing.quad), useNativeDriver: true }),
-        Animated.timing(breath, { toValue: 0, duration: 1400, easing: Easing.inOut(Easing.quad), useNativeDriver: true }),
-      ])),
-    ];
-    loops.forEach((loop) => loop.start());
-    Animated.timing(intro, { toValue: 1, duration: 700, easing: Easing.out(Easing.cubic), useNativeDriver: true }).start();
+    const spinLoop = Animated.loop(Animated.timing(spin, { toValue: 1, duration: 2600, easing: Easing.linear, useNativeDriver: true }));
+    spinLoop.start();
+    Animated.timing(intro, { toValue: 1, duration: 320, easing: Easing.out(Easing.cubic), useNativeDriver: true }).start();
+    const totalsId = totalsAnim.addListener(({ value }) => setK(value));
 
     const go = (href: "/(tabs)" | "/login") => {
       if (leaving.current) return;
@@ -118,9 +137,14 @@ export function WelcomeBack({ server, tvMode }: { server: ServerProfile; tvMode:
           // Sem catálogo salvo, o Início baixa a lista com o próprio aviso de sincronização.
           if (!synced) { go("/(tabs)"); return; }
           toStage(3);
+          Animated.timing(totalsAnim, { toValue: 1, duration: 700, easing: Easing.out(Easing.cubic), useNativeDriver: false }).start();
           later(() => {
-            Animated.timing(fade, { toValue: 0, duration: FADE_MS, easing: Easing.out(Easing.quad), useNativeDriver: true }).start(() => go("/(tabs)"));
-          }, READY_MS);
+            // Saída em íris: o anel se abre e a tela some, direto para o Início.
+            Animated.parallel([
+              Animated.timing(iris, { toValue: 1, duration: FADE_MS, easing: Easing.in(Easing.cubic), useNativeDriver: true }),
+              Animated.timing(fade, { toValue: 0, duration: FADE_MS, easing: Easing.in(Easing.quad), useNativeDriver: true }),
+            ]).start(() => go("/(tabs)"));
+          }, resume ? TOTALS_MS + 500 : TOTALS_MS);
         }, WELCOME_STAGE_MS);
       }, WELCOME_STAGE_MS);
     }, WELCOME_STAGE_MS);
@@ -128,13 +152,13 @@ export function WelcomeBack({ server, tvMode }: { server: ServerProfile; tvMode:
     const showTip = () => {
       tipFade.setValue(0);
       Animated.sequence([
-        Animated.timing(tipFade, { toValue: 1, duration: 450, useNativeDriver: true }),
-        Animated.delay(3000),
-        Animated.timing(tipFade, { toValue: 0, duration: 450, useNativeDriver: true }),
+        Animated.timing(tipFade, { toValue: 1, duration: 300, useNativeDriver: true }),
+        Animated.delay(TIP_MS - 600),
+        Animated.timing(tipFade, { toValue: 0, duration: 300, useNativeDriver: true }),
       ]).start();
     };
     showTip();
-    const tipTimer = setInterval(() => { setTipIndex((i) => i + 1); showTip(); }, 4000);
+    const tipTimer = setInterval(() => { setTipIndex((i) => i + 1); showTip(); }, TIP_MS);
 
     const back = BackHandler.addEventListener("hardwareBackPress", () => {
       go("/login");
@@ -143,108 +167,113 @@ export function WelcomeBack({ server, tvMode }: { server: ServerProfile; tvMode:
     return () => {
       timers.forEach(clearTimeout);
       clearInterval(tipTimer);
-      loops.forEach((loop) => loop.stop());
+      spinLoop.stop();
+      totalsAnim.removeListener(totalsId);
       back.remove();
     };
-  }, [breath, fade, intro, orbit, progress, router, sat, server.id, spin, tipFade]);
+  }, [fade, intro, iris, progress, resume, router, server.id, spin, tipFade, totalsAnim]);
 
   const name = server.name?.trim() || "Minha lista";
-  const rotate = (value: Animated.Value, turns: string) => ({ transform: [{ rotate: value.interpolate({ inputRange: [0, 1], outputRange: ["0deg", turns] }) }] });
-  const rise = { opacity: intro, transform: [{ translateY: intro.interpolate({ inputRange: [0, 1], outputRange: [n(12), 0] }) }] };
+  const done = stage === 3;
+  const rise = { opacity: intro, transform: [{ translateY: intro.interpolate({ inputRange: [0, 1], outputRange: [n(8), 0] }) }] };
   const layer = { position: "absolute" as const, left: 0, top: 0, width: ring, height: ring };
+  const count = (value: number) => Math.round(value * k).toLocaleString("pt-BR");
+  const totalsText = [
+    totals.live ? `${count(totals.live)} ${tr("canais")}` : "",
+    totals.movies ? `${count(totals.movies)} ${tr("filmes")}` : "",
+    totals.series ? `${count(totals.series)} ${tr("séries")}` : "",
+  ].filter(Boolean).join(" · ");
+  const pct = Math.round(FILLS[stage] * 100);
+  const tipPos = tipIndex % tips.length;
+  const remainingMin = resume ? Math.max(1, Math.round((resume.durationMs - resume.positionMs) / 60000)) : 0;
 
   return (
     <Animated.View style={[styles.screen, { opacity: fade }]} accessibilityLiveRegion="polite" accessibilityLabel={`${tr("Bem-vindo de volta")}. ${tr(LABELS[stage])}`}>
-      <Image source={portrait ? BACKDROP_MOBILE : BACKDROP_TV} contentFit="cover" style={StyleSheet.absoluteFill} />
+      <Image source={portrait ? BACKDROP_MOBILE : BACKDROP_TV} contentFit="cover" style={[StyleSheet.absoluteFill, styles.backdrop]} />
       <View style={[StyleSheet.absoluteFill, styles.veil]} />
       <View style={[styles.center, { paddingHorizontal: n(24) }]}>
-        <Animated.View style={[{ width: ring, height: ring }, { opacity: intro }]}>
-          <Animated.View style={[styles.halo, { left: ring * 0.27, top: ring * 0.27, width: ring * 0.46, height: ring * 0.46, borderRadius: ring * 0.23, opacity: breath.interpolate({ inputRange: [0, 1], outputRange: [0.35, 0.7] }), transform: [{ scale: breath.interpolate({ inputRange: [0, 1], outputRange: [0.92, 1.05] }) }] }]} />
+        <Animated.View style={[{ width: ring, height: ring }, { opacity: intro, transform: [{ scale: iris.interpolate({ inputRange: [0, 1], outputRange: [1, 5] }) }] }]}>
           <Svg width={ring} height={ring} viewBox={`0 0 ${VIEW} ${VIEW}`} style={layer}>
-            <Circle cx={VIEW / 2} cy={VIEW / 2} r={R} fill="none" stroke="#10213A" strokeWidth={1.5} />
+            <Circle cx={VIEW / 2} cy={VIEW / 2} r={R} fill="none" stroke="rgba(238,242,248,0.08)" strokeWidth={1.5} />
             <AnimatedCircle
-              cx={VIEW / 2} cy={VIEW / 2} r={R} fill="none" stroke="#00D7FF" strokeWidth={3} strokeLinecap="round"
+              cx={VIEW / 2} cy={VIEW / 2} r={R} fill="none" stroke={A.text} strokeWidth={2} strokeLinecap="round"
               strokeDasharray={`${C} ${C}`}
               strokeDashoffset={progress.interpolate({ inputRange: [0, 1], outputRange: [C, 0] })}
               transform={`rotate(-90 ${VIEW / 2} ${VIEW / 2})`}
             />
           </Svg>
-          <Animated.View style={[layer, rotate(orbit, "-360deg")]}>
-            <Svg width={ring} height={ring} viewBox={`0 0 ${VIEW} ${VIEW}`}>
-              <Circle cx={VIEW / 2} cy={VIEW / 2} r={63} fill="none" stroke="#1E3654" strokeWidth={1} strokeDasharray="1.5 7.5" strokeLinecap="round" />
-            </Svg>
-          </Animated.View>
-          <Animated.View style={[layer, rotate(spin, "360deg")]}>
-            <Svg width={ring} height={ring} viewBox={`0 0 ${VIEW} ${VIEW}`}>
-              <Defs>
-                <SvgGradient id="welcomeComet" x1="0" y1="0" x2="1" y2="0">
-                  <Stop offset="0" stopColor="#00D7FF" stopOpacity={0} />
-                  <Stop offset="1" stopColor="#7FEBFF" stopOpacity={1} />
-                </SvgGradient>
-              </Defs>
-              <Path d={`M${VIEW / 2} ${VIEW / 2 - R} A${R} ${R} 0 0 1 ${VIEW / 2 + R} ${VIEW / 2}`} fill="none" stroke="url(#welcomeComet)" strokeWidth={3} strokeLinecap="round" />
-              <Circle cx={VIEW / 2 + R} cy={VIEW / 2} r={3.5} fill="#E6FBFF" />
-            </Svg>
-          </Animated.View>
-          <Animated.View style={[layer, rotate(sat, "360deg")]}>
-            <Svg width={ring} height={ring} viewBox={`0 0 ${VIEW} ${VIEW}`}>
-              <Circle cx={VIEW / 2} cy={VIEW / 2 - 63} r={2.2} fill="#2F6BFF" />
-            </Svg>
-          </Animated.View>
-          <Animated.View style={{ position: "absolute", left: ring * 0.3, top: ring * 0.3, width: ring * 0.4, height: ring * 0.4, transform: [{ scale: breath.interpolate({ inputRange: [0, 1], outputRange: [1, 1.06] }) }] }}>
+          {!done ? (
+            <Animated.View style={[layer, { transform: [{ rotate: spin.interpolate({ inputRange: [0, 1], outputRange: ["0deg", "360deg"] }) }] }]}>
+              <Svg width={ring} height={ring} viewBox={`0 0 ${VIEW} ${VIEW}`}>
+                <Defs>
+                  <SvgGradient id="welcomeComet" x1="0" y1="0" x2="1" y2="0">
+                    <Stop offset="0" stopColor={A.text} stopOpacity={0} />
+                    <Stop offset="1" stopColor={A.text} stopOpacity={0.6} />
+                  </SvgGradient>
+                </Defs>
+                <Path d={`M${VIEW / 2 - 20} ${VIEW / 2 - R + 2.8} A${R} ${R} 0 0 1 ${VIEW / 2} ${VIEW / 2 - R}`} fill="none" stroke="url(#welcomeComet)" strokeWidth={2} strokeLinecap="round" />
+                <Circle cx={VIEW / 2} cy={VIEW / 2 - R} r={3.2} fill={A.text} />
+              </Svg>
+            </Animated.View>
+          ) : null}
+          <View style={{ position: "absolute", left: ring * 0.36, top: ring * 0.36, width: ring * 0.28, height: ring * 0.28 }}>
             <Image source={MARK} contentFit="contain" style={StyleSheet.absoluteFill} accessibilityLabel="ELVANOQ Play" />
-          </Animated.View>
+          </View>
         </Animated.View>
 
         <Animated.View style={[styles.copy, rise]}>
-          <AppText style={[styles.greeting, { fontSize: n(13.5), marginTop: n(21) }]}>{greeting}</AppText>
-          <AppText style={[styles.title, { fontSize: n(45), lineHeight: n(50), marginTop: n(6) }]}>Bem-vindo de volta</AppText>
-          <View style={[styles.chip, { marginTop: n(16), paddingVertical: n(6), paddingLeft: n(6), paddingRight: n(14), borderRadius: n(20), gap: n(9) }]}>
-            <View style={[styles.initial, { width: n(27), height: n(27), borderRadius: n(14) }]}>
-              <AppText style={[styles.initialText, { fontSize: n(13) }]}>{name.charAt(0).toUpperCase()}</AppText>
-            </View>
-            <AppText numberOfLines={1} style={[styles.listName, { fontSize: n(13.5), maxWidth: n(portrait ? 170 : 320) }]}>{name}</AppText>
-            <View style={[styles.dot, { width: n(3), height: n(3), borderRadius: n(2) }]} />
-            <AppText style={[styles.licensed, { fontSize: n(12) }]}>{tvMode ? "TV licenciada" : "Licença ativa"}</AppText>
-          </View>
-          <AppText style={[styles.status, { fontSize: n(14), marginTop: n(25) }]}>{LABELS[stage]}</AppText>
-          <View style={[styles.steps, { marginTop: n(14), gap: n(7) }]}>
-            {[0, 1, 2].map((i) => (
-              <View
-                key={i}
-                style={{ height: n(4.5), borderRadius: n(3), width: i === stage ? n(25) : n(4.5), backgroundColor: i < stage || stage === 3 ? "#00D7FF" : i === stage ? "#7FEBFF" : "#24344D" }}
-              />
-            ))}
-          </View>
+          <AppText numberOfLines={1} style={[styles.greeting, { fontSize: n(14), marginTop: n(26) }]}>{`${tr(greeting.replace(/,$/, ""))} · ${name}`}</AppText>
+          <AppText style={[styles.title, { fontSize: n(tvMode ? 30 : 26), lineHeight: n(tvMode ? 36 : 32), marginTop: n(6) }]}>Bem-vindo de volta</AppText>
+          <AppText style={[styles.status, { fontSize: n(14), marginTop: n(10) }]}>
+            {done ? (totalsText || tr("Tudo pronto")) : `${tr(LABELS[stage])} · ${pct}%`}
+          </AppText>
+          {done && resume ? (
+            <Animated.View style={[styles.resume, { marginTop: n(26), padding: n(10), paddingRight: n(16), gap: n(14), borderRadius: n(14), opacity: totalsAnim, transform: [{ translateY: totalsAnim.interpolate({ inputRange: [0, 1], outputRange: [n(10), 0] }) }] }]}>
+              {resume.thumbnail ? <Image source={{ uri: resume.thumbnail }} contentFit="cover" style={{ width: n(44), height: n(62), borderRadius: n(7) }} /> : null}
+              <View>
+                <AppText style={[styles.resumeLabel, { fontSize: n(12) }]}>Continuar de onde parou</AppText>
+                <AppText numberOfLines={1} style={[styles.resumeTitle, { fontSize: n(15), marginTop: n(3), maxWidth: n(220) }]}>{`${resume.title} · ${remainingMin} min`}</AppText>
+                <View style={[styles.resumeTrack, { marginTop: n(8), width: n(150), height: n(3) }]}>
+                  <View style={[styles.resumeFill, { width: `${Math.round((resume.positionMs / resume.durationMs) * 100)}%` }]} />
+                </View>
+              </View>
+            </Animated.View>
+          ) : null}
         </Animated.View>
       </View>
-      <Animated.View style={[styles.tipRow, { bottom: n(22), paddingHorizontal: n(24), opacity: tipFade }]}>
-        <AppText style={[styles.tip, { fontSize: n(12) }]}>
-          <AppText style={[styles.tipLead, { fontSize: n(12) }]}>Dica · </AppText>
-          {tips[tipIndex % tips.length]}
-        </AppText>
-      </Animated.View>
+      {!done ? (
+        <Animated.View style={[styles.tipRow, { bottom: n(tvMode ? 46 : 70), paddingHorizontal: n(36), opacity: tipFade }]}>
+          <AppText style={[styles.tipLead, { fontSize: n(12), marginBottom: n(6) }]}>Dica</AppText>
+          <AppText style={[styles.tip, { fontSize: n(15), lineHeight: n(22), maxWidth: n(tvMode ? 560 : 320) }]}>{tips[tipPos]}</AppText>
+        </Animated.View>
+      ) : null}
+      {!done ? (
+        <View style={[styles.dots, { bottom: n(tvMode ? 26 : 48), gap: n(6) }]}>
+          {tips.map((tip, index) => (
+            <View key={tip} style={{ height: n(5), borderRadius: n(3), width: index === tipPos ? n(16) : n(5), backgroundColor: index === tipPos ? A.text : "rgba(238,242,248,0.25)" }} />
+          ))}
+        </View>
+      ) : null}
     </Animated.View>
   );
 }
 
 const styles = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: "#070B14" },
-  veil: { backgroundColor: "rgba(4,8,15,0.55)" },
+  screen: { flex: 1, backgroundColor: A.bg },
+  backdrop: { opacity: 0.32 },
+  veil: { backgroundColor: "rgba(8,11,17,0.55)" },
   center: { flex: 1, alignItems: "center", justifyContent: "center" },
-  halo: { position: "absolute", backgroundColor: "rgba(0,215,255,0.16)" },
   copy: { alignItems: "center" },
-  greeting: { fontFamily: "Inter_600SemiBold", color: "#00D7FF", letterSpacing: 0.3, textAlign: "center" },
-  title: { fontFamily: "Inter_700Bold", color: "#F4F8FF", letterSpacing: -0.8, textAlign: "center" },
-  chip: { flexDirection: "row", alignItems: "center", backgroundColor: "rgba(11,26,46,0.8)", borderWidth: 1, borderColor: "#1E3654" },
-  initial: { alignItems: "center", justifyContent: "center", backgroundColor: "#00D7FF" },
-  initialText: { fontFamily: "Inter_700Bold", color: "#04080F" },
-  listName: { fontFamily: "Inter_600SemiBold", color: "#F4F8FF" },
-  dot: { backgroundColor: "#4A5A73" },
-  licensed: { color: "#9AA6BD" },
-  status: { fontFamily: "Inter_500Medium", color: "#DCE6F5", textAlign: "center" },
-  steps: { flexDirection: "row", alignItems: "center" },
+  greeting: { color: A.muted, textAlign: "center" },
+  title: { fontFamily: "Inter_700Bold", color: A.text, letterSpacing: -0.5, textAlign: "center" },
+  status: { color: A.sub, textAlign: "center" },
+  resume: { flexDirection: "row", alignItems: "center", borderWidth: 1, borderColor: "rgba(238,242,248,0.12)", backgroundColor: "rgba(16,21,31,0.85)" },
+  resumeLabel: { color: A.muted },
+  resumeTitle: { fontFamily: "Inter_600SemiBold", color: A.text },
+  resumeTrack: { borderRadius: 2, backgroundColor: "rgba(238,242,248,0.12)", overflow: "hidden" },
+  resumeFill: { height: "100%", backgroundColor: A.text },
   tipRow: { position: "absolute", left: 0, right: 0, alignItems: "center" },
-  tip: { color: "#9AA6BD", textAlign: "center" },
-  tipLead: { fontFamily: "Inter_600SemiBold", color: "#F4F8FF" },
+  tipLead: { color: A.muted, textAlign: "center" },
+  tip: { color: A.sub, textAlign: "center" },
+  dots: { position: "absolute", left: 0, right: 0, flexDirection: "row", justifyContent: "center", alignItems: "center" },
 });

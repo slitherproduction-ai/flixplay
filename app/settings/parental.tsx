@@ -136,7 +136,7 @@ export default function ParentalSettingsScreen() {
       </View> : null}
 
       {configured && mode === null && unlocked ? <>
-        <GroupLabel title="PROTEÇÃO AUTOMÁTICA" />
+        <GroupLabel title="Proteção automática" />
         <Group>
           <GroupRow
             icon="sparkles-outline"
@@ -149,7 +149,7 @@ export default function ParentalSettingsScreen() {
           />
         </Group>
 
-        <GroupLabel title="CATEGORIAS PROTEGIDAS" />
+        <GroupLabel title="Categorias protegidas" />
         <AppText style={styles.groupHint}>Toque em uma área e use o cadeado de cada categoria. Assistir a elas vai pedir o PIN.</AppText>
         {(Object.keys(META) as ParentalCategoryKind[]).map((kind) => <CategorySection key={kind} kind={kind} categories={groups[kind]} blockedIds={blocked[kind]} autoAdult={autoAdult} expanded={expanded === kind} onExpand={() => setExpanded((value) => value === kind ? null : kind)} onToggle={(id) => toggleCategoryBlocked(kind, id)} />)}
 

@@ -1024,9 +1024,9 @@ const styles = StyleSheet.create({
   headerActions: { flexDirection: "row", alignItems: "center", gap: 6 },
   tvGuideStatus: { flex: 1, flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 14 },
   tvGuideCount: { color: "rgba(226,239,255,0.72)", fontFamily: "Inter_500Medium", fontSize: 10 },
-  kicker: { fontFamily: "Inter_600SemiBold", fontSize: 10, letterSpacing: 1.2, color: Colors.green },
+  kicker: { fontFamily: "Inter_600SemiBold", fontSize: 12, color: Colors.green },
   headerSubtitle: { fontSize: 13, color: Colors.muted },
-  tvKicker: { fontSize: 9, letterSpacing: 1.6 },
+  tvKicker: { fontSize: 12 },
   tvHeaderTitle: { fontSize: 22, lineHeight: 27, letterSpacing: -0.45 },
   tvHeaderSubtitle: { fontSize: 11 },
   viewToggle: {

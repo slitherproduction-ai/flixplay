@@ -1,5 +1,15 @@
 /* Dicionário Português → English. Chave = texto exato em português (modelos com {0}, {1}…). Gerado a partir do código. */
 export const EN: Record<string, string> = {
+  "Abrindo": "Opening",
+  "Canal": "Channel",
+  "A lista não abriu": "The list did not open",
+  "Atualização disponível": "Update available",
+  "Reprodução recente": "Recently played",
+  "Avançado": "Advanced",
+  "Comportamento": "Behavior",
+  "Categorias protegidas": "Protected categories",
+  "Proteção automática": "Automatic protection",
+  "Sua lista": "Your list",
   "Trocar de canal": "Change channel",
   "A seguir": "Up next",
   "AGORA  ": "NOW  ",

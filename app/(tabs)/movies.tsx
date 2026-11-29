@@ -383,7 +383,7 @@ const styles = StyleSheet.create({
     gap: 14,
   },
   headingCopy: { flex: 1, gap: 4 },
-  kicker: { fontFamily: "Inter_600SemiBold", fontSize: 10, letterSpacing: 1.2, color: Colors.blueBright },
+  kicker: { fontFamily: "Inter_600SemiBold", fontSize: 12, color: Colors.blueBright },
   subtitle: { fontSize: 13, color: Colors.muted },
   libraryIcon: {
     width: 48,

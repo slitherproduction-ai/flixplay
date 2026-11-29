@@ -1797,7 +1797,7 @@ export default function PlayerScreen() {
 
       {channelNumberInput ? (
         <View style={styles.channelNumberOverlay} pointerEvents="none">
-          <AppText style={styles.channelNumberLabel}>CANAL</AppText>
+          <AppText style={styles.channelNumberLabel}>Canal</AppText>
           <AppText style={styles.channelNumberValue}>{channelNumberInput}</AppText>
         </View>
       ) : null}
@@ -2521,7 +2521,7 @@ function PlayerStatus({
         <Image source={{ uri: sizedImage(cover, "backdrop") }} contentFit="cover" transition={0} style={StyleSheet.absoluteFill} />
         <View style={styles.openingVeil} />
         <View style={styles.openingCopy}>
-          <AppText style={styles.openingEyebrow}>ABRINDO</AppText>
+          <AppText style={styles.openingEyebrow}>Abrindo</AppText>
           <AppText numberOfLines={2} style={styles.openingTitle}>{coverTitle}</AppText>
           {coverSubtitle ? <AppText numberOfLines={1} style={styles.openingSubtitle}>{coverSubtitle}</AppText> : null}
         </View>
@@ -3192,7 +3192,7 @@ const styles = StyleSheet.create({
     borderColor: "rgba(96,165,250,0.62)",
     backgroundColor: "rgba(7,9,14,0.90)",
   },
-  channelNumberLabel: { fontFamily: "Inter_700Bold", fontSize: 9, letterSpacing: 1.3, color: Colors.blueBright },
+  channelNumberLabel: { fontFamily: "Inter_700Bold", fontSize: 12, color: Colors.blueBright },
   channelNumberValue: { fontFamily: "Inter_700Bold", fontSize: 28, color: Colors.white },
 
   // Top bar — bare glyphs preserve the light, floating reference composition.
@@ -3253,9 +3253,9 @@ const styles = StyleSheet.create({
   tvPillFocused: { backgroundColor: "#F4F8FF", borderWidth: 0, transform: [] },
   tvPillRoundFocused: { backgroundColor: "#FFFFFF", borderWidth: 2, borderColor: "#FFFFFF", transform: [{ scale: 1.08 }] },
   tvPillText: { fontFamily: "Inter_600SemiBold", fontSize: 11 },
-  tvSummaryEyebrow: { fontFamily: "Inter_700Bold", fontSize: 10, letterSpacing: 1.2, color: Colors.blueBright },
+  tvSummaryEyebrow: { fontFamily: "Inter_700Bold", fontSize: 12, color: Colors.blueBright },
   tvEpgRow: { flexDirection: "row", alignItems: "center", gap: 8 },
-  tvEpgLabel: { width: 58, fontFamily: "Inter_700Bold", fontSize: 9, letterSpacing: 1.2, color: Colors.blueBright },
+  tvEpgLabel: { width: 58, fontFamily: "Inter_700Bold", fontSize: 12, color: Colors.blueBright },
   tvEpgLabelNext: { color: "rgba(244,248,255,0.6)" },
   tvEpgTitle: { flexShrink: 1, fontFamily: "Inter_600SemiBold", fontSize: 12, color: Colors.white },
   tvEpgTitleNext: { fontFamily: "Inter_500Medium", color: "rgba(244,248,255,0.8)" },
@@ -3348,7 +3348,7 @@ const styles = StyleSheet.create({
   openingCover: { ...StyleSheet.absoluteFill, backgroundColor: Colors.background },
   openingVeil: { ...StyleSheet.absoluteFill, backgroundColor: "rgba(4,9,18,0.62)" },
   openingCopy: { position: "absolute", left: 48, right: 48, bottom: 46, gap: 6 },
-  openingEyebrow: { fontFamily: "Inter_700Bold", fontSize: 10, letterSpacing: 1.4, color: Colors.blueBright },
+  openingEyebrow: { fontFamily: "Inter_700Bold", fontSize: 12, color: Colors.blueBright },
   openingTitle: { fontFamily: "Inter_700Bold", fontSize: 24, lineHeight: 29, color: Colors.white },
   openingSubtitle: { fontFamily: "Inter_500Medium", fontSize: 12, color: "rgba(244,248,255,0.75)" },
   openingTrack: { position: "absolute", left: 0, right: 0, bottom: 0, height: 3, overflow: "hidden", backgroundColor: "rgba(244,248,255,0.12)" },

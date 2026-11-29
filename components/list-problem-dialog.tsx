@@ -52,7 +52,7 @@ export function ListProblemDialog({ problem, onRetry, onEdit, onOtherList, extra
               <View style={styles.sheetHead}>
                 <View style={styles.sheetIcon}><Ionicons name="warning-outline" size={24} color={TV.warning} /></View>
                 <View style={styles.headText}>
-                  <AppText style={styles.sheetEyebrow}>A LISTA NÃO ABRIU</AppText>
+                  <AppText style={styles.sheetEyebrow}>A lista não abriu</AppText>
                   <AppText style={styles.sheetTitle}>{problem.title}</AppText>
                 </View>
               </View>
@@ -102,7 +102,7 @@ export function ListProblemDialog({ problem, onRetry, onEdit, onOtherList, extra
                 <Ionicons name="warning-outline" size={24} color={TV.warning} />
               </View>
               <View style={styles.headText}>
-                <TvEyebrow color={TV.warning}>A LISTA NÃO ABRIU</TvEyebrow>
+                <TvEyebrow color={TV.warning}>A lista não abriu</TvEyebrow>
                 <AppText style={styles.title}>{problem.title}</AppText>
                 <AppText style={styles.message}>{problem.message}</AppText>
               </View>
@@ -183,7 +183,7 @@ const styles = StyleSheet.create({
   sheetContent: { gap: 16 },
   sheetHead: { flexDirection: "row", alignItems: "flex-start", gap: 14 },
   sheetIcon: { width: 48, height: 48, borderRadius: 14, backgroundColor: "rgba(245, 184, 61, 0.14)", alignItems: "center", justifyContent: "center" },
-  sheetEyebrow: { fontFamily: TV.semi, fontSize: 11, letterSpacing: 1.6, color: TV.warning },
+  sheetEyebrow: { fontFamily: TV.semi, fontSize: 12, color: TV.warning },
   sheetTitle: { marginTop: 4, fontFamily: TV.bold, fontSize: 22, lineHeight: 27, letterSpacing: -0.3, color: TV.text },
   sheetMessage: { fontFamily: TV.regular, fontSize: 14, lineHeight: 21, color: TV.soft },
   sheetChecks: { borderRadius: 14, backgroundColor: "#141F33", paddingVertical: 4, paddingHorizontal: 14 },

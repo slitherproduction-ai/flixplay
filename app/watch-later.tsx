@@ -92,7 +92,7 @@ export default function WatchLaterScreen() {
           <Ionicons name="chevron-back" size={22} color={Colors.text} />
         </TVFocusable>
         <View style={styles.headerCopy}>
-          <AppText style={styles.kicker}>SUA LISTA</AppText>
+          <AppText style={styles.kicker}>Sua lista</AppText>
           <AppText style={styles.title}>Assistir Mais Tarde</AppText>
           <AppText style={styles.subtitle}>{savedItems.length ? `${savedItems.length} título${savedItems.length !== 1 ? "s" : ""} salvo${savedItems.length !== 1 ? "s" : ""}` : "Seus títulos salvos aparecerão aqui"}</AppText>
         </View>
@@ -146,7 +146,7 @@ const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: Colors.background },
   header: { flexDirection: "row", alignItems: "center", gap: 14, paddingBottom: 18 },
   headerCopy: { flex: 1, gap: 2 },
-  kicker: { fontFamily: "Inter_600SemiBold", fontSize: 9, letterSpacing: 1.3, color: Colors.blueBright },
+  kicker: { fontFamily: "Inter_600SemiBold", fontSize: 12, color: Colors.blueBright },
   title: { fontFamily: "Inter_700Bold", fontSize: 24, letterSpacing: -0.55, color: Colors.text },
   subtitle: { fontSize: 12, color: Colors.muted },
   grid: { paddingTop: 4 },

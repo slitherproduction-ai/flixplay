@@ -278,7 +278,7 @@ export default function ContinueWatchingScreen() {
           <Ionicons name="chevron-back" size={22} color={Colors.text} />
         </TVFocusable>
         <View style={styles.headerCopy}>
-          <AppText style={styles.kicker}>REPRODUÇÃO RECENTE</AppText>
+          <AppText style={styles.kicker}>Reprodução recente</AppText>
           <AppText style={styles.title}>Continuar Assistindo</AppText>
         </View>
         {watchHistory.length > 0 ? (
@@ -333,8 +333,7 @@ const styles = StyleSheet.create({
   headerCopy: { flex: 1, gap: 2 },
   kicker: {
     fontFamily: "Inter_600SemiBold",
-    fontSize: 9,
-    letterSpacing: 1.2,
+    fontSize: 12,
     color: Colors.blueBright,
   },
   title: {

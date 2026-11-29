@@ -106,7 +106,7 @@ export const kit = StyleSheet.create({
   clock: { flexDirection: "row", alignItems: "baseline", gap: 8 },
   clockTime: { fontFamily: TV.semi, fontSize: 17, lineHeight: 21, letterSpacing: -0.25, color: TV.text },
   clockDate: { fontFamily: TV.regular, fontSize: 10, lineHeight: 14, color: TV.dim },
-  eyebrow: { fontFamily: TV.semi, fontSize: 9, lineHeight: 12, letterSpacing: 1.2 },
+  eyebrow: { fontFamily: TV.semi, fontSize: 12, lineHeight: 12 },
   hint: { flexDirection: "row", alignItems: "center", gap: 6 },
   key: { paddingVertical: 2, paddingHorizontal: 6, borderRadius: 4, borderWidth: 0.75, borderColor: "rgba(244, 248, 255, 0.3)" },
   keyText: { fontFamily: TV.semi, fontSize: 9.5, lineHeight: 13, color: TV.text },

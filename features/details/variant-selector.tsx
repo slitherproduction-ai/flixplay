@@ -26,7 +26,7 @@ export function VariantSelector({
     <View style={styles.wrap} accessibilityRole="radiogroup" accessibilityLabel="Versão do áudio">
       <View style={styles.labelRow}>
         <Ionicons name="language-outline" size={compact ? 12 : 14} color={Colors.muted} />
-        <AppText style={[styles.label, compact && styles.labelCompact]}>VERSÃO</AppText>
+        <AppText style={[styles.label, compact && styles.labelCompact]}>Versão</AppText>
       </View>
       <View style={styles.options}>
         {options.map((option) => {
@@ -54,7 +54,7 @@ export function VariantSelector({
 const styles = StyleSheet.create({
   wrap: { gap: 7 },
   labelRow: { flexDirection: "row", alignItems: "center", gap: 5 },
-  label: { fontFamily: "Inter_700Bold", fontSize: 10, letterSpacing: 1.2, color: Colors.muted },
+  label: { fontFamily: "Inter_700Bold", fontSize: 12, color: Colors.muted },
   labelCompact: { fontSize: 9 },
   options: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
   option: { minHeight: 38, flexDirection: "row", alignItems: "center", gap: 5, paddingHorizontal: 14, borderRadius: Radii.pill, borderWidth: 1, borderColor: "rgba(244,248,255,0.22)", backgroundColor: "rgba(17,27,45,0.78)" },

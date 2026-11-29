@@ -571,13 +571,13 @@ export default function PlayerScreen() {
   // elas e, se o canal não abre, o player passa para a próxima sozinho.
   const joinQualities = joinQualitiesEnabled(preferences);
   const qualitySources = useMemo(
-    () => (joinQualities && contentType === "live" && currentChannel ? channelSources(currentChannel, allChannels) : []),
-    [allChannels, contentType, currentChannel, joinQualities],
+    () => (contentType === "live" && currentChannel ? channelSources(currentChannel, allChannels) : []),
+    [allChannels, contentType, currentChannel],
   );
   const qualitySourcesRef = useRef(qualitySources);
   qualitySourcesRef.current = qualitySources;
   const sourceIndex = qualitySources.findIndex((source) => source.id === id);
-  const sourceLabel = qualitySources.length > 1 && sourceIndex >= 0
+  const sourceLabel = qualitySources.length > 0 && sourceIndex >= 0
     ? `${qualitySources[sourceIndex].label} · ${sourceIndex + 1}/${qualitySources.length}`
     : null;
   // Fontes já tentadas na troca automática; zerado quando o usuário troca de canal.
@@ -1432,7 +1432,7 @@ export default function PlayerScreen() {
   // foco ao botão Fonte (na TV), em vez de voltar para Reproduzir/Pausar.
   const sourcePillRef = useRef<TVFocusableHandle>(null);
   const handleOpenSources = useCallback(() => {
-    if (qualitySourcesRef.current.length < 2) return;
+    if (qualitySourcesRef.current.length === 0) return;
     handlePanel("quality");
   }, [handlePanel]);
   const handleSelectQuality = useCallback((sourceId: string) => {
@@ -2332,8 +2332,8 @@ function TvTransportRow({
       {!isLive ? (
         <TvPill appIcon="speed" label={speedLabel} accessibilityLabel={`Velocidade: ${speedLabel}`} onPress={onOpenSpeed} />
       ) : null}
-      {isLive && sourceLabel ? (
-        <TvPill ref={sourcePillRef} appIcon="live" label={sourceLabel} accessibilityLabel={`Fonte do canal: ${sourceLabel}. Escolher qualidade`} onPress={onOpenSources} />
+      {isLive ? (
+        <TvPill ref={sourcePillRef} appIcon="live" label="Qualidade" accessibilityLabel={`Selecionar qualidade do canal${sourceLabel ? `: ${sourceLabel}` : ""}`} onPress={onOpenSources} />
       ) : null}
       {isLive ? (
         <TvPill
@@ -2944,6 +2944,9 @@ function ActivePanelSection(props: ActivePanelSectionProps) {
   if (panel === "quality") {
     return (
       <OptionPanel title="Qualidade">
+        {qualityOptions.length <= 1 ? (
+          <AppText style={styles.optionValueText}>Este canal possui apenas uma fonte disponível na lista.</AppText>
+        ) : null}
         {qualityOptions.map((opt) => (
           <OptionChip key={opt.id} label={opt.label} selected={opt.id === currentQualityId} preferred={opt.id === currentQualityId} onSelect={() => onSelectQuality(opt.id)} />
         ))}

@@ -1,3 +1,6 @@
+import { catalogDatabase } from "@/data/database/catalogDatabase";
+import { loadChannelSources } from "@/features/live/loadChannelSources";
+import { isLazyLive, withStreamUrls } from "@/features/live/lazyLive";
 import { applyDnsToPlaybackUrls } from "@/services/dnsFallback";
 import { useTvVideo } from "@/hooks/use-tv-video";
 import { appLocale } from "@/core/i18n";
@@ -56,7 +59,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useAppStore } from "@/store/useAppStore";
 import { autoContentFit } from "@/features/player/aspectFit";
 import { reducePlayerUi, type PlayerUiLayer } from "@/store/playerUiState";
-import type { ContentType, EpgProgram, ServerProfile } from "@/store/types";
+import type { ChannelItem, ContentType, EpgProgram, ServerProfile } from "@/store/types";
 import { notifyFullscreenChannel, releasePreview, takeClaimedPreview } from "@/features/live/live-preview-handoff";
 import { logTechnicalError, logTechnicalEvent } from "@/services/security/sanitize";
 import { recordVideoOpen, type VideoOpenKind } from "@/services/performanceMonitor";
@@ -336,9 +339,17 @@ export default function PlayerScreen() {
   const saveHistory = useAppStore((state) => state.saveHistory);
   const recordContentPlay = useAppStore((state) => state.recordContentPlay);
   const removeHistoryItem = useAppStore((state) => state.removeHistoryItem);
-  const allChannels = useAppStore((state) => state.contentCache.liveChannels);
+  const cachedChannels = useAppStore((state) => state.contentCache.liveChannels);
+  const [loadedSources, setLoadedSources] = useState<{ serverId: string; channels: ChannelItem[] } | null>(null);
   const activeServerId = useAppStore((state) => state.activeServerId);
   const activeServer = useAppStore((state) => state.servers.find((server) => server.id === activeServerId));
+  const allChannels = useMemo(() => {
+    const merged = new Map(cachedChannels.map((channel) => [channel.id, channel]));
+    if (loadedSources?.serverId === activeServerId) {
+      for (const channel of loadedSources.channels) if (!merged.has(channel.id)) merged.set(channel.id, channel);
+    }
+    return [...merged.values()];
+  }, [cachedChannels, loadedSources, activeServerId]);
   const accessControl = useAppStore((state) => state.accessControl);
   const codeAccessBlocked = accessControl.isBlocked;
   const requiresPortalAccess = Boolean(
@@ -570,6 +581,19 @@ export default function PlayerScreen() {
   // Fontes do mesmo canal (FHD/HD/SD/ALT, channelGroups): "Fonte" troca entre
   // elas e, se o canal não abre, o player passa para a próxima sozinho.
   const joinQualities = joinQualitiesEnabled(preferences);
+  useEffect(() => {
+    if (contentType !== "live" || !currentChannel || !activeServer || !isLazyLive(activeServer)) return;
+    let cancelled = false;
+    loadChannelSources(currentChannel, (offset, limit) => catalogDatabase.tvPage<ChannelItem>(
+      activeServer.id, "liveChannels", { categoryId: currentChannel.categoryId, sort: "position" }, offset, limit,
+    ), () => cancelled).then((channels) => {
+      if (!cancelled) setLoadedSources({ serverId: activeServer.id, channels: withStreamUrls(activeServer, channels) });
+    }).catch((error) => {
+      if (!cancelled) logTechnicalError("Player/channel-sources", error);
+    });
+    return () => { cancelled = true; };
+  }, [contentType, currentChannel?.id, currentChannel?.name, currentChannel?.categoryId, activeServer]);
+
   const qualitySources = useMemo(
     () => (contentType === "live" && currentChannel ? channelSources(currentChannel, allChannels) : []),
     [allChannels, contentType, currentChannel],

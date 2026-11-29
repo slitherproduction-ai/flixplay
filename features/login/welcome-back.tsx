@@ -2,7 +2,7 @@ import { Image } from "expo-image";
 import { useRouter } from "expo-router";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Animated, BackHandler, Easing, StyleSheet, View, useWindowDimensions } from "react-native";
-import Svg, { Circle, Defs, LinearGradient as SvgGradient, Path, Stop } from "react-native-svg";
+import Svg, { Circle, Defs, LinearGradient as SvgGradient, Rect, Stop } from "react-native-svg";
 import { AppText } from "@/components/ui";
 import { tr } from "@/core/i18n";
 import { catalogSyncedAtKey } from "@/hooks/useXtreamSync";
@@ -53,9 +53,9 @@ export function welcomeGreeting(date = new Date()): string {
 }
 
 const AnimatedCircle = Animated.createAnimatedComponent(Circle);
-const R = 72;
+const R = 100;
 const C = 2 * Math.PI * R;
-const VIEW = 165;
+const VIEW = 224;
 const TIP_MS = 3000;
 const TOTALS_MS = 1500;
 const A = { text: "#EEF2F8", sub: "#B8C1CE", muted: "#8C97A8", bg: "#080B11" };
@@ -194,9 +194,9 @@ export function WelcomeBack({ server, tvMode }: { server: ServerProfile; tvMode:
       <View style={[styles.center, { paddingHorizontal: n(24) }]}>
         <Animated.View style={[{ width: ring, height: ring }, { opacity: intro, transform: [{ scale: iris.interpolate({ inputRange: [0, 1], outputRange: [1, 5] }) }] }]}>
           <Svg width={ring} height={ring} viewBox={`0 0 ${VIEW} ${VIEW}`} style={layer}>
-            <Circle cx={VIEW / 2} cy={VIEW / 2} r={R} fill="none" stroke="rgba(238,242,248,0.08)" strokeWidth={1.5} />
+            <Circle cx={VIEW / 2} cy={VIEW / 2} r={R} fill="none" stroke="rgba(238,242,248,0.08)" strokeWidth={2} />
             <AnimatedCircle
-              cx={VIEW / 2} cy={VIEW / 2} r={R} fill="none" stroke={A.text} strokeWidth={2} strokeLinecap="round"
+              cx={VIEW / 2} cy={VIEW / 2} r={R} fill="none" stroke={A.text} strokeWidth={2.5} strokeLinecap="round"
               strokeDasharray={`${C} ${C}`}
               strokeDashoffset={progress.interpolate({ inputRange: [0, 1], outputRange: [C, 0] })}
               transform={`rotate(-90 ${VIEW / 2} ${VIEW / 2})`}
@@ -204,15 +204,16 @@ export function WelcomeBack({ server, tvMode }: { server: ServerProfile; tvMode:
           </Svg>
           {!done ? (
             <Animated.View style={[layer, { transform: [{ rotate: spin.interpolate({ inputRange: [0, 1], outputRange: ["0deg", "360deg"] }) }] }]}>
+              {/* Cometa do canvas: ponto de 8 com rastro de 24×3 (canto de cima do anel). */}
               <Svg width={ring} height={ring} viewBox={`0 0 ${VIEW} ${VIEW}`}>
                 <Defs>
                   <SvgGradient id="welcomeComet" x1="0" y1="0" x2="1" y2="0">
                     <Stop offset="0" stopColor={A.text} stopOpacity={0} />
-                    <Stop offset="1" stopColor={A.text} stopOpacity={0.6} />
+                    <Stop offset="1" stopColor={A.text} stopOpacity={0.55} />
                   </SvgGradient>
                 </Defs>
-                <Path d={`M${VIEW / 2 - 20} ${VIEW / 2 - R + 2.8} A${R} ${R} 0 0 1 ${VIEW / 2} ${VIEW / 2 - R}`} fill="none" stroke="url(#welcomeComet)" strokeWidth={2} strokeLinecap="round" />
-                <Circle cx={VIEW / 2} cy={VIEW / 2 - R} r={3.2} fill={A.text} />
+                <Rect x={84} y={10} width={24} height={3} rx={1.5} fill="url(#welcomeComet)" />
+                <Circle cx={112} cy={12} r={4} fill={A.text} />
               </Svg>
             </Animated.View>
           ) : null}
@@ -223,7 +224,7 @@ export function WelcomeBack({ server, tvMode }: { server: ServerProfile; tvMode:
 
         <Animated.View style={[styles.copy, rise]}>
           <AppText numberOfLines={1} style={[styles.greeting, { fontSize: n(14), marginTop: n(26) }]}>{`${tr(greeting.replace(/,$/, ""))} · ${name}`}</AppText>
-          <AppText style={[styles.title, { fontSize: n(tvMode ? 30 : 26), lineHeight: n(tvMode ? 36 : 32), marginTop: n(6) }]}>Bem-vindo de volta</AppText>
+          <AppText style={[styles.title, { fontSize: n(26), lineHeight: n(32), marginTop: n(6) }]}>Bem-vindo de volta</AppText>
           <AppText style={[styles.status, { fontSize: n(14), marginTop: n(10) }]}>
             {done ? (totalsText || tr("Tudo pronto")) : `${tr(LABELS[stage])} · ${pct}%`}
           </AppText>
@@ -231,7 +232,7 @@ export function WelcomeBack({ server, tvMode }: { server: ServerProfile; tvMode:
             <Animated.View style={[styles.resume, { marginTop: n(26), padding: n(10), paddingRight: n(16), gap: n(14), borderRadius: n(14), opacity: totalsAnim, transform: [{ translateY: totalsAnim.interpolate({ inputRange: [0, 1], outputRange: [n(10), 0] }) }] }]}>
               {resume.thumbnail ? <Image source={{ uri: resume.thumbnail }} contentFit="cover" style={{ width: n(44), height: n(62), borderRadius: n(7) }} /> : null}
               <View>
-                <AppText style={[styles.resumeLabel, { fontSize: n(12) }]}>Continuar de onde parou</AppText>
+                <AppText style={[styles.resumeLabel, { fontSize: n(tvMode ? 14 : 12) }]}>Continuar de onde parou</AppText>
                 <AppText numberOfLines={1} style={[styles.resumeTitle, { fontSize: n(15), marginTop: n(3), maxWidth: n(220) }]}>{`${resume.title} · ${remainingMin} min`}</AppText>
                 <View style={[styles.resumeTrack, { marginTop: n(8), width: n(150), height: n(3) }]}>
                   <View style={[styles.resumeFill, { width: `${Math.round((resume.positionMs / resume.durationMs) * 100)}%` }]} />
@@ -243,7 +244,7 @@ export function WelcomeBack({ server, tvMode }: { server: ServerProfile; tvMode:
       </View>
       {!done ? (
         <Animated.View style={[styles.tipRow, { bottom: n(tvMode ? 46 : 70), paddingHorizontal: n(36), opacity: tipFade }]}>
-          <AppText style={[styles.tipLead, { fontSize: n(12), marginBottom: n(6) }]}>Dica</AppText>
+          <AppText style={[styles.tipLead, { fontSize: n(tvMode ? 14 : 12), marginBottom: n(6) }]}>Dica</AppText>
           <AppText style={[styles.tip, { fontSize: n(15), lineHeight: n(22), maxWidth: n(tvMode ? 560 : 320) }]}>{tips[tipPos]}</AppText>
         </Animated.View>
       ) : null}

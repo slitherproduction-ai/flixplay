@@ -44,5 +44,23 @@ jobs:
         run: npm ci --ignore-scripts --no-audit --no-fund
       - name: Typecheck TypeScript source
         run: npx tsc --noEmit --pretty false
-      - name: Run unit tests
-        run: npm test -- --runInBand
+      - name: Run unit tests and verify structured Jest results
+        shell: bash
+        run: |
+          set +e
+          npm test -- --runInBand --json --outputFile=/tmp/elvanoq-jest.json
+          test_exit=$?
+          set -e
+          if [ ! -s /tmp/elvanoq-jest.json ]; then exit "${test_exit}"; fi
+          node <<'JS'
+          const fs = require('node:fs');
+          const report = JSON.parse(fs.readFileSync('/tmp/elvanoq-jest.json', 'utf8'));
+          if (!report.success || report.numFailedTests !== 0 || report.numFailedTestSuites !== 0 || report.numTotalTests === 0) {
+            console.error('Jest reports failing or missing tests', {
+              success: report.success, failures: report.numFailedTests,
+              failedSuites: report.numFailedTestSuites, total: report.numTotalTests,
+            });
+            process.exit(1);
+          }
+          console.log('Jest verified:', report.numPassedTestSuites, 'suites /', report.numPassedTests, 'tests');
+          JS

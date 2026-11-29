@@ -215,18 +215,19 @@ export function TvChannelPreview({ channel, width, active, meta }: ChannelPrevie
 
 const styles = StyleSheet.create({
   // Canvas AoVivoTV (÷ 2 na tela de 960 dp): coluna de 160 + respiro de 12,5 até a divisória.
-  categoryPane: { width: 172.5, flexShrink: 0, minHeight: 0, gap: 7, paddingRight: 12.5, borderRightWidth: 0.5, borderRightColor: "rgba(238,242,248,0.10)" },
+  // Colunas mais largas e letra 18 px (9 dp), pedido de 29/11.
+  categoryPane: { width: 193, flexShrink: 0, minHeight: 0, gap: 7, paddingRight: 12.5, borderRightWidth: 0.5, borderRightColor: "rgba(238,242,248,0.10)" },
   categoryList: { gap: 0, paddingBottom: 10 },
-  categoryRow: { height: 30, flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 8, paddingLeft: 10, paddingRight: 5, borderRadius: 6.5, borderWidth: 1, borderColor: "transparent" },
+  categoryRow: { height: 26, flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 8, paddingLeft: 10, paddingRight: 5, borderRadius: 6.5, borderWidth: 1, borderColor: "transparent" },
   categoryRowSelected: {},
-  categoryMarker: { position: "absolute", left: 0, top: 8.5, width: 2, height: 13, borderRadius: 1, backgroundColor: Colors.text },
+  categoryMarker: { position: "absolute", left: 0, top: 6.5, width: 2, height: 12, borderRadius: 1, backgroundColor: Colors.text },
   categoryRowFocused: { backgroundColor: "rgba(238,242,248,0.10)", borderWidth: 1, borderColor: "rgba(238,242,248,0.55)", transform: [{ scale: 1 }] },
   // Nomes longos em até 2 linhas (antes cortavam).
-  categoryLabel: { flex: 1, color: "#B8C1CE", fontFamily: "Inter_400Regular", fontSize: 11, lineHeight: 13 },
+  categoryLabel: { flex: 1, color: "#B8C1CE", fontFamily: "Inter_400Regular", fontSize: 9, lineHeight: 11 },
   categoryLabelSelected: { color: Colors.text, fontFamily: "Inter_600SemiBold" },
-  categoryCount: { color: "#6B7585", fontFamily: "Inter_500Medium", fontSize: 10, fontVariant: ["tabular-nums"] },
+  categoryCount: { color: "#6B7585", fontFamily: "Inter_500Medium", fontSize: 8, fontVariant: ["tabular-nums"] },
   preview: { overflow: "hidden" },
-  previewStage: { height: 220, borderRadius: 8.5, backgroundColor: "#000", overflow: "hidden" },
+  previewStage: { aspectRatio: 16 / 9, borderRadius: 8.5, backgroundColor: "#000", overflow: "hidden" },
   previewPlaceholder: { alignItems: "center", justifyContent: "center", gap: 12 },
   previewPlaceholderText: { color: Colors.muted, fontFamily: "Inter_600SemiBold", fontSize: 12 },
   previewWatermark: { position: "absolute", right: 14, bottom: 13, width: 66, height: 42, opacity: 0.78 },
@@ -235,7 +236,7 @@ const styles = StyleSheet.create({
   previewLiveText: { fontFamily: "Inter_700Bold", fontSize: 9.5, color: Colors.text },
   previewCopy: { gap: 0, paddingTop: 10 },
   previewTitleRow: { flexDirection: "row", alignItems: "baseline", gap: 7.5 },
-  previewChannel: { flexShrink: 1, fontFamily: "Inter_700Bold", fontSize: 16, lineHeight: 22, color: Colors.text },
+  previewChannel: { flexShrink: 1, fontFamily: "Inter_700Bold", fontSize: 14, lineHeight: 19, color: Colors.text },
   previewMeta: { flexShrink: 0, fontFamily: "Inter_400Regular", fontSize: 10, color: "#8C97A8" },
   previewHint: { marginTop: 10, fontFamily: "Inter_400Regular", fontSize: 10, color: "#7C8797" },
   guideRow: { flexDirection: "row", alignItems: "center", gap: 7, paddingVertical: 6.5, paddingHorizontal: 7, marginHorizontal: -7 },

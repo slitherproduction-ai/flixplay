@@ -194,16 +194,11 @@ function ListChannelRow({ channel, isFavorite, tvMode, onPress, onLongPress, onF
               {!tvMode ? <AppText style={styles.channelNumber}>{channel.number}</AppText> : null}
               <AppText numberOfLines={1} style={[styles.channelTitle, tvMode && styles.tvChannelTitle]}>{channel.groupName ?? channel.name}</AppText>
               {channel.sourceIds ? <AppText numberOfLines={1} style={[styles.sourceCount, tvMode && styles.tvSourceCount]}>{`${channel.sourceIds.length} fontes`}</AppText> : null}
-              {!tvMode ? (
-                <View style={styles.liveBadge}>
-                  <View style={styles.liveDot} />
-                  <AppText style={styles.liveText}>AO VIVO</AppText>
-                </View>
-              ) : null}
+
             </View>
             {!tvMode ? (
               <>
-                <AppText style={styles.programTitle}>{channel.currentEpg.title}</AppText>
+                <AppText numberOfLines={1} style={styles.programTitle}><AppText style={styles.nowLabel}>AGORA  </AppText>{channel.currentEpg.title}</AppText>
                 <View style={styles.programTimes}>
                   <AppText style={styles.programTime}>{channel.currentEpg.start}</AppText>
                   <View style={styles.programTrack}>
@@ -301,12 +296,8 @@ function LiveHeader({
   listOnly = false,
 }: LiveHeaderProps) {
   if (tvMode && listOnly) {
-    return (
-      <View style={styles.tvListHeading}>
-        <AppText style={styles.tvListTitle}>{category === FAVORITES_LABEL ? "Canais favoritos" : "Canais disponíveis"}</AppText>
-        <AppText style={styles.tvListCount}>{isSyncing ? "Carregando…" : `${filteredCount} canais`}</AppText>
-      </View>
-    );
+    // Redesign autoral: sem o título "Canais disponíveis" (a busca fica no topo da coluna).
+    return isSyncing ? <AppText style={styles.tvListCount}>Carregando…</AppText> : null;
   }
   return (
     <View style={styles.headerBlock}>
@@ -336,14 +327,11 @@ function LiveHeader({
       {tvMode ? <View style={[styles.header, styles.tvHeader]}>
         {tvMode ? (
           <View style={styles.tvGuideStatus}>
-            <AppText style={styles.tvGuideCount}>
-              {isSyncing ? (syncProgress ?? "Carregando canais") : `${channels.length} canais disponíveis`}
-            </AppText>
+            <AppText style={styles.tvGuideCount}>{isSyncing ? (syncProgress ?? "Carregando canais") : ""}</AppText>
             <TvLiveUtility />
           </View>
         ) : (
           <View style={styles.headerCopy}>
-            <AppText style={styles.kicker}>GUIA AO VIVO</AppText>
             <AppText style={Type.display}>TV ao Vivo</AppText>
             <AppText style={styles.headerSubtitle}>
               {isSyncing ? (syncProgress ?? "Carregando...") : `${channels.length} canais disponíveis`}
@@ -390,10 +378,7 @@ function LiveHeader({
       </ScrollView>
 
       {tvMode ? (
-        <View style={styles.tvListHeading}>
-          <AppText style={styles.tvListTitle}>{category === FAVORITES_LABEL ? "Canais favoritos" : "Canais disponíveis"}</AppText>
-          <AppText style={styles.tvListCount}>{isSyncing ? "Carregando…" : `${filteredCount} canais`}</AppText>
-        </View>
+        isSyncing ? <AppText style={styles.tvListCount}>Carregando…</AppText> : null
       ) : (
         // Celular/tablet: só a contagem (o título fica no topo, como em Filmes).
         <AppText style={styles.mobileResultCount}>
@@ -960,6 +945,7 @@ const gridStyles = StyleSheet.create({
 // ---------------------------------------------------------------------------
 
 const styles = StyleSheet.create({
+  nowLabel: { fontFamily: "Inter_700Bold", fontSize: 10, letterSpacing: 0.4, color: "#FF5A5F" },
   screen: { flex: 1, backgroundColor: Colors.background },
   ambient: {
     position: "absolute",
@@ -1078,7 +1064,7 @@ const styles = StyleSheet.create({
     padding: 11,
   },
   tvChannelPressable: { minHeight: 33, gap: 9, paddingHorizontal: 9, paddingVertical: 4, borderRadius: 7 },
-  tvChannelFocused: { borderWidth: 1, borderColor: "rgba(255,255,255,0.95)", backgroundColor: "rgba(255,255,255,0.14)", transform: [{ scale: 1 }], opacity: 1 },
+  tvChannelFocused: { borderWidth: 1.5, borderColor: "rgba(238,242,248,0.55)", backgroundColor: "rgba(238,242,248,0.10)", transform: [{ scale: 1 }], opacity: 1 },
   // TV favorite lives beside the channel name and receives its own D-pad
   // target, without adding program metadata back into the compact guide row.
   tvFavoriteButton: { width: 30, height: 30, marginRight: 3, alignItems: "center", justifyContent: "center", borderRadius: 15, flexShrink: 0 },

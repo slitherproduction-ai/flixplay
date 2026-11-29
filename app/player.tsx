@@ -224,6 +224,11 @@ function usePlayerRemote(p: RemoteHandlerParams) {
       if (event === "yellow") { p.onOpenTracks(); return; }
       if (event === "blue") { p.onOpenEpg(); return; }
       if (p.uiLayer !== "osd") {
+        if (p.uiLayer === "hidden" && p.contentType === "live" && (event === "up" || event === "down")) {
+          // Ao vivo (redesign autoral): ▲▼ com o OSD escondido trocam de canal.
+          if (event === "up") p.zapPrevious(); else p.zapNext();
+          return;
+        }
         if (p.uiLayer === "hidden") {
           // First remote interaction always restores the player interface.
           // Channel switching stays on the dedicated channel +/- keys, so an
@@ -1840,7 +1845,7 @@ export default function PlayerScreen() {
             onToggleFavorite={handleToggleChannelFavorite}
             protectedContent={isCurrentContentBlocked}
             onOpenParentalSettings={handleOpenParentalSettings}
-            onOpenExternal={Platform.OS === "android" && !isCurrentContentBlocked ? handleOpenExternalPlayer : undefined}
+            ratioLabel={selectedRatio.label}
           />
           {!tvMode ? (
             <SideAdjustments
@@ -2053,7 +2058,7 @@ function PlayerTopBar({
   onToggleFavorite,
   protectedContent,
   onOpenParentalSettings,
-  onOpenExternal,
+  ratioLabel,
 }: {
   topControlsRef: Ref<TVFocusableHandle>;
   tvMode: boolean;
@@ -2067,7 +2072,7 @@ function PlayerTopBar({
   onToggleFavorite: () => void;
   protectedContent: boolean;
   onOpenParentalSettings: () => void;
-  onOpenExternal?: () => void;
+  ratioLabel: string;
 }) {
   // TV: no topo só o Voltar e o relógio; as ações ficam na faixa de baixo
   // (TvTransportRow), como no Roku, na LG e no MSX.
@@ -2109,10 +2114,11 @@ function PlayerTopBar({
           onPress={onOpenParentalSettings}
           active={protectedContent}
         />
-        <PlayerTopAction icon="ratio" label="Alterar proporção de tela" onPress={onCycleRatio} />
-        {onOpenExternal ? (
-          <PlayerTopAction icon="external" label="Abrir em outro player (VLC, MX Player)" onPress={onOpenExternal} />
-        ) : null}
+        {/* Proporção como texto (Automático, 16:9, Zoom…), como era na TV. */}
+        <TVFocusable accessibilityRole="button" accessibilityLabel={`Proporção de tela: ${ratioLabel}. Alterar`} onPress={onCycleRatio} hitSlop={8} style={({ pressed }) => [styles.ratioChip, pressed && { opacity: 0.7 }]}>
+          <AppText numberOfLines={1} style={styles.ratioChipText}>{ratioLabel}</AppText>
+          <Ionicons name="chevron-down" size={12} color={Colors.white} />
+        </TVFocusable>
       </View>
     </View>
   );
@@ -2245,29 +2251,29 @@ function TvTransportRow({
 }) {
   return (
     <View style={styles.tvTransport}>
-      <TvPill
-        ref={playButtonRef}
-        round
-        preferred
-        icon={isPlaying ? "pause" : "play"}
-        accessibilityLabel={isPlaying ? "Pausar" : "Reproduzir"}
-        onPress={onTogglePlayback}
-      />
-      <TvPill
-        icon={isLive ? "play-skip-back" : undefined}
-        label={isLive ? undefined : "−10s"}
-        accessibilityLabel={isLive ? "Canal anterior" : "Voltar 10 segundos"}
-        onPress={onBackward}
-      />
-      <TvPill
-        icon={isLive ? "play-skip-forward" : undefined}
-        label={isLive ? undefined : "+10s"}
-        accessibilityLabel={isLive ? "Próximo canal" : "Avançar 10 segundos"}
-        onPress={onForward}
-      />
+      {isLive ? (
+        // Ao vivo (redesign autoral): sem pausa nem avanço; a troca de canal é
+        // pelas setas ▲▼ do controle (com o OSD escondido) ou CH+/CH−.
+        <View style={styles.tvZapHint} accessibilityLabel="Use para cima ou para baixo para trocar de canal">
+          <View style={styles.tvZapKeys}><AppText style={styles.tvZapKeyText}>{"▲\n▼"}</AppText></View>
+          <AppText style={styles.tvZapText}>Trocar de canal</AppText>
+        </View>
+      ) : (
+        <>
+          <TvPill
+            ref={playButtonRef}
+            round
+            preferred
+            icon={isPlaying ? "pause" : "play"}
+            accessibilityLabel={isPlaying ? "Pausar" : "Reproduzir"}
+            onPress={onTogglePlayback}
+          />
+          <TvPill label="−10s" accessibilityLabel="Voltar 10 segundos" onPress={onBackward} />
+          <TvPill label="+10s" accessibilityLabel="Avançar 10 segundos" onPress={onForward} />
+        </>
+      )}
       <View style={styles.topSpacer} />
-      <TvPill ref={topControlsRef} appIcon="tracks" label="Áudio e legendas" accessibilityLabel="Faixas de áudio e legendas" onPress={onOpenTracks} />
-      <TvPill appIcon="ratio" label={ratioLabel} accessibilityLabel={`Proporção de tela: ${ratioLabel}`} onPress={onCycleRatio} />
+      <TvPill ref={isLive ? playButtonRef : topControlsRef} preferred={isLive} appIcon="tracks" label="Áudio e legendas" accessibilityLabel="Faixas de áudio e legendas" onPress={onOpenTracks} />
       {isLive && sourceLabel ? (
         <TvPill ref={sourcePillRef} appIcon="live" label={sourceLabel} accessibilityLabel={`Fonte do canal: ${sourceLabel}. Escolher qualidade`} onPress={onOpenSources} />
       ) : null}
@@ -2286,9 +2292,6 @@ function TvTransportRow({
         accessibilityLabel={protectedContent ? "Conteúdo protegido: abrir controle parental" : "Abrir controle parental"}
         onPress={onOpenParentalSettings}
       />
-      {onOpenExternal ? (
-        <TvPill appIcon="external" accessibilityLabel="Abrir em outro player (VLC, MX Player)" onPress={onOpenExternal} />
-      ) : null}
     </View>
   );
 }
@@ -3238,6 +3241,12 @@ const styles = StyleSheet.create({
   tvClockText: { fontFamily: "Inter_600SemiBold", fontSize: 14, color: Colors.white },
   tvEndsText: { fontFamily: "Inter_500Medium", fontSize: 10, color: "rgba(244,248,255,0.7)" },
   tvTransport: { flexDirection: "row", alignItems: "center", gap: 6, marginTop: 4 },
+  tvZapHint: { flexDirection: "row", alignItems: "center", gap: 8 },
+  tvZapKeys: { width: 20, height: 30, borderRadius: 6, borderWidth: 1, borderColor: "rgba(238,242,248,0.24)", alignItems: "center", justifyContent: "center" },
+  tvZapKeyText: { fontSize: 7, lineHeight: 10, color: Colors.white, textAlign: "center" },
+  tvZapText: { fontFamily: "Inter_500Medium", fontSize: 11, color: "#C5CDD9" },
+  ratioChip: { height: 34, flexDirection: "row", alignItems: "center", gap: 4, paddingHorizontal: 10, borderRadius: 9, borderWidth: 1, borderColor: "rgba(238,242,248,0.24)" },
+  ratioChipText: { maxWidth: 120, fontFamily: "Inter_600SemiBold", fontSize: 12, color: Colors.white },
   tvPill: { height: 30, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 6, paddingHorizontal: 12, borderRadius: 15, borderWidth: 0, backgroundColor: "rgba(244,248,255,0.12)" },
   tvPillIconOnly: { width: 30, paddingHorizontal: 0 },
   tvPillRound: { width: 34, height: 34, borderRadius: 17, paddingHorizontal: 0, backgroundColor: "rgba(244,248,255,0.86)" },
@@ -3464,7 +3473,7 @@ const styles = StyleSheet.create({
     backgroundColor: Colors.white,
   },
   timelineFillLive: {
-    backgroundColor: Colors.blueBright,
+    backgroundColor: Colors.white,
   },
   timelineKnob: {
     position: "absolute",

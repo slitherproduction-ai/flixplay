@@ -1,5 +1,6 @@
 /* Dicionário Português → English. Chave = texto exato em português (modelos com {0}, {1}…). Gerado a partir do código. */
 export const EN: Record<string, string> = {
+  "Trocar de canal": "Change channel",
   "A seguir": "Up next",
   "AGORA  ": "NOW  ",
   "Busca": "Search",

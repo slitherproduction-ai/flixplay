@@ -2,7 +2,9 @@ jest.mock("expo-file-system/legacy", () => ({}));
 jest.mock("expo-intent-launcher", () => ({}));
 jest.mock("@/services/updateIntegrity", () => ({ verifyUpdateSha256: jest.fn() }));
 
+import { APP_INFO } from "@/constants/app";
 import { PORTAL_RELEASE_METADATA_URL } from "@/constants/updates";
+const futureVersion = APP_INFO.version.replace(/(\d+)$/, (last) => String(Number(last) + 1));
 import { checkForPortalUpdate, isNewer } from "@/services/portalUpdater";
 
 type MockResponse = {
@@ -14,7 +16,7 @@ type MockResponse = {
 function publishedRelease(overrides: Record<string, unknown> = {}) {
   return {
     id: "b246b60e-7e5d-4493-a655-ce9fc054631b",
-    version: "2.17.19",
+    version: futureVersion,
     size: 74_168_777,
     sha256: "6ea59359bd0d74966337d80ef1e18b549e2521aa8a98b82a3dc1d271de350865",
     notes: "Correções de estabilidade.",
@@ -62,7 +64,7 @@ describe("Portal updater", () => {
 
     expect(result).toMatchObject({
       hasUpdate: true,
-      latestVersion: "2.17.19",
+      latestVersion: futureVersion,
       apkUrl: "https://downloads.elvanoqplay.app/ELVANOQ-Play.apk",
       apkSize: 74_168_777,
       error: null,

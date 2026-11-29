@@ -1,0 +1,48 @@
+name: Validate ELVANOQ Android source
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  source-check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - name: Verify app version and store-specific package
+        run: |
+          node <<'JS'
+          const assert = require('node:assert/strict');
+          const fs = require('node:fs');
+          const pkg = require('./package.json');
+          const expo = require('./app.json').expo;
+          const gradle = fs.readFileSync('android/app/build.gradle','utf8');
+          const info = fs.readFileSync('constants/app.ts','utf8');
+          const layout = fs.readFileSync('app/_layout.tsx','utf8');
+          const player = fs.readFileSync('app/player.tsx','utf8');
+          assert.equal(pkg.version, expo.version);
+          assert(gradle.includes('versionName "' + pkg.version + '"'), 'Gradle versionName mismatch');
+          assert(gradle.includes('versionCode ' + expo.android.versionCode), 'Gradle versionCode mismatch');
+          assert(gradle.includes("applicationId '" + expo.android.package + "'"), 'Gradle package mismatch');
+          assert(info.includes('version: "' + pkg.version + '"'), 'About version mismatch');
+          assert(info.includes('build: "' + expo.android.versionCode + '"'), 'About build mismatch');
+          assert(player.includes('label="Qualidade"'), 'TV quality selector missing');
+          if (fs.existsSync('constants/edition.ts')) {
+            const edition = fs.readFileSync('constants/edition.ts','utf8');
+            assert(edition.includes('selfUpdate: false'), 'Store edition must disable portal updater');
+            assert(layout.includes('EDITION.selfUpdate ?'), 'Store must gate updater');
+            assert(!expo.android.permissions.includes('android.permission.REQUEST_INSTALL_PACKAGES'), 'Store must not request APK installation permission');
+            const about = fs.readFileSync('app/settings/about.tsx','utf8');
+            assert(about.includes('EDITION.selfUpdate ?'), 'About screen must gate portal installer');
+          }
+          console.log('Version, player, package identity and store guardrails OK');
+          JS
+      - name: Install pinned dependencies
+        run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Typecheck TypeScript source
+        run: npx tsc --noEmit --pretty false
+      - name: Run unit tests
+        run: npm test -- --runInBand

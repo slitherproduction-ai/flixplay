@@ -1299,7 +1299,7 @@ const rawStyles = {
   footer: { alignSelf: "center", marginTop: 44, fontSize: 13, color: A.faint },
   pressed: { opacity: 0.74 },
   disabled: { opacity: 0.55 },
-};
+} as const;
 
 /** TV: medidas do canvas (1324×745) × 0,725 na tela de 960×540 dp. */
 const SCALED_KEYS = new Set(["fontSize", "lineHeight", "letterSpacing", "width", "height", "minHeight", "gap", "rowGap", "columnGap", "borderRadius", "marginTop", "marginBottom", "paddingTop", "paddingBottom", "paddingLeft", "paddingRight", "paddingHorizontal", "paddingVertical", "paddingRight", "minWidth"]);

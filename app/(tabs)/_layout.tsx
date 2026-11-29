@@ -118,7 +118,7 @@ export default function TabsLayout() {
         name="index"
         options={{
           title: tr("Início"),
-          tabBarIcon: ({ color, size, focused }) => <AppIcon name="home" color={focused ? (Colors.text as string) : color} size={size - 2} />,
+          tabBarIcon: ({ color, size, focused }) => <AppIcon name="home" color={focused ? (Colors.text as string) : (color as string)} size={size - 2} />,
         }}
       />
       <Tabs.Screen
@@ -128,7 +128,7 @@ export default function TabsLayout() {
           // Sem congelar: na TV a seção é descarregada ao voltar à Início
           // (withTvTabEviction), o que um congelamento impediria.
           freezeOnBlur: false,
-          tabBarIcon: ({ color, size, focused }) => <AppIcon name="live" color={focused ? (Colors.text as string) : color} size={size - 2} />,
+          tabBarIcon: ({ color, size, focused }) => <AppIcon name="live" color={focused ? (Colors.text as string) : (color as string)} size={size - 2} />,
         }}
       />
       <Tabs.Screen
@@ -138,7 +138,7 @@ export default function TabsLayout() {
           // Sem congelar: na TV a seção é descarregada ao voltar à Início
           // (withTvTabEviction), o que um congelamento impediria.
           freezeOnBlur: false,
-          tabBarIcon: ({ color, size, focused }) => <AppIcon name="film" color={focused ? (Colors.text as string) : color} size={size - 2} />,
+          tabBarIcon: ({ color, size, focused }) => <AppIcon name="film" color={focused ? (Colors.text as string) : (color as string)} size={size - 2} />,
         }}
       />
       <Tabs.Screen
@@ -148,14 +148,14 @@ export default function TabsLayout() {
           // Sem congelar: na TV a seção é descarregada ao voltar à Início
           // (withTvTabEviction), o que um congelamento impediria.
           freezeOnBlur: false,
-          tabBarIcon: ({ color, size, focused }) => <AppIcon name="series" color={focused ? (Colors.text as string) : color} size={size - 2} />,
+          tabBarIcon: ({ color, size, focused }) => <AppIcon name="series" color={focused ? (Colors.text as string) : (color as string)} size={size - 2} />,
         }}
       />
       <Tabs.Screen
         name="settings"
         options={{
           title: tr("Ajustes"),
-          tabBarIcon: ({ color, size, focused }) => <AppIcon name="settings" color={focused ? (Colors.text as string) : color} size={size - 2} />,
+          tabBarIcon: ({ color, size, focused }) => <AppIcon name="settings" color={focused ? (Colors.text as string) : (color as string)} size={size - 2} />,
         }}
       />
     </Tabs>

@@ -61,7 +61,7 @@ export default function PlayerSettingsScreen() {
       <GroupLabel title="Avançado" />
       <Group>
         <View style={styles.agentRow}>
-          <View style={premium.rowCopy}><AppText style={premium.rowTitle}>User-Agent</AppText><AppText style={premium.rowMeta}>Identificação enviada ao servidor pelo player</AppText></View>
+          <View style={styles.phoneChoiceCopy}><AppText style={premium.rowTitle}>User-Agent</AppText><AppText style={premium.rowMeta}>Identificação enviada ao servidor pelo player</AppText></View>
           <TextInput value={userAgent} onChangeText={setUserAgent} onBlur={saveUserAgent} onSubmitEditing={saveUserAgent} maxLength={160} autoCapitalize="none" autoCorrect={false} selectTextOnFocus placeholder={tr("ELVANOQ Android Media Player")} placeholderTextColor={Colors.subtle} accessibilityLabel="User-Agent do player" style={[premium.input, styles.agentInput]} />
         </View>
       </Group>
@@ -89,8 +89,8 @@ function ChoiceRow<T extends string | number>({ title, subtitle, value, options,
       })}</View>
     </View>;
   }
-  return <View style={[styles.choiceRow, divider && premium.dividerTop]}>
-    <View style={premium.rowCopy}><AppText style={premium.rowTitle}>{title}</AppText><AppText style={premium.rowMeta}>{subtitle}</AppText></View>
+  return <View style={[styles.choiceRow, styles.phoneChoiceRow, divider && premium.dividerTop]}>
+    <View style={styles.phoneChoiceCopy}><AppText style={premium.rowTitle}>{title}</AppText><AppText style={premium.rowMeta}>{subtitle}</AppText></View>
     <View style={styles.segment}>{options.map((option) => {
       const selected = value === option.value;
       return <TVFocusable key={String(option.value)} accessibilityRole="button" accessibilityState={{ selected }} accessibilityLabel={`${title}: ${option.label}`} onPress={() => onChange(option.value)} focusStyle={styles.optionFocused} style={[styles.option, selected && styles.optionSelected]}><AppText style={[styles.optionText, selected && styles.optionTextSelected]}>{option.label}</AppText></TVFocusable>;
@@ -100,7 +100,9 @@ function ChoiceRow<T extends string | number>({ title, subtitle, value, options,
 
 const styles = StyleSheet.create({
   choiceRow: { minHeight: 64, flexDirection: "row", alignItems: "center", gap: 12, paddingHorizontal: 14, paddingVertical: 10 },
-  segment: { flexDirection: "row", gap: 2, padding: 3, borderRadius: 12, backgroundColor: "rgba(7,11,20,0.7)" },
+  phoneChoiceRow: { flexDirection: "column", alignItems: "stretch" },
+  phoneChoiceCopy: { gap: 2 },
+  segment: { flexDirection: "row", flexWrap: "wrap", alignSelf: "flex-start", maxWidth: "100%", gap: 2, padding: 3, borderRadius: 12, backgroundColor: "rgba(7,11,20,0.7)" },
   option: { minWidth: 46, minHeight: 34, alignItems: "center", justifyContent: "center", paddingHorizontal: 9, borderRadius: 9 },
   optionSelected: { backgroundColor: "#F4F8FF" },
   optionFocused: { borderWidth: 2, borderColor: Colors.blueBright, transform: [{ scale: 1.06 }] },

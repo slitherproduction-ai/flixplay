@@ -222,6 +222,8 @@ function usePlayerRemote(p: RemoteHandlerParams) {
         p.handleBackPress();
         return;
       }
+      // Let the menu own directional focus and OK while it is open.
+      if (p.panel) return;
       if (event.startsWith("digit")) {
         p.onDigit(Number(event.slice(5)));
         return;
@@ -381,6 +383,8 @@ export default function PlayerScreen() {
   const [uiLayer, dispatchUi] = useReducer(reducePlayerUi, "osd");
   const controlsVisible = uiLayer === "osd";
   const [panel, setPanel] = useState<Panel>(null);
+  const panelRef = useRef<Panel>(null);
+  panelRef.current = panel;
   const [isPlaying, setIsPlaying] = useState(true);
   const [isBuffering, setIsBuffering] = useState(false);
   const [playerError, setPlayerError] = useState<string | null>(null);
@@ -1117,7 +1121,7 @@ export default function PlayerScreen() {
     dispatchUi({ type: "SHOW_OSD" });
     clearHideTimer();
     hideTimerRef.current = setTimeout(() => {
-      if (!isDraggingRef.current) dispatchUi({ type: "AUTO_HIDE" });
+      if (!isDraggingRef.current && !panelRef.current) dispatchUi({ type: "AUTO_HIDE" });
     }, playerPreferences.osdTimeoutMs);
   }, [clearHideTimer, playerPreferences.osdTimeoutMs]);
 
@@ -1564,12 +1568,8 @@ export default function PlayerScreen() {
   );
 
   const handleCycleRatio = useCallback(() => {
-    const currentIndex = RATIO_OPTIONS.findIndex((option) => option.label === selectedRatio.label);
-    const next = RATIO_OPTIONS[(currentIndex + 1) % RATIO_OPTIONS.length];
-    setSelectedRatio(next);
-    useAppStore.getState().setPreference(RATIO_PREFERENCE_KEY, next.label);
-    showControlsWithTimer();
-  }, [selectedRatio.label, showControlsWithTimer]);
+    handlePanel("ratio");
+  }, [handlePanel]);
 
   const handleOpenTracks = useCallback(() => {
     if (audioTracks.length > 1) setPanel("audio");
@@ -1991,6 +1991,41 @@ export default function PlayerScreen() {
           coverSubtitle={sourceSubtitle}
         />
       </View>
+
+      <Modal
+        visible={panel !== null}
+        transparent
+        animationType="fade"
+        supportedOrientations={["portrait", "landscape", "landscape-left", "landscape-right"]}
+        statusBarTranslucent
+        navigationBarTranslucent
+        onRequestClose={handleBackPress}
+      >
+        <View style={[styles.optionOverlay, {
+          paddingTop: Math.max(68, insets.top + 54),
+          paddingBottom: Math.max(16, insets.bottom + 8),
+          paddingRight: Math.max(20, insets.right + 20),
+          paddingLeft: Math.max(20, insets.left + 20),
+        }]}>
+          <Pressable accessibilityLabel="Fechar opções" focusable={false} style={StyleSheet.absoluteFill} onPress={handleBackPress} />
+          {panel ? <ActivePanelSection
+            panel={panel}
+            selectedAudio={selectedAudio}
+            selectedSubtitle={selectedSubtitle}
+            audioTracks={audioTracks}
+            subtitleTracks={subtitleTracks}
+            playbackRate={playbackRate}
+            selectedRatio={selectedRatio}
+            onSelectAudio={handleSelectAudio}
+            onSelectSubtitle={handleSelectSubtitle}
+            onSelectSpeed={handleSelectSpeed}
+            onSelectRatio={handleSelectRatio}
+            qualityOptions={qualitySources}
+            currentQualityId={id}
+            onSelectQuality={handleSelectQuality}
+          /> : null}
+        </View>
+      </Modal>
 
       {/* EPG Modal */}
       <Modal
@@ -2867,24 +2902,7 @@ function PlayerBottomPanel({
       ) : null}
       {tvControls}
 
-      {panel ? (
-        <ActivePanelSection
-          panel={panel}
-          selectedAudio={selectedAudio}
-          selectedSubtitle={selectedSubtitle}
-          audioTracks={audioTracks}
-          subtitleTracks={subtitleTracks}
-          playbackRate={playbackRate}
-          selectedRatio={selectedRatio}
-          onSelectAudio={onSelectAudio}
-          onSelectSubtitle={onSelectSubtitle}
-          onSelectSpeed={onSelectSpeed}
-          onSelectRatio={onSelectRatio}
-          qualityOptions={qualityOptions}
-          currentQualityId={currentQualityId}
-          onSelectQuality={onSelectQuality}
-        />
-      ) : null}
+
     </View>
   );
 }
@@ -3021,17 +3039,16 @@ function OptionPanel({
   children: React.ReactNode;
 }) {
   return (
-    <GlassCard style={styles.optionMenu} intensity={28}>
+    <View accessibilityViewIsModal style={styles.optionMenu}>
       <AppText style={styles.optionMenuTitle}>{title}</AppText>
       <ScrollView
-        horizontal
-        showsHorizontalScrollIndicator={false}
-        style={{ flexGrow: 0 }}
+        showsVerticalScrollIndicator={false}
+        style={{ flexGrow: 0, flexShrink: 1 }}
         contentContainerStyle={styles.optionValues}
       >
         {children}
       </ScrollView>
-    </GlassCard>
+    </View>
   );
 }
 
@@ -3054,7 +3071,9 @@ function OptionChip({
   return (
     <TVFocusable
       accessibilityRole="button"
-      hasTVPreferredFocus={preferred}
+      hasTVPreferredFocus={preferred || selected}
+      accessibilityState={{ selected }}
+      focusStyle={styles.optionValueFocused}
       onPress={handlePress}
       style={[styles.optionValue, selected && styles.optionValueSelected]}
     >
@@ -3067,7 +3086,7 @@ function OptionChip({
         {label}
       </AppText>
       {selected ? (
-        <Ionicons name="checkmark" size={14} color={Colors.blueBright} />
+        <Ionicons name="checkmark" size={18} color="#53D6A0" />
       ) : null}
     </TVFocusable>
   );
@@ -3116,7 +3135,7 @@ function EpgPanel({
 
         {/* Live time indicator */}
         <View style={styles.epgTimeRow}>
-          <Ionicons name="time-outline" size={14} color={Colors.blueBright} />
+          <Ionicons name="time-outline" size={18} color="#53D6A0" />
           <AppText style={styles.epgCurrentTime}>
             {String(currentHour).padStart(2, "0")}:
             {String(currentMin).padStart(2, "0")} — Horário atual
@@ -3202,7 +3221,7 @@ function EpgProgramRow({ entry, canPlayCatchup, onPlayCatchup }: { entry: EpgPro
         </AppText>
         {canPlayCatchup ? (
           <TVFocusable onPress={() => onPlayCatchup(entry)} style={styles.catchupButton} accessibilityLabel={`Assistir ${entry.title} desde o início`}>
-            <Ionicons name="play-back-outline" size={14} color={Colors.blueBright} />
+            <Ionicons name="play-back-outline" size={18} color="#53D6A0" />
             <AppText style={styles.catchupButtonText}>Assistir do início</AppText>
           </TVFocusable>
         ) : null}
@@ -3592,40 +3611,24 @@ const styles = StyleSheet.create({
   },
   optionLabelActive: { color: Colors.blueBright },
 
-  // Option panel
+  // Floating menu shared by touch and remote controls, outside the OSD layout.
+  optionOverlay: { flex: 1, alignItems: "flex-end", justifyContent: "flex-start" },
   optionMenu: {
-    gap: 8,
-    paddingTop: 10,
-    borderTopWidth: 1,
-    borderTopColor: "rgba(255,255,255,0.12)",
+    width: 320, maxWidth: "100%", maxHeight: "100%", flexShrink: 1,
+    padding: 8, borderRadius: 18, borderWidth: 1,
+    borderColor: "rgba(238,242,248,0.16)", backgroundColor: "rgba(15,21,31,0.98)",
   },
-  optionMenuTitle: {
-    fontFamily: "Inter_600SemiBold",
-    fontSize: 12,
-    color: Colors.white,
-  },
-  optionValues: { flexDirection: "row", gap: 7, paddingBottom: 2 },
+  optionMenuTitle: { fontFamily: "Inter_600SemiBold", fontSize: 12, color: Colors.muted, padding: 10 },
+  optionValues: { gap: 3 },
   optionValue: {
-    minHeight: 34,
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 6,
-    paddingHorizontal: 12,
-    borderRadius: 9,
-    borderWidth: 1,
-    borderColor: "rgba(255,255,255,0.12)",
-    backgroundColor: "rgba(255,255,255,0.06)",
+    minHeight: 44, flexDirection: "row", alignItems: "center", justifyContent: "space-between",
+    gap: 12, paddingHorizontal: 14, paddingVertical: 10, borderRadius: 12,
+    borderWidth: 2, borderColor: "transparent",
   },
-  optionValueSelected: {
-    borderColor: "rgba(96,165,250,0.5)",
-    backgroundColor: "rgba(59,130,246,0.2)",
-  },
-  optionValueText: {
-    fontFamily: "Inter_500Medium",
-    fontSize: 11,
-    color: Colors.muted,
-  },
-  optionValueTextSelected: { color: Colors.white },
+  optionValueSelected: { backgroundColor: "rgba(238,242,248,0.10)" },
+  optionValueFocused: { borderColor: Colors.white, transform: [{ scale: 1 }] },
+  optionValueText: { flexShrink: 1, fontFamily: "Inter_400Regular", fontSize: 16, color: "#B8C1CE" },
+  optionValueTextSelected: { fontFamily: "Inter_600SemiBold", color: Colors.text },
 
   // EPG Modal
   modalBackdrop: {

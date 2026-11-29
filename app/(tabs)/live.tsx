@@ -228,7 +228,7 @@ function ListChannelRow({ channel, isFavorite, tvMode, onPress, onLongPress, onF
           >
             <Ionicons
               name={isFavorite ? "heart" : "heart-outline"}
-              size={12}
+              size={10}
               color={isFavorite ? "#FF5A5F" : "#8C97A8"}
             />
           </TVFocusable>
@@ -644,7 +644,7 @@ function LiveScreen() {
   const availableWidth = width;
   const tvGuideWidth = Math.min(1640, availableWidth - horizontalPadding * 2);
   // Canvas AoVivoTV: prévia de 391,5 dp (783 px em 1080p); colunas fixas à esquerda.
-  const tvPreviewWidth = tvMode ? Math.max(300, Math.round(width - 32 - 172.5 - 316 - 16 - 32)) : Math.round(Math.min(620, Math.max(350, tvGuideWidth * 0.43)));
+  const tvPreviewWidth = tvMode ? Math.max(260, Math.round(width - 32 - 193 - 376 - 14 - 32)) : Math.round(Math.min(620, Math.max(350, tvGuideWidth * 0.43)));
   // Compact gaps recover horizontal room for long category and channel names
   // without shrinking the preview/EPG panel itself.
   const tvPreviewGap = Math.max(10, Math.min(16, Math.round(tvGuideWidth * 0.011)));
@@ -991,7 +991,7 @@ const styles = StyleSheet.create({
   tvGuideLayout: { flex: 1, minHeight: 0, flexDirection: "row", paddingBottom: 18 },
   tvThreePaneLayout: { paddingTop: 0 },
   tvChannelPane: {
-    width: 316,
+    width: 376,
     flexShrink: 0,
     minHeight: 0,
     paddingHorizontal: 13,
@@ -1073,7 +1073,7 @@ const styles = StyleSheet.create({
   channelCard: { minHeight: 116, borderRadius: Radii.medium },
   mobileChannelCard: { minHeight: 76, borderRadius: 14, backgroundColor: "#0E1524" },
   // TV rows deliberately mirror the category rows: logo + channel name only.
-  tvChannelCard: { minHeight: 33, borderRadius: 6.5, backgroundColor: "transparent", borderColor: "transparent", borderWidth: 0 },
+  tvChannelCard: { minHeight: 26.5, borderRadius: 6.5, backgroundColor: "transparent", borderColor: "transparent", borderWidth: 0 },
   channelRow: { flex: 1, flexDirection: "row", alignItems: "center" },
   channelPressable: {
     flex: 1,
@@ -1082,11 +1082,11 @@ const styles = StyleSheet.create({
     gap: 12,
     padding: 11,
   },
-  tvChannelPressable: { height: 33, minHeight: 33, gap: 7, paddingHorizontal: 7, paddingVertical: 1.5, borderRadius: 6.5, borderWidth: 1, borderColor: "transparent" },
+  tvChannelPressable: { height: 26.5, minHeight: 26.5, gap: 7, paddingHorizontal: 7, paddingVertical: 1.5, borderRadius: 6.5, borderWidth: 1, borderColor: "transparent" },
   tvChannelFocused: { borderWidth: 1.5, borderColor: "rgba(238,242,248,0.55)", backgroundColor: "rgba(238,242,248,0.10)", transform: [{ scale: 1 }], opacity: 1 },
   // TV favorite lives beside the channel name and receives its own D-pad
   // target, without adding program metadata back into the compact guide row.
-  tvFavoriteButton: { width: 24, height: 24, marginLeft: 2, alignItems: "center", justifyContent: "center", borderRadius: 6.5, borderWidth: 1, borderColor: "transparent", flexShrink: 0 },
+  tvFavoriteButton: { width: 22, height: 22, marginLeft: 2, alignItems: "center", justifyContent: "center", borderRadius: 6.5, borderWidth: 1, borderColor: "transparent", flexShrink: 0 },
   tvFavoriteFocused: { borderWidth: 1, borderColor: "rgba(238,242,248,0.55)", backgroundColor: "rgba(238,242,248,0.10)", elevation: 0, shadowOpacity: 0, shadowRadius: 0, transform: [{ scale: 1 }] },
   channelImage: {
     width: 60,
@@ -1097,22 +1097,22 @@ const styles = StyleSheet.create({
     borderRadius: 10,
     backgroundColor: "#1A2438",
   },
-  tvChannelImage: { width: 30, height: 30, borderRadius: 7, backgroundColor: "#E9EDF3" },
+  tvChannelImage: { width: 20, height: 20, borderRadius: 5, backgroundColor: "#E9EDF3" },
   tvChannelImageLogo: { backgroundColor: "transparent" },
-  tvChannelInitials: { fontSize: 7, color: "#0B1220", letterSpacing: -0.15 },
+  tvChannelInitials: { fontSize: 5.5, color: "#0B1220", letterSpacing: -0.15 },
   channelLogoImage: { width: "78%", height: "62%" },
   channelInitials: { fontFamily: "Inter_700Bold", fontSize: 17, color: Colors.white },
   channelDetails: { flex: 1, gap: 4 },
   channelTitleRow: { flexDirection: "row", alignItems: "center", gap: 7 },
   channelNumber: { fontFamily: "Inter_600SemiBold", fontSize: 10, color: Colors.subtle },
-  tvChannelNumber: { width: 25, fontSize: 10, color: "#8C97A8", fontVariant: ["tabular-nums"] },
+  tvChannelNumber: { width: 22, fontSize: 8, color: "#8C97A8", fontVariant: ["tabular-nums"] },
   channelTitle: { flexShrink: 1, fontFamily: "Inter_700Bold", fontSize: 14, color: Colors.text },
   // Exact TV guide scale: compact enough for six-or-more visible channels,
   // while preserving a calm viewing distance on a 720p or 1080p panel.
   // TV/Fire TV: compact channel rows, matching the requested 12 px hierarchy.
-  tvChannelTitle: { flex: 1, fontFamily: "Inter_600SemiBold", fontSize: 11, lineHeight: 13.5 },
+  tvChannelTitle: { flex: 1, fontFamily: "Inter_600SemiBold", fontSize: 9, lineHeight: 11 },
   sourceCount: { fontFamily: "Inter_600SemiBold", fontSize: 11, color: Colors.muted },
-  tvSourceCount: { fontFamily: "Inter_400Regular", fontSize: 10, lineHeight: 15, color: "#8C97A8" },
+  tvSourceCount: { fontFamily: "Inter_400Regular", fontSize: 8, lineHeight: 11, color: "#8C97A8" },
   liveBadge: {
     flexDirection: "row",
     alignItems: "center",

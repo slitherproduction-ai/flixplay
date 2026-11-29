@@ -49,8 +49,16 @@ type VersionEntry = {
 
 const VERSION_HISTORY: VersionEntry[] = [
   {
-    version: "v2.17.85",
+    version: "v2.17.86",
     label: "Atual",
+    date: "2026.11",
+    changes: [
+      { tag: "Correção", text: "Android TV: seleção de qualidade dos canais acessível pelo controle remoto, com indicação das fontes realmente disponíveis." },
+      { tag: "Melhoria", text: "Atualizações de estabilidade, desempenho e navegação do catálogo nas plataformas compatíveis." },
+    ],
+  },
+  {
+    version: "v2.17.85",
     date: "2026.11",
     changes: [
       { tag: "Novidade", text: "Visual novo na TV, o mesmo de todas as versões: Início, TV ao Vivo, Player, Detalhes, Ajustes e Sobre com textos mais calmos e foco discreto." },

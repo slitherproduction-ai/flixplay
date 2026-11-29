@@ -577,7 +577,7 @@ export default function PlayerScreen() {
   const qualitySourcesRef = useRef(qualitySources);
   qualitySourcesRef.current = qualitySources;
   const sourceIndex = qualitySources.findIndex((source) => source.id === id);
-  const sourceLabel = qualitySources.length > 0 && sourceIndex >= 0
+  const sourceLabel = qualitySources.length > 1 && sourceIndex >= 0
     ? `${qualitySources[sourceIndex].label} · ${sourceIndex + 1}/${qualitySources.length}`
     : null;
   // Fontes já tentadas na troca automática; zerado quando o usuário troca de canal.

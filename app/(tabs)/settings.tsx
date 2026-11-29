@@ -349,72 +349,82 @@ function TvSettingsDashboard({
   const status = activeServer ? statusInfo(activeServer.status) : null;
   return (
     <TvSettingsShell current="lists">
+      {/* Canvas AjustesAutoralTV: "Lista em uso" e "Suas listas" lado a lado. */}
       <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.tvPane}>
-        <View style={styles.tvPaneHeader}>
-          <View style={styles.tvPaneHeaderCopy}>
-            <AppText style={styles.tvPaneTitle}>Listas</AppText>
-            <AppText style={styles.tvPaneSubtitle}>Escolha qual lista o aplicativo usa. Só uma fica em uso por vez.</AppText>
-          </View>
-          <TVFocusable accessibilityRole="button" accessibilityLabel="Atualizar lista" disabled={isSyncing} onPress={onSync} focusStyle={tvFocus.ring} style={[styles.tvPill, styles.tvPillSecondary, isSyncing && styles.settingsRowDisabled]}>
-            {isSyncing ? <ActivityIndicator size="small" color={Colors.text} /> : <Ionicons name="refresh" size={15} color={Colors.text} />}
-            <AppText style={styles.tvPillText}>{isSyncing ? "Atualizando…" : "Atualizar lista"}</AppText>
-          </TVFocusable>
-          <TVFocusable accessibilityRole="button" accessibilityLabel="Adicionar lista" onPress={onAddServer} focusStyle={styles.tvPrimaryFocused} style={[styles.tvPill, styles.tvPillPrimary]}>
-            <Ionicons name="add" size={17} color={Colors.background} />
-            <AppText style={[styles.tvPillText, styles.tvPillPrimaryText]}>Adicionar lista</AppText>
-          </TVFocusable>
-        </View>
-
-        {activeServer && status ? (
-          <View style={styles.tvSummary}>
-            <View style={styles.tvSummaryCopy}>
-              <AppText style={styles.tvSummaryKicker}>Lista em uso</AppText>
-              <AppText numberOfLines={1} style={styles.tvSummaryName}>{activeServer.name}</AppText>
-              <AppText numberOfLines={1} style={styles.tvSummaryMeta}>{describeServer(activeServer)}</AppText>
+        <View style={styles.tvColumns}>
+          <View style={styles.tvColumn}>
+            <AppText style={styles.tvLabel}>Lista em uso</AppText>
+            {activeServer && status ? (
+              <>
+                <View style={styles.tvUsing}>
+                  <View style={styles.tvAvatar}><AppText style={styles.tvAvatarText}>{(activeServer.name.trim()[0] ?? "L").toUpperCase()}</AppText></View>
+                  <View style={styles.tvUsingCopy}>
+                    <AppText numberOfLines={1} style={styles.tvUsingName}>{activeServer.name}</AppText>
+                    <AppText numberOfLines={1} style={styles.tvUsingMeta}>{describeServer(activeServer)}</AppText>
+                  </View>
+                </View>
+                <View style={styles.tvStatusRow}>
+                  <View style={styles.tvStatusItem}>
+                    <View style={[styles.tvDot, status.tone === "warning" && styles.tvDotWarn]} />
+                    <AppText style={styles.tvStatusOn}>{status.label}</AppText>
+                  </View>
+                  <AppText style={styles.tvStatusText}>{`Válida até ${expiryLabel(activeServer)}`}</AppText>
+                  {activeServer.maxConnections ? (
+                    <AppText style={styles.tvStatusText}>{`${activeServer.activeConnections ?? 0} de ${activeServer.maxConnections} conexões`}</AppText>
+                  ) : null}
+                </View>
+              </>
+            ) : (
+              <AppText style={styles.tvUsingMeta}>Nenhuma lista em uso.</AppText>
+            )}
+            <View style={styles.tvButtons}>
+              <TVFocusable accessibilityRole="button" accessibilityLabel="Atualizar lista" disabled={isSyncing} onPress={onSync} focusStyle={styles.tvPrimaryFocused} style={[styles.tvPill, styles.tvPillPrimary, isSyncing && styles.settingsRowDisabled]}>
+                {isSyncing ? <ActivityIndicator size="small" color={Colors.background} /> : null}
+                <AppText style={[styles.tvPillText, styles.tvPillPrimaryText]}>{isSyncing ? "Atualizando…" : "Atualizar lista"}</AppText>
+              </TVFocusable>
             </View>
-            <TvStat label="Situação" value={status.label} tone={status.tone} />
-            <TvStat label="Expira em" value={expiryLabel(activeServer)} />
-            <TvStat label="Conexões" value={activeServer.maxConnections ? `${activeServer.activeConnections ?? 0} de ${activeServer.maxConnections}` : String(activeServer.activeConnections ?? "—")} />
           </View>
-        ) : null}
-
-        <AppText style={styles.tvListLabel}>Suas listas · {servers.length}</AppText>
-        <View style={styles.tvServerList}>
-          {servers.map((server) => {
-            const active = server.id === activeServerId;
-            return (
-              <View key={server.id} style={styles.tvServerLine}>
-                <TVFocusable accessibilityRole="button" accessibilityLabel={active ? `${server.name}, em uso` : `Usar a lista ${server.name}`} accessibilityState={{ selected: active }} onPress={() => onSelectServer(server.id)} focusStyle={tvFocus.ring} style={styles.tvServerItem}>
-                  <View style={[styles.tvServerBadge, active && styles.tvServerBadgeActive]}>
-                    <Ionicons name={active ? "checkmark" : "cloud-outline"} size={17} color={active ? Colors.green : Colors.muted} />
-                  </View>
-                  <View style={styles.tvServerCopy}>
-                    <AppText numberOfLines={1} style={styles.tvServerName}>{server.name}</AppText>
-                    <AppText numberOfLines={1} style={styles.tvServerMeta}>{describeServer(server)} · expira {expiryLabel(server)}</AppText>
-                  </View>
-                  <AppText style={[styles.tvServerState, active && styles.tvServerStateActive]}>{active ? "Em uso" : "Usar"}</AppText>
-                </TVFocusable>
-                <TVFocusable accessibilityRole="button" accessibilityLabel={`Excluir lista ${server.name}`} onPress={() => onDeleteServer(server.id, server.name)} focusStyle={styles.tvDeleteFocused} style={styles.tvServerDelete}>
-                  <Ionicons name="trash-outline" size={17} color={Colors.muted} />
+          <View style={styles.tvColumn}>
+            <View style={styles.tvSection}>
+              <AppText style={styles.tvLabel}>Suas listas</AppText>
+              <View style={styles.tvServerList}>
+                {servers.map((server, index) => {
+                  const active = server.id === activeServerId;
+                  return (
+                    <View key={server.id} style={[styles.tvServerLine, index > 0 && styles.tvServerDivider]}>
+                      <TVFocusable accessibilityRole="button" accessibilityLabel={active ? `${server.name}, em uso` : `Usar a lista ${server.name}`} accessibilityState={{ selected: active }} onPress={() => onSelectServer(server.id)} focusStyle={tvFocus.ring} style={styles.tvServerItem}>
+                        <View style={styles.tvServerCopy}>
+                          <AppText numberOfLines={1} style={[styles.tvServerName, active && styles.tvServerNameActive]}>{server.name}</AppText>
+                          <AppText numberOfLines={1} style={styles.tvServerMeta}>{active ? `Em uso · ${describeServer(server)}` : describeServer(server)}</AppText>
+                        </View>
+                        {active ? <Ionicons name="checkmark" size={13} color={Colors.green} /> : null}
+                      </TVFocusable>
+                      <TVFocusable accessibilityRole="button" accessibilityLabel={`Excluir lista ${server.name}`} onPress={() => onDeleteServer(server.id, server.name)} focusStyle={styles.tvDeleteFocused} style={styles.tvServerDelete}>
+                        <Ionicons name="trash-outline" size={12} color={Colors.muted} />
+                      </TVFocusable>
+                    </View>
+                  );
+                })}
+                <TVFocusable accessibilityRole="button" accessibilityLabel="Adicionar lista" onPress={onAddServer} focusStyle={tvFocus.ring} style={[styles.tvAddRow, servers.length > 0 && styles.tvServerDivider]}>
+                  <Ionicons name="add" size={13} color={Colors.blueBright} />
+                  <AppText style={styles.tvAddText}>Adicionar lista</AppText>
                 </TVFocusable>
               </View>
-            );
-          })}
+              {servers.length > 1 ? (
+                <TVFocusable accessibilityRole="button" accessibilityLabel="Excluir todas as listas" onPress={onDeleteAll} focusStyle={tvFocus.ring} style={styles.tvDeleteAll}>
+                  <Ionicons name="trash-outline" size={11} color={TvTone.danger} />
+                  <AppText style={styles.tvDeleteAllText}>Excluir todas as listas</AppText>
+                </TVFocusable>
+              ) : null}
+            </View>
+          </View>
         </View>
-        {servers.length > 1 ? (
-          <TVFocusable accessibilityRole="button" accessibilityLabel="Excluir todas as listas" onPress={onDeleteAll} focusStyle={tvFocus.ring} style={styles.tvDeleteAll}>
-            <Ionicons name="trash-outline" size={14} color={TvTone.danger} />
-            <AppText style={styles.tvDeleteAllText}>Excluir todas as listas</AppText>
-          </TVFocusable>
-        ) : null}
+        <AppText style={styles.tvKeysHint}>▲▼ menu · ▶ conteúdo · OK escolher</AppText>
       </ScrollView>
     </TvSettingsShell>
   );
 }
 
-function TvStat({ label, value, tone = "neutral" }: { label: string; value: string; tone?: StatusTone }) {
-  return <View style={styles.tvStat}><AppText style={styles.tvStatLabel}>{label}</AppText><AppText numberOfLines={1} style={[styles.tvStatValue, tone === "success" && styles.statusValueSuccess, tone === "warning" && styles.statusValueWarning]}>{value}</AppText></View>;
-}
 
 function StatusItem({ label, value, tone = "neutral", dot = false }: { label: string; value: string | number; tone?: StatusTone; dot?: boolean }) {
   return (
@@ -480,39 +490,43 @@ const styles = StyleSheet.create({
   settingsRowDisabled: { opacity: 0.55 },
   pressed: { opacity: 0.72 },
 
-  // ─── TV (Listas dentro do menu lateral) ───
-  tvPane: { gap: 18, paddingHorizontal: 40, paddingTop: 34, paddingBottom: 34 },
-  tvPaneHeader: { flexDirection: "row", alignItems: "flex-end", gap: 12 },
-  tvPaneHeaderCopy: { flex: 1, minWidth: 0, gap: 4 },
-  tvPaneTitle: { fontFamily: "Inter_700Bold", fontSize: 24, lineHeight: 30, letterSpacing: -0.4, color: Colors.text },
-  tvPaneSubtitle: { fontSize: 12, color: Colors.muted },
-  tvPill: { minHeight: 40, flexDirection: "row", alignItems: "center", gap: 7, paddingHorizontal: 15, borderRadius: 12, borderWidth: 1.5, borderColor: "transparent" },
-  tvPillSecondary: { borderColor: "rgba(238,242,248,0.16)" },
-  tvPillPrimary: { backgroundColor: Colors.text },
-  tvPillText: { fontFamily: "Inter_600SemiBold", fontSize: 13, color: Colors.text },
+  // ─── TV (Listas no canvas AjustesAutoralTV × 0,725) ───
+  tvPane: { paddingLeft: 35, paddingRight: 40.5, paddingTop: 29, paddingBottom: 22 },
+  tvColumns: { flexDirection: "row", gap: 35 },
+  tvColumn: { flex: 1, minWidth: 0 },
+  tvLabel: { fontFamily: "Inter_400Regular", fontSize: 10, color: Colors.muted },
+  tvUsing: { marginTop: 11.5, flexDirection: "row", alignItems: "center", gap: 10 },
+  tvAvatar: { width: 35, height: 35, alignItems: "center", justifyContent: "center", borderRadius: 9.5, backgroundColor: "#1A2333" },
+  tvAvatarText: { fontFamily: "Inter_700Bold", fontSize: 14.5, color: Colors.text },
+  tvUsingCopy: { flex: 1, minWidth: 0 },
+  tvUsingName: { fontFamily: "Inter_600SemiBold", fontSize: 13, color: Colors.text },
+  tvUsingMeta: { marginTop: 1.5, fontFamily: "Inter_400Regular", fontSize: 10, color: Colors.muted },
+  tvStatusRow: { marginTop: 11.5, flexDirection: "row", flexWrap: "wrap", alignItems: "center", columnGap: 10, rowGap: 4 },
+  tvStatusItem: { flexDirection: "row", alignItems: "center", gap: 4.5 },
+  tvDot: { width: 5, height: 5, borderRadius: 3, backgroundColor: Colors.green },
+  tvDotWarn: { backgroundColor: Colors.amber },
+  tvStatusOn: { fontFamily: "Inter_400Regular", fontSize: 10, color: Colors.text },
+  tvStatusText: { fontFamily: "Inter_400Regular", fontSize: 10, color: "#B8C1CE" },
+  tvButtons: { marginTop: 13, flexDirection: "row", gap: 7 },
+  tvPill: { height: 30.5, flexDirection: "row", alignItems: "center", gap: 6, paddingHorizontal: 11.5, borderRadius: 8.5, borderWidth: 1, borderColor: "transparent" },
+  tvPillPrimary: { backgroundColor: Colors.text, borderColor: Colors.text },
+  tvPillText: { fontFamily: "Inter_600SemiBold", fontSize: 10, color: Colors.text },
   tvPillPrimaryText: { color: Colors.background },
   tvPrimaryFocused: { borderWidth: 1.5, borderColor: Colors.blueBright, transform: [] },
-  tvSummary: { flexDirection: "row", alignItems: "center", gap: 26, paddingVertical: 18, borderTopWidth: StyleSheet.hairlineWidth, borderBottomWidth: StyleSheet.hairlineWidth, borderColor: L },
-  tvSummaryCopy: { flex: 1, minWidth: 0, gap: 3 },
-  tvSummaryKicker: { fontSize: 12, color: Colors.muted },
-  tvSummaryName: { fontFamily: "Inter_600SemiBold", fontSize: 18, color: Colors.text },
-  tvSummaryMeta: { fontSize: 12, color: Colors.muted },
-  tvStat: { minWidth: 96, gap: 3 },
-  tvStatLabel: { fontSize: 11, color: Colors.muted },
-  tvStatValue: { fontFamily: "Inter_600SemiBold", fontSize: 14, color: Colors.text },
-  tvListLabel: { marginTop: 6, fontSize: 12, color: Colors.muted },
-  tvServerList: { gap: 4 },
-  tvServerLine: { flexDirection: "row", alignItems: "stretch", gap: 8 },
-  tvServerItem: { flex: 1, minHeight: 54, flexDirection: "row", alignItems: "center", gap: 12, paddingHorizontal: 14, borderRadius: 12, borderWidth: 1.5, borderColor: "transparent" },
-  tvServerBadge: { width: 32, height: 32, alignItems: "center", justifyContent: "center", borderRadius: 9, backgroundColor: "#1A2333" },
-  tvServerBadgeActive: { backgroundColor: "rgba(94,224,168,0.12)" },
-  tvServerCopy: { flex: 1, minWidth: 0, gap: 2 },
-  tvServerName: { fontFamily: "Inter_600SemiBold", fontSize: 14, color: Colors.text },
-  tvServerMeta: { fontSize: 11, color: Colors.muted },
-  tvServerState: { fontSize: 12, color: Colors.muted },
-  tvServerStateActive: { color: Colors.green, fontFamily: "Inter_600SemiBold" },
-  tvServerDelete: { width: 54, alignItems: "center", justifyContent: "center", borderRadius: 12, borderWidth: 1.5, borderColor: "transparent" },
-  tvDeleteFocused: { borderWidth: 1.5, borderColor: TvTone.ring, backgroundColor: "rgba(255,90,95,0.16)", transform: [] },
-  tvDeleteAll: { alignSelf: "flex-start", minHeight: 38, flexDirection: "row", alignItems: "center", gap: 6, paddingHorizontal: 12, borderRadius: 10, borderWidth: 1.5, borderColor: "transparent" },
-  tvDeleteAllText: { fontFamily: "Inter_600SemiBold", fontSize: 12, color: TvTone.danger },
+  tvSection: { paddingTop: 16, borderTopWidth: 0.75, borderTopColor: L },
+  tvServerList: { marginTop: 4 },
+  tvServerLine: { flexDirection: "row", alignItems: "center", gap: 6 },
+  tvServerDivider: { borderTopWidth: 0.5, borderTopColor: "rgba(238,242,248,0.07)" },
+  tvServerItem: { flex: 1, height: 42, flexDirection: "row", alignItems: "center", gap: 10, paddingHorizontal: 6, borderRadius: 7, borderWidth: 1, borderColor: "transparent" },
+  tvServerCopy: { flex: 1, minWidth: 0 },
+  tvServerName: { fontFamily: "Inter_500Medium", fontSize: 11, color: Colors.text },
+  tvServerNameActive: { fontFamily: "Inter_600SemiBold" },
+  tvServerMeta: { marginTop: 1.5, fontFamily: "Inter_400Regular", fontSize: 10, color: Colors.muted },
+  tvServerDelete: { width: 30, height: 30, alignItems: "center", justifyContent: "center", borderRadius: 7, borderWidth: 1, borderColor: "transparent" },
+  tvDeleteFocused: { borderWidth: 1, borderColor: TvTone.ring, backgroundColor: "rgba(255,90,95,0.16)", transform: [] },
+  tvAddRow: { height: 36, flexDirection: "row", alignItems: "center", gap: 7, paddingHorizontal: 6, borderRadius: 7, borderWidth: 1, borderColor: "transparent" },
+  tvAddText: { fontFamily: "Inter_500Medium", fontSize: 11, color: Colors.blueBright },
+  tvDeleteAll: { marginTop: 8, alignSelf: "flex-start", height: 28, flexDirection: "row", alignItems: "center", gap: 5, paddingHorizontal: 8, borderRadius: 7, borderWidth: 1, borderColor: "transparent" },
+  tvDeleteAllText: { fontFamily: "Inter_500Medium", fontSize: 10, color: TvTone.danger },
+  tvKeysHint: { marginTop: 21.75, fontFamily: "Inter_400Regular", fontSize: 10, color: "#7C8797" },
 });

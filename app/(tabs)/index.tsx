@@ -65,6 +65,8 @@ const SHOW_EXTRA_RAILS = false;
 
 function computePosterWidth(tvMode: boolean, width: number, isTablet: boolean, isTabletLandscape: boolean): number {
   if (!tvMode && width <= 700) return 132;
+  // TV: pôster 196×294 do canvas (×1,45 ÷ 2 na tela de 960 dp).
+  if (tvMode) return 98;
   const visibleCards = tvMode
     ? (width >= 1500 ? 10 : width >= 1100 ? 8 : 7)
     : (isTabletLandscape ? 6 : isTablet ? 5 : width >= 1500 ? 7 : width >= 1100 ? 6 : 5);
@@ -263,7 +265,7 @@ function AccountSummary({ profile, tvMode, onPress }: {
 
 type HeroActionProps = {
   variant: "primary" | "glass" | "icon";
-  icon: IoniconName;
+  icon?: IoniconName;
   label?: string;
   accessibilityLabel: string;
   tvMode: boolean;
@@ -276,7 +278,9 @@ function HeroAction({ variant, icon, label, accessibilityLabel, tvMode, preferre
   const [focused, setFocused] = useState(false);
   // Em TV, ações translúcidas ficam brancas ao receber foco (padrão tvOS);
   // por isso o conteúdo inverte de cor junto com a superfície.
-  const inverted = variant === "primary" || focused;
+  // TV (canvas): o principal continua claro no foco (contorno azul); o
+  // secundário ganha fundo leve e contorno claro, sem inverter.
+  const inverted = variant === "primary" || (focused && !tvMode);
   const contentColor = inverted ? Colors.background : Colors.text;
 
   return (
@@ -298,7 +302,7 @@ function HeroAction({ variant, icon, label, accessibilityLabel, tvMode, preferre
         pressed && styles.heroActionPressed,
       ]}
     >
-      <Ionicons name={icon} size={variant === "icon" ? 19 : 17} color={contentColor} />
+      {icon ? <Ionicons name={icon} size={variant === "icon" ? 19 : tvMode ? 11 : 17} color={contentColor} /> : null}
       {label ? (
         <AppText style={[styles.heroActionText, tvMode && styles.tvHeroActionText, { color: contentColor }]}>{label}</AppText>
       ) : null}
@@ -351,7 +355,7 @@ function HeroBanner({
   const contentOpacity = useRef(new Animated.Value(1)).current;
   const contentShift = useRef(new Animated.Value(0)).current;
   const artScale = useRef(new Animated.Value(1)).current;
-  const playLabel = hero.type === "series" ? "Ver episódios" : "Assistir agora";
+  const playLabel = tvMode ? "Assistir" : hero.type === "series" ? "Ver episódios" : "Assistir agora";
   // Imagem larga: a da lista (quando difere da capa) ou a do get_vod_info /
   // get_series_info, buscada só para o destaque na tela (como no Roku). Sem
   // ela, em TV/tablet a capa vertical aparece inteira à direita em vez de ser
@@ -408,14 +412,33 @@ function HeroBanner({
         )}
       </Animated.View>
 
-      {/* Equivalentes refinados de hero_shade_top/left/bottom do Roku. */}
-      <LinearGradient
+      {/* Equivalentes refinados de hero_shade_top/left/bottom do Roku. TV: só os
+          dois degradês do canvas (lateral 0,9 → 0,55 → 0,05 e base até o fundo). */}
+      {tvMode ? (
+        <>
+          <LinearGradient
+            pointerEvents="none"
+            colors={["rgba(8,11,17,0.9)", "rgba(8,11,17,0.55)", "rgba(8,11,17,0.05)"]}
+            locations={[0, 0.4, 0.75]}
+            start={{ x: 0, y: 0.5 }}
+            end={{ x: 1, y: 0.5 }}
+            style={StyleSheet.absoluteFill}
+          />
+          <LinearGradient
+            pointerEvents="none"
+            colors={["rgba(8,11,17,0)", BRAND.colors.background]}
+            locations={[0.55, 1]}
+            style={StyleSheet.absoluteFill}
+          />
+        </>
+      ) : null}
+      {tvMode ? null : <LinearGradient
         pointerEvents="none"
         colors={["rgba(7,11,20,0.82)", "rgba(7,11,20,0.30)", "rgba(7,11,20,0)"]}
         locations={[0, 0.55, 1]}
         style={[styles.heroShadeTop, { height: Math.max(120, height * 0.34) }]}
-      />
-      <LinearGradient
+      />}
+      {tvMode ? null : <LinearGradient
         pointerEvents="none"
         colors={wide
           ? ["rgba(7,11,20,0.94)", "rgba(7,11,20,0.72)", "rgba(7,11,20,0.18)", "rgba(7,11,20,0)"]
@@ -424,16 +447,16 @@ function HeroBanner({
         start={{ x: 0, y: 0.5 }}
         end={{ x: 1, y: 0.5 }}
         style={StyleSheet.absoluteFill}
-      />
-      <LinearGradient
+      />}
+      {tvMode ? null : <LinearGradient
         pointerEvents="none"
         // Termina na cor do fundo; a luz ambiente começa exatamente aí.
         colors={["rgba(7,11,20,0)", "rgba(7,11,20,0.58)", "rgba(7,11,20,0.9)", BRAND.colors.background]}
         locations={[0.3, 0.62, 0.86, 1]}
         style={StyleSheet.absoluteFill}
-      />
+      />}
 
-      <View style={[styles.heroHeader, tvMode && styles.tvHeroHeader, { paddingTop: topInset + (tvMode ? 22 : 10) }]}>
+      <View style={[styles.heroHeader, tvMode && styles.tvHeroHeader, { paddingTop: topInset + (tvMode ? 20 : 10) }]}>
         {header}
       </View>
 
@@ -448,25 +471,25 @@ function HeroBanner({
         <View style={styles.heroEyebrow}>
           <AppText style={[styles.heroEyebrowText, tvMode && styles.tvHeroEyebrowText]}>{HERO_LABEL_TEXT[featureLabel as HeroLabel] ?? featureLabel}</AppText>
         </View>
-        <AppText numberOfLines={2} style={[styles.heroTitle, wide && styles.wideHeroTitle, tvMode && styles.tvHeroTitle]}>{displayTitle(hero.title)}</AppText>
-        <View style={styles.heroMeta}>
-          {hero.rating > 0 ? (
+        <AppText numberOfLines={tvMode ? 1 : 2} style={[styles.heroTitle, wide && styles.wideHeroTitle, tvMode && styles.tvHeroTitle]}>{displayTitle(hero.title)}</AppText>
+        <View style={[styles.heroMeta, tvMode && styles.tvHeroMeta]}>
+          {hero.rating > 0 && !tvMode ? (
             <View style={styles.heroRatingPill}>
               <Ionicons name="star" size={10} color={Colors.amber} />
               <AppText style={styles.heroRatingText}>{hero.rating.toFixed(1)}</AppText>
             </View>
           ) : null}
-          {hero.quality ? (
+          {hero.quality && !tvMode ? (
             <View style={styles.heroQualityPill}>
               <AppText style={styles.heroQualityText}>{hero.quality}</AppText>
             </View>
           ) : null}
           <AppText numberOfLines={1} style={[styles.heroMetaText, tvMode && styles.tvHeroMetaText]}>
-            {feedback ?? metaParts.join("   •   ")}
+            {feedback ?? (tvMode ? [yearMeta(hero.year), displayCategory(hero.genre) || hero.meta].filter((part) => part && part.trim().length > 0).join(" · ") : metaParts.join("   •   "))}
           </AppText>
         </View>
         {hero.plot ? (
-          <AppText numberOfLines={tvMode || wide ? 3 : 2} style={[styles.heroDescription, wide && styles.wideHeroDescription, tvMode && styles.tvHeroDescription]}>
+          <AppText numberOfLines={tvMode ? 2 : wide ? 3 : 2} style={[styles.heroDescription, wide && styles.wideHeroDescription, tvMode && styles.tvHeroDescription]}>
             {hero.plot}
           </AppText>
         ) : null}
@@ -474,18 +497,19 @@ function HeroBanner({
           <HeroAction variant="primary" icon="play" label={playLabel} accessibilityLabel={`${playLabel}: ${hero.title}`} tvMode={tvMode} onPress={onPlay} onFocusChange={onActionFocusChange} />
           <HeroAction
             variant="glass"
-            icon={isFavorite ? "checkmark" : "add"}
+            icon={tvMode ? undefined : isFavorite ? "checkmark" : "add"}
             label={isFavorite ? "Na Minha Lista" : "Minha Lista"}
             accessibilityLabel={isFavorite ? `Remover ${hero.title} da Minha Lista` : `Adicionar ${hero.title} à Minha Lista`}
             tvMode={tvMode}
             onPress={onToggleFavorite}
             onFocusChange={onActionFocusChange}
           />
-          <HeroAction variant="icon" icon="information-circle-outline" accessibilityLabel={`Detalhes de ${hero.title}`} tvMode={tvMode} onPress={onDetails} onFocusChange={onActionFocusChange} />
+          {/* Canvas da TV: só Assistir e Minha Lista (Detalhes abre pelo pôster). */}
+          {tvMode ? null : <HeroAction variant="icon" icon="information-circle-outline" accessibilityLabel={`Detalhes de ${hero.title}`} tvMode={tvMode} onPress={onDetails} onFocusChange={onActionFocusChange} />}
         </View>
       </Animated.View>
 
-      {slides.length > 1 ? (
+      {slides.length > 1 && !tvMode ? (
         <View style={[styles.heroPagination, wide && styles.wideHeroPagination, tvMode && styles.tvHeroPagination]}>
           {slides.map((item, index) => {
             const active = index === slideIndex;
@@ -550,7 +574,7 @@ function TvNavItem({ item, active, index, onPress }: { item: TvNavDef; active: b
       focusStyle={styles.tvNavItemFocused}
       style={[styles.tvNavItem, active && styles.tvNavItemActive]}
     >
-      <AppIcon name={item.icon} size={15} color={color} />
+      <AppIcon name={item.icon} size={13} color={color} />
       <AppText numberOfLines={1} style={[styles.tvNavText, active && styles.tvNavTextActive, { color }]}>{item.title}</AppText>
     </TVFocusable>
   );
@@ -570,10 +594,34 @@ function TvSettingsButton({ onPress }: { onPress: () => void }) {
       onFocus={() => setFocused(true)}
       onBlur={() => setFocused(false)}
       focusStyle={styles.tvNavItemFocused}
-      style={styles.tvNavIcon}
+      style={styles.tvNavItem}
     >
-      <AppIcon name="settings" size={16} color={focused ? Colors.text : "#B8C1CE"} />
+      <AppIcon name="settings" size={13} color={focused ? Colors.text : "#B8C1CE"} />
+      <AppText numberOfLines={1} style={[styles.tvNavText, { color: focused ? Colors.text : "#B8C1CE" }]}>Ajustes</AppText>
     </TVFocusable>
+  );
+}
+
+/** Título de fileira da TV (canvas): texto 25 px, "Ver todos" discreto à direita. */
+function TvRailHeader({ title, onPress }: { title: string; onPress?: () => void }) {
+  const [focused, setFocused] = useState(false);
+  return (
+    <View style={styles.tvRailHeader}>
+      <AppText numberOfLines={1} style={styles.tvRailTitle}>{title}</AppText>
+      {onPress ? (
+        <TVFocusable
+          accessibilityRole="button"
+          accessibilityLabel={`Ver todos: ${title}`}
+          onPress={onPress}
+          onFocus={() => setFocused(true)}
+          onBlur={() => setFocused(false)}
+          focusStyle={styles.tvNavItemFocused}
+          style={styles.tvSeeAll}
+        >
+          <AppText style={[styles.tvSeeAllText, focused && { color: Colors.text }]}>Ver todos</AppText>
+        </TVFocusable>
+      ) : null}
+    </View>
   );
 }
 
@@ -918,7 +966,7 @@ export default function HomeScreen() {
   // Roku: 640 de 1080 linhas (≈59%). Em smartphone a arte larga é preservada
   // com uma proporção mais alta para manter título e ações sobre ela.
   const heroHeight = tvMode
-    ? Math.round(Math.min(640, Math.max(380, height * 0.6)))
+    ? 400
     : wide
       ? Math.round(Math.min(560, Math.max(380, height * 0.58)))
       : Math.round(Math.min(500, Math.max(400, width * 1.08)) + insets.top);
@@ -1170,7 +1218,35 @@ export default function HomeScreen() {
     </>
   )), [activeServer, handleNavigate, handleOpenAccount, handleOpenSearch, showTiles, tvMode]);
 
-  const renderContinueRail = (items: PlayHistory[]) => (
+  const renderContinueRail = (items: PlayHistory[]) => tvMode ? (
+    <View>
+      <TvRailHeader title="Continuar assistindo" onPress={handleContinueWatchingAll} />
+      <HorizontalScroller>
+        {items.map((item) => {
+          const progress = Math.min(100, Math.max(0, Math.round((item.positionMs / item.durationMs) * 100)));
+          return (
+            <TVFocusable
+              key={item.contentId}
+              accessibilityRole="button"
+              accessibilityLabel={`Continuar ${item.title}. ${remainingLabel(item)}`}
+              onPress={() => handleHistory(item)}
+              focusStyle={styles.tvCwFocused}
+              style={styles.tvCwCard}
+            >
+              <View style={styles.tvCwImage}>
+                <Image source={{ uri: sizedImage(item.thumbnail, "backdrop") }} contentFit="cover" transition={220} style={StyleSheet.absoluteFill} />
+              </View>
+              <View style={styles.tvCwTrack}>
+                <View style={[styles.tvCwFill, { width: `${progress}%` }]} />
+              </View>
+              <AppText numberOfLines={1} style={styles.tvCwTitle}>{item.title}</AppText>
+              <AppText numberOfLines={1} style={styles.tvCwSub}>{remainingLabel(item)}</AppText>
+            </TVFocusable>
+          );
+        })}
+      </HorizontalScroller>
+    </View>
+  ) : (
     <View>
       <SectionHeader title="Continuar assistindo" subtitle="Retome de onde parou" onPress={handleContinueWatchingAll} />
       <HorizontalScroller>
@@ -1217,11 +1293,13 @@ export default function HomeScreen() {
 
   const renderTitlesRail = (title: string, subtitle: string, items: HeroContent[], onSeeAll: () => void) => (
     <View>
-      <SectionHeader
-        title={title}
-        subtitle={subtitle}
-        onPress={onSeeAll}
-      />
+      {tvMode ? <TvRailHeader title={title} onPress={onSeeAll} /> : (
+        <SectionHeader
+          title={title}
+          subtitle={subtitle}
+          onPress={onSeeAll}
+        />
+      )}
       <HorizontalScroller>
         {items.map((item) => (
           <PosterCard
@@ -1288,10 +1366,11 @@ export default function HomeScreen() {
               celular e no tablet, Continuar assistindo primeiro. */}
           {tvMode ? (
             <>
+              {/* Canvas: Continuar assistindo logo abaixo do destaque, Novidades depois. */}
+              {dedupedHistory.length > 0 ? renderContinueRail(dedupedHistory.slice(0, 12)) : null}
               {recentTitles.length > 0
                 ? renderTitlesRail("Novidades para você", "Filmes e séries adicionados recentemente", recentTitles, handleOpenMovies)
                 : null}
-              {dedupedHistory.length > 0 ? renderContinueRail(dedupedHistory.slice(0, 12)) : null}
             </>
           ) : (
             <>
@@ -1405,7 +1484,7 @@ const styles = StyleSheet.create({
   // Cabeçalho sobre o destaque (marca à esquerda, conta à direita).
   plainHeader: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingBottom: 18 },
   heroHeader: { position: "absolute", top: 0, right: 0, left: 0, zIndex: 3, flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingHorizontal: 20 },
-  tvHeroHeader: { paddingHorizontal: 32 },
+  tvHeroHeader: { paddingHorizontal: 35 },
   wordmark: { width: 112, height: 34 },
   tvWordmark: { width: 105, height: 35 },
   headerActions: { flexDirection: "row", alignItems: "center", gap: 8 },
@@ -1429,28 +1508,30 @@ const styles = StyleSheet.create({
   heroShadeTop: { position: "absolute", top: 0, right: 0, left: 0 },
   heroContent: { position: "absolute", right: 20, bottom: 58, left: 20, gap: 9 },
   wideHeroContent: { right: undefined, left: 28, bottom: 74, width: "50%", maxWidth: 560 },
-  tvHeroContent: { left: 32, bottom: 70, width: "48%", maxWidth: 520, gap: 9 },
+  // Canvas InicioTV: rótulo em y 94, título 26, meta, sinopse 319 dp e botões em y 214.
+  tvHeroContent: { left: 35, top: 94, bottom: undefined, width: 550, maxWidth: 550, gap: 0 },
   heroEyebrow: { flexDirection: "row", alignItems: "center", gap: 6 },
   heroEyebrowText: { fontFamily: "Inter_500Medium", fontSize: 13, color: "#B8C1CE" },
-  tvHeroEyebrowText: { fontSize: 9 },
+  tvHeroEyebrowText: { fontFamily: "Inter_400Regular", fontSize: 10, lineHeight: 13, color: "#B8C1CE" },
   heroTitle: { fontFamily: "Inter_700Bold", fontSize: 30, lineHeight: 34, letterSpacing: -0.9, color: Colors.text, textShadowColor: "rgba(0,0,0,0.45)", textShadowRadius: 12 },
   wideHeroTitle: { fontSize: 36, lineHeight: 41, letterSpacing: -1.1 },
-  tvHeroTitle: { fontSize: 30, lineHeight: 35, letterSpacing: -0.9 },
+  tvHeroTitle: { marginTop: 6, fontSize: 26, lineHeight: 30, letterSpacing: -0.65, textShadowRadius: 0 },
+  tvHeroMeta: { marginTop: 6 },
   heroMeta: { flexDirection: "row", alignItems: "center", gap: 8 },
   heroRatingPill: { flexDirection: "row", alignItems: "center", gap: 3 },
   heroRatingText: { fontFamily: "Inter_700Bold", fontSize: 10, color: Colors.amber },
   heroQualityPill: { paddingHorizontal: 5, paddingVertical: 1, borderRadius: 4, borderWidth: 1, borderColor: "rgba(244,248,255,0.5)" },
   heroQualityText: { fontFamily: "Inter_700Bold", fontSize: 9, letterSpacing: 0.4, color: Colors.text },
   heroMetaText: { flexShrink: 1, fontFamily: "Inter_500Medium", fontSize: 11, color: "#B6C2D6" },
-  tvHeroMetaText: { fontSize: 10 },
+  tvHeroMetaText: { fontFamily: "Inter_400Regular", fontSize: 10, lineHeight: 13, color: "#B8C1CE" },
   heroDescription: { maxWidth: 520, fontSize: 13, lineHeight: 19, color: "#D6DEEB" },
   wideHeroDescription: { fontSize: 13, lineHeight: 20 },
-  tvHeroDescription: { fontSize: 12, lineHeight: 18 },
+  tvHeroDescription: { marginTop: 7, maxWidth: 319, fontSize: 11, lineHeight: 16, color: "#B8C1CE" },
   heroActions: { flexDirection: "row", alignItems: "center", gap: 9, marginTop: 6 },
-  tvHeroActions: { gap: 10, marginTop: 6 },
+  tvHeroActions: { gap: 7, marginTop: 13 },
 
   heroAction: { minHeight: 44, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 7, paddingHorizontal: 18, borderRadius: 12 },
-  tvHeroAction: { minHeight: 36, paddingHorizontal: 16, borderRadius: 9 },
+  tvHeroAction: { minHeight: 33.5, height: 33.5, gap: 6, paddingHorizontal: 14.5, borderRadius: 8.5, borderWidth: 0.75, borderColor: "transparent" },
   heroActionPrimary: { backgroundColor: BRAND.colors.textPrimary },
   heroActionGlass: { borderWidth: 1, borderColor: "rgba(238,242,248,0.22)", backgroundColor: "rgba(8,11,17,0.35)" },
   heroActionIcon: { width: 44, paddingHorizontal: 0, borderRadius: 22, borderWidth: 1, borderColor: "rgba(238,242,248,0.22)", backgroundColor: "rgba(8,11,17,0.35)" },
@@ -1459,7 +1540,7 @@ const styles = StyleSheet.create({
   heroActionPrimaryFocused: { borderWidth: 1.5, borderColor: Colors.blueBright, transform: [] },
   heroActionGlassFocused: { backgroundColor: "rgba(238,242,248,0.12)", borderWidth: 1.5, borderColor: "rgba(238,242,248,0.6)", transform: [] },
   heroActionText: { fontFamily: "Inter_600SemiBold", fontSize: 13 },
-  tvHeroActionText: { fontSize: 12 },
+  tvHeroActionText: { fontFamily: "Inter_500Medium", fontSize: 11 },
 
   heroPagination: { position: "absolute", right: 20, bottom: 30, left: 20, flexDirection: "row", alignItems: "center", gap: 6 },
   wideHeroPagination: { left: undefined, right: 28, bottom: 82 },
@@ -1489,22 +1570,36 @@ const styles = StyleSheet.create({
 
   // Fileiras.
   rails: { gap: 22, marginTop: 26 },
-  tvRails: { gap: 16, marginTop: 22 },
+  tvRails: { gap: 24.5, marginTop: 22, paddingHorizontal: 35 },
   railsAfterHero: { marginTop: 4 },
-  tvRailsAfterHero: { marginTop: -34 },
+  // Canvas: título de Continuar assistindo em y 272 (destaque de 400).
+  tvRailsAfterHero: { marginTop: -128 },
 
   // Menu da TV: pílulas com ícone; ativa em fundo elevado com ícone ciano,
   // em foco em pílula branca (mesma regra no Roku, LG e MSX).
-  tvNav: { flex: 1, flexDirection: "row", alignItems: "center", gap: 4 },
-  tvNavWordmark: { marginRight: 18 },
-  tvNavItem: { height: 30, flexDirection: "row", alignItems: "center", gap: 6, paddingHorizontal: 12, borderRadius: 15 },
-  tvNavItemActive: { borderBottomWidth: 2, borderBottomColor: Colors.text, borderRadius: 0 },
-  tvNavItemFocused: { backgroundColor: "rgba(238,242,248,0.10)", borderWidth: 1.5, borderColor: "rgba(238,242,248,0.55)", borderRadius: 15, transform: [] },
+  // Menu do canvas: logo, abas a partir de x 126 (ícone + texto, altura 27,5), Ajustes e relógio à direita.
+  tvNav: { flex: 1, flexDirection: "row", alignItems: "center", gap: 4.5 },
+  tvNavWordmark: { width: 80, height: 13, marginRight: 11 },
+  tvNavItem: { height: 27.5, flexDirection: "row", alignItems: "center", gap: 6, paddingHorizontal: 10, borderRadius: 7, borderWidth: 1, borderColor: "transparent" },
+  tvNavItemActive: { borderBottomWidth: 1.5, borderBottomColor: Colors.text },
+  tvNavItemFocused: { backgroundColor: "rgba(238,242,248,0.10)", borderWidth: 1, borderColor: "rgba(238,242,248,0.55)", borderRadius: 7, transform: [] },
   tvNavText: { fontFamily: "Inter_500Medium", fontSize: 11 },
   tvNavTextActive: { fontFamily: "Inter_600SemiBold" },
   tvNavSpacer: { flex: 1 },
   tvNavIcon: { width: 30, height: 30, alignItems: "center", justifyContent: "center", borderRadius: 15 },
-  tvClock: { marginLeft: 12, fontFamily: "Inter_500Medium", fontSize: 12, color: "#9AA6BD" },
+  tvClock: { marginLeft: 10, fontFamily: "Inter_600SemiBold", fontSize: 11, color: Colors.text },
+  // Fileiras da TV (canvas): título 12,5; cartões 181×101,5 com barra, título e "N min restantes".
+  tvRailHeader: { height: 16, marginBottom: 10, flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
+  tvRailTitle: { fontFamily: "Inter_600SemiBold", fontSize: 12.5, color: Colors.text },
+  tvSeeAll: { height: 20, justifyContent: "center", paddingHorizontal: 7, borderRadius: 6, borderWidth: 1, borderColor: "transparent" },
+  tvSeeAllText: { fontFamily: "Inter_500Medium", fontSize: 10, color: "#8C97A8" },
+  tvCwCard: { width: 181, borderRadius: 7, borderWidth: 1.5, borderColor: "transparent" },
+  tvCwFocused: { borderColor: "rgba(238,242,248,0.55)", transform: [] },
+  tvCwImage: { width: "100%", height: 101.5, overflow: "hidden", borderRadius: 7, backgroundColor: "#10151F" },
+  tvCwTrack: { marginTop: 6, height: 2, overflow: "hidden", borderRadius: 1, backgroundColor: "rgba(238,242,248,0.12)" },
+  tvCwFill: { height: 2, borderRadius: 1, backgroundColor: Colors.text },
+  tvCwTitle: { marginTop: 7, fontFamily: "Inter_600SemiBold", fontSize: 10, color: Colors.text },
+  tvCwSub: { marginTop: 2, fontFamily: "Inter_400Regular", fontSize: 9.5, color: "#8C97A8" },
   cardPressed: { opacity: 0.84, transform: [{ scale: 0.98 }] },
   cardFocused: { borderWidth: 1.5, borderColor: "rgba(238,242,248,0.7)", transform: [] },
   continueCard: { width: 232, borderRadius: 14, borderWidth: 1, borderColor: "transparent" },

@@ -229,10 +229,13 @@ export const SearchField = React.memo(function SearchField({
   value,
   onChangeText,
   placeholder = "Buscar no ELVANOQ",
+  compact = false,
 }: {
   value: string;
   onChangeText: (value: string) => void;
   placeholder?: string;
+  /** TV (canvas): campo baixo de 29 dp, fundo #10151F e texto 12. */
+  compact?: boolean;
 }) {
   const inputRef = useRef<TextInput>(null);
   const textRef = useRef(value);            // current text — no renders
@@ -281,15 +284,15 @@ export const SearchField = React.memo(function SearchField({
   }, []);
 
   return (
-    <View style={styles.searchField}>
-      <Ionicons name="search" size={18} color={Colors.muted} />
+    <View style={[styles.searchField, compact && styles.searchFieldCompact]}>
+      <Ionicons name="search" size={compact ? 12 : 18} color={compact ? "#8C97A8" : Colors.muted} />
       <TextInput
         ref={inputRef}
         accessibilityLabel={placeholder}
         placeholder={placeholder}
         defaultValue={value}
         onChangeText={handleChange}
-        style={styles.searchInput}
+        style={[styles.searchInput, compact && styles.searchInputCompact]}
         placeholderTextColor={Colors.subtle}
         autoCorrect={false}
         autoCapitalize="none"
@@ -695,6 +698,8 @@ export const styles = StyleSheet.create({
     borderColor: Colors.border,
     backgroundColor: Colors.glassSoft,
   },
+  searchFieldCompact: { height: 29, gap: 6, paddingHorizontal: 8.5, borderRadius: 7, borderWidth: 0.75, borderColor: "rgba(238,242,248,0.10)", backgroundColor: "#10151F" },
+  searchInputCompact: { fontSize: 12 },
   searchInput: {
     flex: 1,
     paddingVertical: 0,

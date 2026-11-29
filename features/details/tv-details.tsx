@@ -16,6 +16,7 @@ import { useTVMode } from "@/hooks/use-tv-mode";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import type { EpisodeItem, PlayHistory, SeriesItem, VodMovie } from "@/store/types";
 import { sizedImage } from "@/features/images/sizedImage";
+import { TvCanvasDetails } from "@/features/details/tv-canvas-details";
 
 // ---------------------------------------------------------------------------
 // Detalhes em TV no formato do ELVANOQ Play para Roku (DetailView):
@@ -164,7 +165,13 @@ function durationMinutes(value?: string | null): number {
   return 0;
 }
 
-export function TvDetailsContent({
+/** TV: layout do canvas; celular/tablet seguem com o layout de toque. */
+export function TvDetailsContent(props: TvDetailsProps) {
+  const tv = useTVMode();
+  return tv ? <TvCanvasDetails {...props} /> : <TvDetailsLegacy {...props} />;
+}
+
+function TvDetailsLegacy({
   movie,
   show,
   tmdb,

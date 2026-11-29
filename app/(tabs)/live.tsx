@@ -173,7 +173,7 @@ function ListChannelRow({ channel, isFavorite, tvMode, onPress, onLongPress, onF
           style={[styles.channelPressable, tvMode && styles.tvChannelPressable]}
           focusStyle={tvMode ? styles.tvChannelFocused : undefined}
         >
-          <View style={[styles.channelImage, tvMode && styles.tvChannelImage]}>
+          <View style={[styles.channelImage, tvMode && styles.tvChannelImage, tvMode && channel.logo ? styles.tvChannelImageLogo : null]}>
             {/* Logotipo inteiro e nítido sobre um fundo neutro; as iniciais
                 só aparecem quando o canal não tem imagem. */}
             {channel.logo ? (
@@ -183,12 +183,13 @@ function ListChannelRow({ channel, isFavorite, tvMode, onPress, onLongPress, onF
                 recyclingKey={channel.logo}
                 style={tvMode ? StyleSheet.absoluteFill : styles.channelLogoImage}
               />
-            ) : !tvMode ? (
-              <AppText style={styles.channelInitials}>
-                {channel.name.slice(0, 3).toUpperCase()}
+            ) : (
+              <AppText style={[styles.channelInitials, tvMode && styles.tvChannelInitials]}>
+                {(channel.groupName ?? channel.name).slice(0, 3).toUpperCase()}
               </AppText>
-            ) : null}
+            )}
           </View>
+          {tvMode ? <AppText style={styles.tvChannelNumber}>{channel.number}</AppText> : null}
           <View style={styles.channelDetails}>
             <View style={styles.channelTitleRow}>
               {!tvMode ? <AppText style={styles.channelNumber}>{channel.number}</AppText> : null}
@@ -227,8 +228,8 @@ function ListChannelRow({ channel, isFavorite, tvMode, onPress, onLongPress, onF
           >
             <Ionicons
               name={isFavorite ? "heart" : "heart-outline"}
-              size={16}
-              color={isFavorite ? "#FF6B78" : "#B9C9DA"}
+              size={12}
+              color={isFavorite ? "#FF5A5F" : "#8C97A8"}
             />
           </TVFocusable>
         ) : (
@@ -402,6 +403,16 @@ function TvLiveUtility() {
       <Ionicons name="settings-outline" size={19} color={Colors.muted} />
     </View>
   );
+}
+
+/** Relógio no canto (canvas), redesenhado só a cada 20 s. */
+function TvLiveClock() {
+  const [clock, setClock] = useState(() => new Date());
+  useEffect(() => {
+    const timer = setInterval(() => setClock(new Date()), 20_000);
+    return () => clearInterval(timer);
+  }, []);
+  return <AppText style={styles.tvTopClock}>{`${String(clock.getHours()).padStart(2, "0")}:${String(clock.getMinutes()).padStart(2, "0")}`}</AppText>;
 }
 
 // ---------------------------------------------------------------------------
@@ -632,7 +643,8 @@ function LiveScreen() {
   // Sem menu lateral na TV: a seção usa a largura inteira.
   const availableWidth = width;
   const tvGuideWidth = Math.min(1640, availableWidth - horizontalPadding * 2);
-  const tvPreviewWidth = Math.round(Math.min(620, Math.max(350, tvGuideWidth * 0.43)));
+  // Canvas AoVivoTV: prévia de 391,5 dp (783 px em 1080p); colunas fixas à esquerda.
+  const tvPreviewWidth = tvMode ? Math.max(300, Math.round(width - 32 - 172.5 - 316 - 16 - 32)) : Math.round(Math.min(620, Math.max(350, tvGuideWidth * 0.43)));
   // Compact gaps recover horizontal room for long category and channel names
   // without shrinking the preview/EPG panel itself.
   const tvPreviewGap = Math.max(10, Math.min(16, Math.round(tvGuideWidth * 0.011)));
@@ -799,7 +811,8 @@ function LiveScreen() {
       <View style={styles.screen}>
         <ParentalGate visible={pendingChannelId !== null} onAuthorized={openAuthorizedChannel} onClose={() => setPendingChannelId(null)} />
         <View style={styles.ambient} />
-        <View style={[styles.tvGuideLayout, styles.tvThreePaneLayout, { gap: tvPreviewGap, paddingHorizontal: horizontalPadding }]}>
+        <View style={styles.tvTopBar}><TvLiveClock /></View>
+        <View style={[styles.tvGuideLayout, styles.tvThreePaneLayout, { gap: 0, paddingHorizontal: 32 }]}>
           <TvCategoryPanel
             categories={categories}
             activeCategory={category}
@@ -809,11 +822,16 @@ function LiveScreen() {
             onSelect={handleCategoryChange}
           />
           <View style={styles.tvChannelPane}>
-            <View style={styles.tvChannelSearch}><SearchField value={query} onChangeText={setQuery} placeholder={tr("Pesquisar canais")} /></View>
+            <View style={styles.tvChannelSearch}><SearchField compact value={query} onChangeText={setQuery} placeholder={tr("Buscar canal ou número")} /></View>
             {channelList}
           </View>
           <View style={[styles.tvPreviewPane, { width: tvPreviewWidth }]}>
-            <TvChannelPreview channel={previewChannel} width={tvPreviewWidth} active={isScreenFocused} />
+            <TvChannelPreview
+              channel={previewChannel}
+              width={tvPreviewWidth}
+              active={isScreenFocused}
+              meta={previewChannel ? [previewChannel.number, previewChannel.categoryName].filter(Boolean).join(" · ") : undefined}
+            />
           </View>
         </View>
       </View>
@@ -967,20 +985,21 @@ const styles = StyleSheet.create({
   tvContent: { paddingBottom: 42 },
   // A real flex row, rather than an absolutely-positioned overlay, keeps the
   // channel list and the programme panel proportional at 720p and 1080p.
+  // Canvas AoVivoTV (÷ 2): relógio em y 21; colunas a partir de y 52.
+  tvTopBar: { height: 52, flexDirection: "row", alignItems: "center", justifyContent: "flex-end", paddingHorizontal: 32, paddingTop: 4 },
+  tvTopClock: { fontFamily: "Inter_600SemiBold", fontSize: 12, color: Colors.text, fontVariant: ["tabular-nums"] },
   tvGuideLayout: { flex: 1, minHeight: 0, flexDirection: "row", paddingBottom: 18 },
-  tvThreePaneLayout: { paddingTop: 18 },
+  tvThreePaneLayout: { paddingTop: 0 },
   tvChannelPane: {
-    flex: 1,
-    minWidth: 0,
+    width: 316,
+    flexShrink: 0,
     minHeight: 0,
-    padding: 10,
-    borderRadius: 12,
-    backgroundColor: "rgba(9,18,33,0.70)",
-    borderWidth: 1,
-    borderColor: "rgba(152,196,240,0.14)",
+    paddingHorizontal: 13,
+    borderRightWidth: 0.5,
+    borderRightColor: "rgba(238,242,248,0.10)",
   },
-  tvChannelSearch: { paddingBottom: 8 },
-  tvPreviewPane: { flexShrink: 0, alignSelf: "flex-start", paddingTop: 8 },
+  tvChannelSearch: { paddingBottom: 7 },
+  tvPreviewPane: { flexShrink: 0, alignSelf: "flex-start", paddingLeft: 16 },
   headerBlock: { gap: 10, paddingTop: 8, marginBottom: 4 },
   syncBanner: {
     flexDirection: "row",
@@ -1049,12 +1068,12 @@ const styles = StyleSheet.create({
   tvListTitle: { color: Colors.text, fontFamily: "Inter_700Bold", fontSize: 17, lineHeight: 21, letterSpacing: -0.2 },
   tvListCount: { color: Colors.subtle, fontFamily: "Inter_500Medium", fontSize: 10 },
   rowSeparator: { height: 8 },
-  tvRowSeparator: { height: 2 },
+  tvRowSeparator: { height: 1.5 },
   pageLoader: { paddingVertical: 20 },
   channelCard: { minHeight: 116, borderRadius: Radii.medium },
   mobileChannelCard: { minHeight: 76, borderRadius: 14, backgroundColor: "#0E1524" },
   // TV rows deliberately mirror the category rows: logo + channel name only.
-  tvChannelCard: { minHeight: 33, borderRadius: 7, backgroundColor: "transparent", borderColor: "transparent", borderWidth: 0 },
+  tvChannelCard: { minHeight: 33, borderRadius: 6.5, backgroundColor: "transparent", borderColor: "transparent", borderWidth: 0 },
   channelRow: { flex: 1, flexDirection: "row", alignItems: "center" },
   channelPressable: {
     flex: 1,
@@ -1063,12 +1082,12 @@ const styles = StyleSheet.create({
     gap: 12,
     padding: 11,
   },
-  tvChannelPressable: { minHeight: 33, gap: 9, paddingHorizontal: 9, paddingVertical: 4, borderRadius: 7 },
+  tvChannelPressable: { height: 33, minHeight: 33, gap: 7, paddingHorizontal: 7, paddingVertical: 1.5, borderRadius: 6.5, borderWidth: 1, borderColor: "transparent" },
   tvChannelFocused: { borderWidth: 1.5, borderColor: "rgba(238,242,248,0.55)", backgroundColor: "rgba(238,242,248,0.10)", transform: [{ scale: 1 }], opacity: 1 },
   // TV favorite lives beside the channel name and receives its own D-pad
   // target, without adding program metadata back into the compact guide row.
-  tvFavoriteButton: { width: 30, height: 30, marginRight: 3, alignItems: "center", justifyContent: "center", borderRadius: 15, flexShrink: 0 },
-  tvFavoriteFocused: { borderWidth: 1, borderColor: "#96E1FF", backgroundColor: "#173C55", elevation: 0, shadowOpacity: 0, shadowRadius: 0, transform: [{ scale: 1 }] },
+  tvFavoriteButton: { width: 24, height: 24, marginLeft: 2, alignItems: "center", justifyContent: "center", borderRadius: 6.5, borderWidth: 1, borderColor: "transparent", flexShrink: 0 },
+  tvFavoriteFocused: { borderWidth: 1, borderColor: "rgba(238,242,248,0.55)", backgroundColor: "rgba(238,242,248,0.10)", elevation: 0, shadowOpacity: 0, shadowRadius: 0, transform: [{ scale: 1 }] },
   channelImage: {
     width: 60,
     height: 46,
@@ -1078,20 +1097,22 @@ const styles = StyleSheet.create({
     borderRadius: 10,
     backgroundColor: "#1A2438",
   },
-  tvChannelImage: { width: 30, height: 25, borderRadius: 4, backgroundColor: "transparent" },
+  tvChannelImage: { width: 30, height: 30, borderRadius: 7, backgroundColor: "#E9EDF3" },
+  tvChannelImageLogo: { backgroundColor: "transparent" },
+  tvChannelInitials: { fontSize: 7, color: "#0B1220", letterSpacing: -0.15 },
   channelLogoImage: { width: "78%", height: "62%" },
   channelInitials: { fontFamily: "Inter_700Bold", fontSize: 17, color: Colors.white },
   channelDetails: { flex: 1, gap: 4 },
   channelTitleRow: { flexDirection: "row", alignItems: "center", gap: 7 },
   channelNumber: { fontFamily: "Inter_600SemiBold", fontSize: 10, color: Colors.subtle },
-  tvChannelNumber: { minWidth: 29, fontSize: 10, color: "rgba(226,239,255,0.78)", fontVariant: ["tabular-nums"] },
+  tvChannelNumber: { width: 25, fontSize: 10, color: "#8C97A8", fontVariant: ["tabular-nums"] },
   channelTitle: { flexShrink: 1, fontFamily: "Inter_700Bold", fontSize: 14, color: Colors.text },
   // Exact TV guide scale: compact enough for six-or-more visible channels,
   // while preserving a calm viewing distance on a 720p or 1080p panel.
   // TV/Fire TV: compact channel rows, matching the requested 12 px hierarchy.
-  tvChannelTitle: { flex: 1, fontSize: 12, lineHeight: 15 },
+  tvChannelTitle: { flex: 1, fontFamily: "Inter_600SemiBold", fontSize: 12, lineHeight: 15 },
   sourceCount: { fontFamily: "Inter_600SemiBold", fontSize: 11, color: Colors.muted },
-  tvSourceCount: { fontSize: 10, lineHeight: 15 },
+  tvSourceCount: { fontFamily: "Inter_400Regular", fontSize: 10, lineHeight: 15, color: "#8C97A8" },
   liveBadge: {
     flexDirection: "row",
     alignItems: "center",

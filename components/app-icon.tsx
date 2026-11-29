@@ -16,6 +16,7 @@ export type AppIconName =
   | "search"
   | "bookmark"
   | "tracks"
+  | "speed"
   | "pip"
   | "heart"
   | "lock"
@@ -78,6 +79,12 @@ function AppIconBase({ name, size = 22, color = "#F4F8FF", filled = false, strok
         <>
           <Rect x={3} y={5} width={18} height={14} rx={2.5} {...stroke} />
           <Path d="M7 12.5h4M13 12.5h4M7 15.5h7" {...stroke} />
+        </>
+      ) : null}
+      {name === "speed" ? (
+        <>
+          <Path d="M4.5 16a7.5 7.5 0 1 1 15 0" {...stroke} />
+          <Path d="M12 16l3.5-4" {...stroke} />
         </>
       ) : null}
       {name === "pip" ? (

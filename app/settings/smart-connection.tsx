@@ -25,7 +25,7 @@ export default function SmartConnectionScreen() {
     <PremiumBackdrop />
     <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={contentStyle}>
       <PremiumTopBar title="Smart Connection" onBack={() => router.back()} />
-      <PremiumHeading icon="globe-outline" title="Smart Connection" subtitle="Gerencie a resolução de rede sem alterar o DNS do aparelho." />
+      <PremiumHeading icon="swap-horizontal-outline" title="Smart Connection" subtitle="Gerencie a resolução de rede sem alterar o DNS do aparelho." />
       <GroupLabel title="Servidor DNS" />
       <Group>
         {MODES.map((option, index) => <GroupRow key={option.value} icon={mode === option.value ? "checkmark-circle-outline" : "ellipse-outline"} title={option.label} subtitle={option.subtitle} divider={index > 0} value={mode === option.value ? "✓" : undefined} accessibilityRole="button" accessibilityState={{ selected: mode === option.value }} chevron={false} onPress={() => { if (mode !== option.value) { clearDnsCache(); setPreference(DNS_MODE_KEY, option.value); } }} />)}

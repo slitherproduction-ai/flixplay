@@ -258,6 +258,7 @@ export default function SettingsScreen() {
         <GroupLabel title="Preferências" />
         <View style={styles.group}>
           <GroupRow icon="play-circle-outline" title="Reprodução" subtitle="Controles, salto no vídeo e formato" onPress={() => router.push("/settings/player")} />
+          <GroupRow icon="globe-outline" title="Smart Connection" subtitle="DNS e diagnóstico de conexão" onPress={() => router.push("/settings/smart-connection" as never)} divider />
           <GroupRow icon="lock-closed-outline" title="Controle parental" subtitle="PIN e categorias protegidas" onPress={() => router.push("/settings/parental")} divider />
           <GroupRow icon="eye-outline" title="Categorias visíveis" subtitle="Escolha o que aparece nas listas" onPress={() => router.push("/settings/categories")} divider />
           <GroupRow icon="globe-outline" title="Idioma" value={languageLabel} onPress={() => setLanguageOpen(true)} divider />

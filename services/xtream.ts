@@ -325,7 +325,7 @@ function isCleartextBlockError(err: unknown): boolean {
 async function fetchNativeWithDnsFallback(url: string, timeoutMs: number, signal?: AbortSignal): Promise<Response> {
   if (shouldUseIp(url)) {
     const viaIp = await rewriteWithIp(url).catch(() => null);
-    if (viaIp) {
+    if (viaIp && !signal?.aborted && readDnsMode() !== "off") {
       try {
         return await timedFetch(viaIp.url, timeoutMs, signal, { Host: viaIp.host });
       } catch (ipErr) {
@@ -342,9 +342,9 @@ async function fetchNativeWithDnsFallback(url: string, timeoutMs: number, signal
   } catch (err) {
     if (isAbortError(err) || signal?.aborted || isCleartextBlockError(err) || readDnsMode() === "off") throw err;
     const viaIp = await rewriteWithIp(url).catch(() => null);
-    if (!viaIp) throw err;
+    if (!viaIp || signal?.aborted || readDnsMode() === "off") throw err;
     const res = await timedFetch(viaIp.url, timeoutMs, signal, { Host: viaIp.host });
-    markDnsFailure(url);
+    if (res.ok) markDnsFailure(url);
     return res;
   }
 }

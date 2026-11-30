@@ -6,7 +6,7 @@
  * dono do servidor. Nada aqui contata o servidor da lista.
  *
  * Fluxo: o app tenta pelo DNS do sistema; numa falha de rede, o host fica
- * marcado como "usar IP" por 6 h e a chamada é repetida com o IP descoberto
+ * marcado como "usar IP" por até 5 min e a chamada é repetida com o IP descoberto
  * (URL com IP + cabeçalho Host original). Só em http:// — em https:// o
  * certificado não bate com o IP.
  */
@@ -15,7 +15,7 @@ export const DNS_MODE_KEY = "dnsMode";
 
 const PORTAL_DNS_URL = "https://xrrgjssvdqvtrqhxpask.supabase.co/functions/v1/dns-resolve";
 const LOOKUP_TIMEOUT_MS = 4000;
-const STICKY_MS = 6 * 60 * 60 * 1000;
+const STICKY_MS = 5 * 60 * 1000;
 
 type Provider = "google" | "cloudflare" | "portal";
 type CacheEntry = { ip: string; exp: number; source: Provider };
@@ -142,7 +142,10 @@ export function shouldUseIp(url: string, mode: DnsMode = readDnsMode()): boolean
 
 export function markDnsFailure(url: string) {
   const u = parseHttpUrl(url);
-  if (u) sticky.set(u.host, now() + STICKY_MS);
+  if (u && currentMode !== "off") {
+    const expiry = cache.get(u.host)?.exp ?? now();
+    sticky.set(u.host, Math.min(now() + STICKY_MS, expiry));
+  }
 }
 
 export type DnsRewrite = { url: string; host: string; ip: string; source: Provider };

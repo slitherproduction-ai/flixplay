@@ -47,7 +47,7 @@ export function useInTvSettingsShell(): boolean {
 const ITEMS: { key: TvSettingsSection; label: string; icon: keyof typeof Ionicons.glyphMap; path: string | null }[] = [
   { key: "lists", label: "Listas", icon: "list-outline", path: null },
   { key: "player", label: "Reprodução", icon: "play-circle-outline", path: "/settings/player" },
-  { key: "smart-connection", label: "Smart Connection", icon: "globe-outline", path: "/settings/smart-connection" },
+  { key: "smart-connection", label: "Smart Connection", icon: "swap-horizontal-outline", path: "/settings/smart-connection" },
   { key: "parental", label: "Controle parental", icon: "lock-closed-outline", path: "/settings/parental" },
   { key: "categories", label: "Categorias visíveis", icon: "eye-outline", path: "/settings/categories" },
   { key: "diagnostics", label: "Diagnóstico", icon: "pulse-outline", path: "/settings/diagnostics" },

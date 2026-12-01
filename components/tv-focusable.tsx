@@ -1,3 +1,4 @@
+import { requestTvFocus } from "@/core/navigation/request-tv-focus";
 import { recordCatalogNavigation } from "@/core/navigation/tv-catalog-activity";
 import type React from "react";
 import { forwardRef, useCallback, useEffect, useImperativeHandle, useRef, useState } from "react";
@@ -58,7 +59,7 @@ export const TVFocusable = forwardRef<TVFocusableHandle, TVFocusableProps>(funct
   useImperativeHandle(ref, () => ({
     focus: () => {
       const target = pressableRef.current as FocusTarget | null;
-      target?.focus?.();
+      requestTvFocus(target);
     },
     getNodeHandle: () => findNodeHandle(pressableRef.current),
   }), []);
@@ -99,7 +100,7 @@ export const TVFocusable = forwardRef<TVFocusableHandle, TVFocusableProps>(funct
   useEffect(() => {
     if (!Platform.isTV || !restoreFocus || !focusScope || !focusId) return;
     return registerTvFocusTarget(focusScope, focusId, {
-      focus: () => (pressableRef.current as FocusTarget | null)?.focus?.(),
+      focus: () => requestTvFocus(pressableRef.current),
     });
   }, [focusId, focusScope, restoreFocus]);
 

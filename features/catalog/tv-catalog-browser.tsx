@@ -11,7 +11,7 @@ import { Colors } from "@/constants/theme";
 import { TVFocusable, type TVFocusableHandle } from "@/components/tv-focusable";
 import { AppText } from "@/components/ui";
 import { CatalogBackground } from "@/components/catalog-background";
-import { focusRememberedTvTarget, hasRememberedTvFocus, isTvFocusReturning } from "@/core/navigation/tv-focus-memory";
+import { focusRememberedTvTarget, hasRememberedTvFocus, isTvFocusReturning, prepareTvFocusReturn, rememberTvFocus } from "@/core/navigation/tv-focus-memory";
 import { useTvFocusRestoration } from "@/hooks/use-tv-focus-restoration";
 import { useTVMode } from "@/hooks/use-tv-mode";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -118,7 +118,13 @@ const PosterTile = memo(function PosterTile({
       hasTVPreferredFocus={preferred}
       nextFocusLeft={nextFocusLeft}
       onFocus={() => onFocusEntry(entry)}
-      onPress={() => onOpen(entry.id)}
+      onPress={() => {
+        if (restore) {
+          rememberTvFocus(focusScope, entry.id, index);
+          prepareTvFocusReturn(focusScope);
+        }
+        onOpen(entry.id);
+      }}
       focusStyle={styles.posterFocused}
       style={[styles.poster, { width, height: Math.round(width * 1.5) }]}
     >
@@ -422,7 +428,12 @@ export function TvCatalogBrowser({
   const handleCategoryFocus = useCallback((category: CategoryRow) => {
     // Voltando de Detalhes, o Android pode dar o foco à primeira categoria
     // ("Buscar título ou ator"): devolve ao título e não troca de categoria.
-    if (category.key === SEARCH_KEY && isTvFocusReturning(focusScope) && focusRememberedTvTarget(focusScope)) return;
+    if (isTvFocusReturning(focusScope)) {
+      if (settleTimer.current) clearTimeout(settleTimer.current);
+      setGridMayFocus(true);
+      focusRememberedTvTarget(focusScope);
+      return;
+    }
     footerStore.set({ kind: "category", category });
     // Foco inicial em "Todas" enquanto os títulos carregam não desliga o foco
     // automático da grade; qualquer outro movimento nas categorias desliga.

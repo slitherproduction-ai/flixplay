@@ -66,7 +66,8 @@ function SeriesScreen() {
     : (isTabletLandscape ? 6 : isTablet ? 4 : width >= 1000 ? 5 : width >= 700 ? 4 : 3);
   const colGap = tvMode ? 12 : 10;
   const cardWidth = Math.floor((availableWidth - hPad * 2 - colGap * (numColumns - 1)) / numColumns);
-  const { listRef, onScrollToIndexFailed } = useTvFocusRestoration<SeriesItem>(SERIES_FOCUS_SCOPE, tvMode, numColumns);
+  // TvCatalogBrowser owns TV focus restoration; the mobile list is not mounted there.
+  const { listRef, onScrollToIndexFailed } = useTvFocusRestoration<SeriesItem>(SERIES_FOCUS_SCOPE, false, numColumns);
 
   const pagedTv = useAppStore(state => Boolean(state.contentCache.seriesRevision));
   const allSeries = useAppStore((state) => state.contentCache.seriesList);

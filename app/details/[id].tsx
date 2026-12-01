@@ -1,4 +1,5 @@
 import { useTvVideo } from "@/hooks/use-tv-video";
+import { useMovieDuration } from "@/hooks/use-movie-duration";
 import { Ionicons } from "@expo/vector-icons";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Image } from "expo-image";
@@ -79,7 +80,9 @@ export default function DetailsScreen() {
   const [parentalPin, setParentalPin] = useState("");
   const [parentalError, setParentalError] = useState("");
 
-  const movie: VodMovie | undefined = cachedMovies.find((m) => m.id === id);
+  const cachedMovie = cachedMovies.find((m) => m.id === id);
+  const movieDuration = useMovieDuration(cachedMovie, activeProfile);
+  const movie = useMemo(() => cachedMovie ? { ...cachedMovie, duration: movieDuration } : undefined, [cachedMovie, movieDuration]);
   const show: SeriesItem | undefined = cachedSeries.find((s) => s.id === id);
 
   const isFavorite = movie
@@ -691,7 +694,7 @@ function ContentSummary({
             <AppText style={[styles.meta, tvMode && styles.tvMeta]}>{(movie?.year ?? show?.year ?? 0) > 0 ? (movie?.year ?? show?.year) : "Ano não informado"}</AppText>
             <View style={styles.metaDot} />
             <AppText style={[styles.meta, tvMode && styles.tvMeta]}>{genres}</AppText>
-            {movie ? (
+            {movie?.duration ? (
               <>
                 <View style={styles.metaDot} />
                 <AppText style={[styles.meta, tvMode && styles.tvMeta]}>{movie.duration}</AppText>

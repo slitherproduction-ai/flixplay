@@ -1,7 +1,7 @@
 import { useFocusEffect } from "expo-router";
 import { useCallback, useRef } from "react";
 import { FlatList, type FlatListProps } from "react-native";
-import { beginTvFocusReturn, endTvFocusReturn, focusRememberedTvTarget, getRememberedTvFocus, needsTvFocusRestore } from "@/core/navigation/tv-focus-memory";
+import { beginTvFocusReturn, endTvFocusReturn, focusRememberedTvTarget, getRememberedTvFocus, hasPendingTvFocusReturn, needsTvFocusRestore } from "@/core/navigation/tv-focus-memory";
 
 /** Scrolls a virtualized grid back to the row containing its last focused item. */
 export function useTvFocusRestoration<T>(scope: string, enabled: boolean, columns = 1) {
@@ -39,7 +39,7 @@ export function useTvFocusRestoration<T>(scope: string, enabled: boolean, column
     // estava selecionado. Na primeira abertura não, para não brigar com o foco
     // inicial da tela. Tenta algumas vezes porque a linha pode ainda estar
     // sendo desenhada depois da rolagem.
-    const returning = !firstFocus.current;
+    const returning = !firstFocus.current || hasPendingTvFocusReturn(scope);
     firstFocus.current = false;
     if (returning && enabled && getRememberedTvFocus(scope)) {
       // Em TVs lentas Detalhes demora a sair e o Android ainda move o foco
@@ -55,7 +55,7 @@ export function useTvFocusRestoration<T>(scope: string, enabled: boolean, column
       if (retryTimer.current) clearTimeout(retryTimer.current);
       focusTimers.current.forEach(clearTimeout);
       focusTimers.current = [];
-      endTvFocusReturn(scope);
+      if (enabled) endTvFocusReturn(scope);
     };
   }, [enabled, restore, scope]));
 

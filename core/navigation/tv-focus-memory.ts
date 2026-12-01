@@ -5,6 +5,16 @@ export type TvFocusSnapshot = {
 };
 
 const focusByScope = new Map<string, TvFocusSnapshot>();
+const pendingReturns = new Set<string>();
+
+/** Armed before pushing Details, so native focus cannot select Search first. */
+export function prepareTvFocusReturn(scope: string) {
+  if (focusByScope.has(scope)) pendingReturns.add(scope);
+}
+
+export function hasPendingTvFocusReturn(scope: string): boolean {
+  return pendingReturns.has(scope);
+}
 
 /**
  * Session-scoped focus memory for D-Pad navigation. Keeping it outside React
@@ -25,9 +35,11 @@ export function hasRememberedTvFocus(scope: string): boolean {
 export function clearRememberedTvFocus(scope?: string) {
   if (scope) {
     focusByScope.delete(scope);
+    pendingReturns.delete(scope);
     return;
   }
   focusByScope.clear();
+  pendingReturns.clear();
 }
 
 /**
@@ -71,6 +83,7 @@ export function focusRememberedTvTarget(scope: string): boolean {
 const returning = new Map<string, { until: number; restored: boolean }>();
 
 export function beginTvFocusReturn(scope: string, ms = 1800) {
+  pendingReturns.delete(scope);
   returning.set(scope, { until: Date.now() + ms, restored: false });
 }
 
@@ -85,6 +98,7 @@ export function markTvFocusRestored(scope: string) {
 }
 
 export function isTvFocusReturning(scope: string): boolean {
+  if (pendingReturns.has(scope)) return true;
   const state = returning.get(scope);
   if (!state) return false;
   if (Date.now() > state.until) {

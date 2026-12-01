@@ -1,3 +1,4 @@
+import { CatalogBackground } from "@/components/catalog-background";
 import { Ionicons } from "@expo/vector-icons";
 import { appLocale, tr } from "@/core/i18n";
 import { Image } from "expo-image";
@@ -810,7 +811,7 @@ function LiveScreen() {
     return (
       <View style={styles.screen}>
         <ParentalGate visible={pendingChannelId !== null} onAuthorized={openAuthorizedChannel} onClose={() => setPendingChannelId(null)} />
-        <View style={styles.ambient} />
+        <CatalogBackground accent={tvMode} />
         <View style={styles.tvTopBar}><TvLiveClock /></View>
         <View style={[styles.tvGuideLayout, styles.tvThreePaneLayout, { gap: 0, paddingHorizontal: 32 }]}>
           <TvCategoryPanel
@@ -841,7 +842,7 @@ function LiveScreen() {
   return (
     <View style={styles.screen}>
       <ParentalGate visible={pendingChannelId !== null} onAuthorized={openAuthorizedChannel} onClose={() => setPendingChannelId(null)} />
-      <View style={styles.ambient} />
+      <CatalogBackground accent={tvMode} />
       {/* Título e busca fora da FlatList (a busca não remonta ao digitar).
           Mesmo padrão de Filmes e Séries: título + total, depois a busca. */}
       <View style={[styles.searchBar, { paddingHorizontal: horizontalPadding, paddingTop: insets.top + 14 }]}>
@@ -965,15 +966,6 @@ const gridStyles = StyleSheet.create({
 const styles = StyleSheet.create({
   nowLabel: { fontFamily: "Inter_700Bold", fontSize: 10, letterSpacing: 0.4, color: "#FF5A5F" },
   screen: { flex: 1, backgroundColor: Colors.background },
-  ambient: {
-    position: "absolute",
-    top: -120,
-    right: -110,
-    width: 300,
-    height: 300,
-    borderRadius: 150,
-    backgroundColor: "rgba(16, 185, 129, 0.07)",
-  },
   searchBar: { paddingTop: 12, paddingBottom: 3, gap: 14 },
   mobileTitleRow: { flexDirection: "row", alignItems: "center", gap: 8 },
   mobileTitle: { flex: 1, fontFamily: "Inter_700Bold", fontSize: 28, lineHeight: 34, letterSpacing: -0.5, color: Colors.text },

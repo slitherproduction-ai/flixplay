@@ -11,7 +11,7 @@ import { BRAND } from "@/constants/brand";
  * memória em aparelhos de entrada. A cor de cada título vem das capas e do
  * destaque, não do fundo.
  */
-export function CatalogBackground() {
+export function CatalogBackground({ accent = false }: { accent?: boolean }) {
   return (
     <View pointerEvents="none" accessibilityElementsHidden style={[StyleSheet.absoluteFill, styles.base]}>
       <LinearGradient
@@ -21,6 +21,12 @@ export function CatalogBackground() {
         end={{ x: 0.35, y: 1 }}
         style={StyleSheet.absoluteFill}
       />
+      {accent && <LinearGradient
+        colors={["rgba(47,123,255,0.10)", "rgba(7,11,20,0)"]}
+        start={{ x: 0, y: 0 }}
+        end={{ x: 0.6, y: 0.5 }}
+        style={StyleSheet.absoluteFill}
+      />}
     </View>
   );
 }

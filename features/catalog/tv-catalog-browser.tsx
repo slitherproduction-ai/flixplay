@@ -4,7 +4,6 @@ import { useHiddenCategoryNames } from "./hidden-categories";
 import { useAppStore } from "@/store/useAppStore";
 import { Ionicons } from "@expo/vector-icons";
 import { Image } from "expo-image";
-import { LinearGradient } from "expo-linear-gradient";
 import { memo, useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { ActivityIndicator, FlatList, StyleSheet, TextInput, View, useWindowDimensions } from "react-native";
 import { Colors } from "@/constants/theme";
@@ -564,14 +563,7 @@ export function TvCatalogBrowser({
 
   return (
     <View style={styles.screen}>
-      <CatalogBackground />
-      <LinearGradient
-        pointerEvents="none"
-        colors={["rgba(47,123,255,0.10)", "rgba(7,11,20,0)"]}
-        start={{ x: 0, y: 0 }}
-        end={{ x: 0.6, y: 0.5 }}
-        style={StyleSheet.absoluteFill}
-      />
+      <CatalogBackground accent />
 
       <View style={[styles.header, { paddingHorizontal: sidePadding, paddingTop: (touch ? insets.top + 18 : 26) }]}>
         <View style={styles.headerCopy}>

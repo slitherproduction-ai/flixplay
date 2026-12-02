@@ -1265,4 +1265,17 @@ export const EN: Record<string, string> = {
   "1 lista neste aparelho · toque numa lista para usar": "1 list on this device · tap a list to use it",
   "{0} listas neste aparelho · toque numa lista para usar": "{0} lists on this device · tap a list to use it",
   "Código, Host ou pelo Portal": "Code, Host or via the Portal",
+  // Smart Connection e qualidade do canal (Android 2.17.87–2.17.89).
+  "DNS e diagnóstico de conexão": "DNS and connection diagnostics",
+  "Gerencie a resolução de rede sem alterar o DNS do aparelho.": "Manage network resolution without changing the device DNS.",
+  "Servidor DNS": "DNS server",
+  "Prioriza o DNS do dispositivo": "Prefers the device DNS",
+  "Resolvedor alternativo do Google": "Google alternative resolver",
+  "Resolvedor alternativo, sem proxy de conteúdo": "Alternative resolver, no content proxy",
+  "Desligado": "Off",
+  "Usa apenas o DNS do dispositivo": "Uses only the device DNS",
+  "Restaurar configurações padrão": "Restore default settings",
+  "Limpa o cache DNS e retorna ao modo automático": "Clears the DNS cache and returns to automatic mode",
+  "Qualidade": "Quality",
+  "Este canal possui apenas uma fonte disponível na lista.": "This channel has only one source available in the list.",
 };

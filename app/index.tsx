@@ -12,14 +12,22 @@ import { useAppStore } from "@/store/useAppStore";
 import { useTVMode } from "@/hooks/use-tv-mode";
 import { WelcomeBack, shouldShowWelcomeBack } from "@/features/login/welcome-back";
 
-const mobileSplash = require("@/assets/images/brand/ELVANOQ_splash_mobile_v3.png");
+// Celular: igual ao splash do sistema (símbolo EP no fundo #03070F), sem troca de tela.
+const mobileMark = require("@/assets/images/brand/ELVANOQ_splash_native_mark_v5.png");
 const tvSplash = require("@/assets/images/brand/ELVANOQ_splash_tv_v3.png");
 
 function FullScreenSplash() {
   const tvMode = useTVMode();
+  if (!tvMode) {
+    return (
+      <View testID="placeholder-screen" style={styles.mobileSplash}>
+        <Image source={mobileMark} contentFit="contain" style={styles.mobileMark} accessibilityLabel="ELVANOQ Play" />
+      </View>
+    );
+  }
   return (
     <View testID="placeholder-screen" style={styles.splash}>
-      <Image source={tvMode ? tvSplash : mobileSplash} contentFit="cover" style={StyleSheet.absoluteFill} />
+      <Image source={tvSplash} contentFit="cover" style={StyleSheet.absoluteFill} />
       <View pointerEvents="none" style={styles.splashVeil} />
       <View style={styles.splashLoading}>
         <ActivityIndicator size="small" color={Colors.white} />
@@ -112,6 +120,9 @@ const styles = StyleSheet.create({
     padding: 28,
     gap: 14,
   },
+  // Mesmo fundo e tamanho do ícone do splash do Android 12+ (288 dp).
+  mobileSplash: { flex: 1, alignItems: "center", justifyContent: "center", backgroundColor: "#03070f" },
+  mobileMark: { width: 288, height: 288 },
   splashVeil: { ...StyleSheet.absoluteFill, backgroundColor: "rgba(1, 5, 12, 0.08)" },
   splashLoading: { position: "absolute", bottom: 28, alignSelf: "center", width: 30, height: 30, alignItems: "center", justifyContent: "center", borderRadius: 15, backgroundColor: "rgba(0,0,0,0.24)" },
   loadingText: { color: Colors.muted, fontSize: 14 },

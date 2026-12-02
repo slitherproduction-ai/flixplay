@@ -10,9 +10,6 @@
 # Código nativo do próprio app (módulos chamados pelo JavaScript).
 -keep class com.fastshot.slitherproduction.flixplay.** { *; }
 
-# react-native-reanimated / worklets
--keep class com.swmansion.reanimated.** { *; }
--keep class com.swmansion.worklets.** { *; }
 -keep class com.facebook.react.turbomodule.** { *; }
 
 # Módulos Expo e bibliotecas da comunidade registradas por reflexão.

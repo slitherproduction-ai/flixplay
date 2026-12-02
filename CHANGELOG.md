@@ -1,5 +1,33 @@
 # Changelog
 
+## [2.17.90] — 2026-12-02
+
+- **Identidade EP**: logo, símbolo, ícone do app (ícone adaptável com fundo #000F2C), splash do sistema e banner da Android TV com as imagens novas; splash de TV novo (`ELVANOQ_splash_tv_v4.jpg`).
+- **Celular**: a abertura fica só com o símbolo EP no fundo escuro, igual ao splash do sistema (sem trocar para o fundo com o logo).
+- Nome do app no instalador e na tela inicial: **ELVANOQ Play**.
+- **APK menor (~4 MB)**: imagens antigas sem uso removidas, `BrandAssets` só com as variantes usadas, splash de TV em JPG, sem `react-native-webview` e `expo-haptics` e sem o código nativo do Reanimated/worklets (`react-native.config.js`).
+- Traduções em inglês da Smart Connection e do painel de qualidade.
+- Build `20261108`.
+
+## [2.17.89] — 2026-12-02
+
+- Player: na TV, ▲ só leva aos controles de cima no ao vivo; em filmes e episódios o foco alcança a linha do tempo.
+- Build `20261107`.
+
+## [2.17.88] — 2026-12-01
+
+- TV ao Vivo com o mesmo fundo de Filmes e Séries (`CatalogBackground accent`).
+- Duração dos filmes carregada do `get_vod_info` (também de `movie_data`) e normalizada; ao voltar de Detalhes o foco volta ao pôster de filmes e séries (foco nativo da View).
+- Build `20261106`.
+
+## [2.17.87] — 2026-11-30
+
+- **Smart Connection** em Ajustes: Servidor DNS (Automático, Google, Cloudflare, Desligado), Diagnóstico e Restaurar configurações padrão; o DNS sai de Reprodução. Fallback mais conservador: IP fixo por até 5 min, nunca além da validade em cache e nunca com o DNS desligado.
+
+## [2.17.86] — 2026-11-29
+
+- Android TV: seleção de qualidade dos canais sempre acessível pelo controle remoto, com as fontes realmente disponíveis (catálogo local paginado).
+
 ## [2.17.85] — 2026-11-29
 
 - **TV igual ao canvas do redesign autoral** (medidas do canvas × 0,725 na tela de 960×540 dp): Início com destaque de 400, menu ícone + texto (Ajustes com texto), Assistir/Minha Lista, Continuar assistindo primeiro (cartões 181×101 com barra, título e "N min restantes") e Novidades depois; TV ao Vivo em três colunas com divisórias (busca compacta, totais, marcador, logo ou iniciais, número, coração), prévia com Ao vivo, "número · categoria", horários e guia com AGORA; Player com "● Ao vivo  101 · Grupo", programa atual e "A seguir", tempos embaixo da barra ("Termina às · −m:ss"), botões redondos sem fundo, pílulas translúcidas e "1x" (velocidade) nos filmes; Detalhes novos para TV (`features/details/tv-canvas-details.tsx`): fundo inteiro, meta "ano · gênero · duração · ★ nota", Versão em botões, Continuar com "restam N min" e barra, Termina às/Elenco, Recomendados para você, temporadas sublinhadas e episódios com "✓ Assistido"/"Restam N min"; Ajustes com menu do canvas (Idioma entre Categorias e Diagnóstico), Listas em duas colunas e Reprodução com botões de opção; Sobre nas medidas do canvas com "Voltar · Ajustes".

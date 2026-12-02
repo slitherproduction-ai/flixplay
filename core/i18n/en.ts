@@ -1278,4 +1278,9 @@ export const EN: Record<string, string> = {
   "Limpa o cache DNS e retorna ao modo automático": "Clears the DNS cache and returns to automatic mode",
   "Qualidade": "Quality",
   "Este canal possui apenas uma fonte disponível na lista.": "This channel has only one source available in the list.",
+  "Nova identidade ELVANOQ Play: ícone, logo e abertura com o símbolo EP.": "New ELVANOQ Play identity: icon, logo and startup with the EP symbol.",
+  "Aplicativo mais leve: cerca de 4 MB a menos para baixar e instalar.": "Lighter app: about 4 MB less to download and install.",
+  "Na TV, o controle remoto alcança a barra de tempo de filmes e episódios.": "On TV, the remote reaches the timeline of movies and episodes.",
+  "TV ao Vivo com o mesmo fundo de Filmes e Séries, duração dos filmes nos Detalhes e o foco voltando ao título ao sair dos Detalhes.": "Live TV with the same background as Movies and Series, movie duration in Details and focus returning to the title when leaving Details.",
+  "Smart Connection nos Ajustes: escolha o servidor DNS, abra o diagnóstico ou restaure o padrão.": "Smart Connection in Settings: choose the DNS server, open diagnostics or restore the default.",
 };

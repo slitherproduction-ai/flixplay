@@ -264,7 +264,7 @@ function usePlayerRemote(p: RemoteHandlerParams) {
       // Directional keys now move the native TV focus between the visible
       // controls.  Channel zapping and seeking remain available while the OSD
       // is hidden, where no interactive control is focused.
-      if (event === "up") {
+      if (event === "up" && p.contentType === "live") {
         p.focusTopControls();
         return;
       }
@@ -2731,7 +2731,7 @@ function PlayerBottomPanel({
   const timelineFocusRef = useRef<TVFocusableHandle>(null);
   const [timelineHandle, setTimelineHandle] = useState<number | undefined>(undefined);
   const [timelineFocused, setTimelineFocused] = useState(false);
-  const seekableOnTv = Platform.isTV && !isLive;
+  const seekableOnTv = useTVMode() && !isLive;
   useEffect(() => {
     if (seekableOnTv) setTimelineHandle(timelineFocusRef.current?.getNodeHandle() ?? undefined);
   }, [seekableOnTv]);

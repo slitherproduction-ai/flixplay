@@ -25,7 +25,6 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Colors, Radii, Shadows } from "@/constants/theme";
 import { TVFocusable, type TVFocusableHandle } from "@/components/tv-focusable";
 import { AppText } from "@/components/ui";
-import { BrandLogo } from "@/components/brand-logo";
 import { ActivationChooser } from "@/features/login/activation-chooser";
 import { authenticateXtream } from "@/services/xtream";
 import { useAppStore } from "@/store/useAppStore";

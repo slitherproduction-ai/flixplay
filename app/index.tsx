@@ -14,7 +14,7 @@ import { WelcomeBack, shouldShowWelcomeBack } from "@/features/login/welcome-bac
 
 // Celular: igual ao splash do sistema (símbolo EP no fundo #03070F), sem troca de tela.
 const mobileMark = require("@/assets/images/brand/ELVANOQ_splash_native_mark_v5.png");
-const tvSplash = require("@/assets/images/brand/ELVANOQ_splash_tv_v3.png");
+const tvSplash = require("@/assets/images/brand/ELVANOQ_splash_tv_v4.jpg");
 
 function FullScreenSplash() {
   const tvMode = useTVMode();

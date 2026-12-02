@@ -20,14 +20,11 @@ export const BRAND = {
   },
 } as const;
 
-export const BrandAssets: Record<"icon" | "foreground" | "background" | "logo" | "wordmark" | "loginWordmark" | "symbol" | "splash", ImageSourcePropType> = {
-  icon: require("@/assets/images/brand/ELVANOQ_app_icon_v4.png"),
-  foreground: require("@/assets/images/brand/ELVANOQ_adaptive_foreground_v2.png"),
-  background: require("@/assets/images/brand/ELVANOQ_adaptive_background_v2.png"),
+// Só as variantes que o BrandLogo usa: cada require aqui entra no APK.
+export const BrandAssets: Record<"logo" | "wordmark" | "loginWordmark" | "symbol", ImageSourcePropType> = {
   logo: require("@/assets/images/brand/ELVANOQ_logo_transparent.png"),
   wordmark: require("@/assets/images/brand/ELVANOQ_wordmark_white_transparent.png"),
   loginWordmark: require("@/assets/images/brand/ELVANOQ_login_wordmark_v2.png"),
   symbol: require("@/assets/images/brand/ELVANOQ_adaptive_foreground_v2.png"),
-  splash: require("@/assets/images/brand/ELVANOQ_splash_mobile_v2.png"),
 };
 

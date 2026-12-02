@@ -49,8 +49,37 @@ type VersionEntry = {
 
 const VERSION_HISTORY: VersionEntry[] = [
   {
-    version: "v2.17.86",
+    version: "v2.17.90",
     label: "Atual",
+    date: "2026.12",
+    changes: [
+      { tag: "Novidade", text: "Nova identidade ELVANOQ Play: ícone, logo e abertura com o símbolo EP." },
+      { tag: "Melhoria", text: "Aplicativo mais leve: cerca de 4 MB a menos para baixar e instalar." },
+    ],
+  },
+  {
+    version: "v2.17.89",
+    date: "2026.12",
+    changes: [
+      { tag: "Correção", text: "Na TV, o controle remoto alcança a barra de tempo de filmes e episódios." },
+    ],
+  },
+  {
+    version: "v2.17.88",
+    date: "2026.12",
+    changes: [
+      { tag: "Melhoria", text: "TV ao Vivo com o mesmo fundo de Filmes e Séries, duração dos filmes nos Detalhes e o foco voltando ao título ao sair dos Detalhes." },
+    ],
+  },
+  {
+    version: "v2.17.87",
+    date: "2026.11",
+    changes: [
+      { tag: "Novidade", text: "Smart Connection nos Ajustes: escolha o servidor DNS, abra o diagnóstico ou restaure o padrão." },
+    ],
+  },
+  {
+    version: "v2.17.86",
     date: "2026.11",
     changes: [
       { tag: "Correção", text: "Android TV: seleção de qualidade dos canais acessível pelo controle remoto, com indicação das fontes realmente disponíveis." },

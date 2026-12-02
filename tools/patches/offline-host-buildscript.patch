@@ -31,18 +31,3 @@
  }
  
  def isNewArchitectureEnabled() {
---- a/node_modules/react-native-webview/android/build.gradle
-+++ b/node_modules/react-native-webview/android/build.gradle
-@@ -8,10 +8,12 @@
-         google()
-         gradlePluginPortal()
-     }
-+    if (project == rootProject) {
-     dependencies {
-         classpath("org.jetbrains.kotlin:kotlin-gradle-plugin:${safeExtGet('kotlinVersion')}")
-         classpath("com.android.tools.build:gradle:7.0.4")
-     }
-+    }
- }
- 
- def getExtOrIntegerDefault(prop) {

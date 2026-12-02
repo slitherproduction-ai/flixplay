@@ -17,11 +17,9 @@ marker='ELVANOQ_OFFLINE_HOST_CLASSPATH'
 
 safe_area="$project_root/node_modules/react-native-safe-area-context/android/build.gradle"
 gesture="$project_root/node_modules/react-native-gesture-handler/android/build.gradle"
-webview="$project_root/node_modules/react-native-webview/android/build.gradle"
 
 if grep -Fq "$marker" "$safe_area"; then
   grep -Fq 'if (project == rootProject) {' "$gesture" \
-    && grep -Fq 'if (project == rootProject) {' "$webview" \
     || { echo "Patch de compatibilidade Android incompleto." >&2; exit 1; }
   exit 0
 fi

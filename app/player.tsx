@@ -447,6 +447,7 @@ export default function PlayerScreen() {
   // ─── Overlays ─────────────────────────────────────────────────────────────
   const playButtonRef = useRef<TVFocusableHandle>(null);
   const topControlsRef = useRef<TVFocusableHandle>(null);
+  const timelineRef = useRef<TVFocusableHandle>(null);
   const pendingTvOsdFocusRef = useRef<"transport" | "top">("transport");
   const videoViewRef = useRef<VideoView>(null);
   const hideTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -1181,12 +1182,14 @@ export default function PlayerScreen() {
   useEffect(() => {
     if (!tvMode || !controlsVisible) return;
     const timer = setTimeout(() => {
-      if (pendingTvOsdFocusRef.current === "top") topControlsRef.current?.focus();
+      // ▲ com o OSD escondido: em filmes e episódios vai direto para a barra
+      // de tempo; ao vivo, para os botões de cima.
+      if (pendingTvOsdFocusRef.current === "top") (contentType === "live" ? topControlsRef : timelineRef).current?.focus();
       else playButtonRef.current?.focus();
       pendingTvOsdFocusRef.current = "transport";
     }, 20);
     return () => clearTimeout(timer);
-  }, [controlsVisible, tvMode]);
+  }, [contentType, controlsVisible, tvMode]);
 
   useEffect(() => {
     showControlsWithTimer();
@@ -1992,6 +1995,7 @@ export default function PlayerScreen() {
             onSelectSpeed={handleSelectSpeed}
             onSelectRatio={handleSelectRatio}
             onTimelineFocus={handleTimelineFocus}
+            timelineRef={timelineRef}
           />
           {!tvMode && contentType === "live" && channelsOpen ? (
             <PhoneChannelsPanel
@@ -2681,6 +2685,7 @@ function PlayerBottomPanel({
   currentQualityId,
   onSelectQuality,
   onTimelineFocus,
+  timelineRef,
 }: {
   title: string;
   subtitle: string;
@@ -2724,11 +2729,12 @@ function PlayerBottomPanel({
   onSelectSpeed: (value: number) => void;
   onSelectRatio: (option: RatioOption) => void;
   onTimelineFocus: (focused: boolean) => void;
+  timelineRef: React.RefObject<TVFocusableHandle | null>;
 }) {
   const isLive = contentType === "live";
   // TV: a barra de tempo recebe foco (◀/▶ voltam e avançam). Ela aponta
   // ◀/▶ para si mesma, para o foco não sair dela ao procurar vizinhos.
-  const timelineFocusRef = useRef<TVFocusableHandle>(null);
+  const timelineFocusRef = timelineRef;
   const [timelineHandle, setTimelineHandle] = useState<number | undefined>(undefined);
   const [timelineFocused, setTimelineFocused] = useState(false);
   const seekableOnTv = useTVMode() && !isLive;

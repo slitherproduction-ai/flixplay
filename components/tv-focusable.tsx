@@ -70,6 +70,7 @@ export const TVFocusable = forwardRef<TVFocusableHandle, TVFocusableProps>(funct
     // primary mobile actions with the TV focus ring.
     if (Platform.isTV) {
       recordCatalogNavigation();
+      preferredSpent.current = true;
       setFocused(true);
       if (focusScope && focusId) {
         // O título lembrado recebeu o foco de volta.
@@ -104,6 +105,17 @@ export const TVFocusable = forwardRef<TVFocusableHandle, TVFocusableProps>(funct
     });
   }, [focusId, focusScope, restoreFocus]);
 
+  // hasTVPreferredFocus vale só para o primeiro foco. No Android a cada nova
+  // renderização o valor é reenviado e o item pede o foco de novo: no player
+  // de filmes e séries o botão Pausar tomava o foco de volta toda vez que o
+  // usuário ia para a barra de tempo ou outro botão. Se a tela voltar a pedir
+  // (o valor muda de false para true), o pedido vale de novo.
+  const preferredSpent = useRef(false);
+  const lastPreferred = useRef(hasTVPreferredFocus);
+  if (hasTVPreferredFocus && !lastPreferred.current) preferredSpent.current = false;
+  lastPreferred.current = hasTVPreferredFocus;
+  const wantsPreferredFocus = hasTVPreferredFocus && !preferredSpent.current;
+
   const rememberedFocus = focusScope ? getRememberedTvFocus(focusScope) : undefined;
   const shouldRestoreFocus = restoreFocus && Boolean(focusId) && rememberedFocus?.itemId === focusId;
 
@@ -113,7 +125,7 @@ export const TVFocusable = forwardRef<TVFocusableHandle, TVFocusableProps>(funct
     collapsable: false,
     disabled,
     focusable: !disabled && focusable,
-    hasTVPreferredFocus: hasTVPreferredFocus || shouldRestoreFocus,
+    hasTVPreferredFocus: wantsPreferredFocus || shouldRestoreFocus,
     onFocus: handleFocus,
     onBlur: handleBlur,
     onKeyDown: handleKeyDown,

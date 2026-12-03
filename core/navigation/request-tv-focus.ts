@@ -12,6 +12,13 @@ export function requestTvFocus(target: NativeFocusTarget | null) {
     // Reset first so repeated requests also reach ReactViewManager.requestFocus.
     target.setNativeProps({ hasTVPreferredFocus: false });
     target.setNativeProps({ hasTVPreferredFocus: true });
+    // Desliga logo em seguida (2.17.91). No Fabric o valor enviado por
+    // setNativeProps fica guardado e volta em toda atualização do item: o
+    // item pedia o foco de novo a cada renderização. No player, o Pausar
+    // tomava o foco da barra de tempo e dos outros botões em ~50 ms.
+    requestAnimationFrame(() => {
+      try { target.setNativeProps?.({ hasTVPreferredFocus: false }); } catch { /* item já desmontado */ }
+    });
     return;
   }
   target.focus?.();

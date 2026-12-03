@@ -34,6 +34,6 @@ k KEYCODE_DPAD_RIGHT
 k KEYCODE_DPAD_UP
 k KEYCODE_DPAD_UP
 echo "== todos os focos"
-adb logcat -d -s ReactNativeJS:I | grep REPROFOCUS | tail -40 | cut -c1-160
+adb logcat -d -s ReactNativeJS:I | grep "REPRO" | grep -v "REPROMOUNT Big\|REPROUNMOUNT Big" | tail -90 | cut -c1-160
 adb logcat -d | grep -A15 "FATAL EXCEPTION" | head -30
 exit 0

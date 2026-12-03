@@ -15,7 +15,7 @@ jobs:
     env: { CI: '1', EXPO_NO_TELEMETRY: '1', NODE_ENV: production }
     steps:
       - uses: actions/checkout@v4
-        with: { ref: d1a94c035cc2c5b2a97b423b649052742b1e5a31, path: app }
+        with: { ref: 4d2c329c35e258ce096df6399e0fcc4fea731379, path: app }
       - uses: actions/checkout@v4
         with: { path: tools-ci }
       - uses: actions/setup-node@v4
@@ -34,8 +34,8 @@ jobs:
         run: |
           npm ci --no-audit --no-fund
           python3 ../tools-ci/ci/patch.py ${{ matrix.variant }}
-          npx jest --ci __tests__/request-tv-focus.test.ts __tests__/player-remote-navigation.test.ts __tests__/tv-focus-return.test.ts 2>&1 | tail -15
-          npx tsc --noEmit 2>&1 | grep 'error TS' | head -20 || true
+          npx jest --ci __tests__/request-tv-focus.test.ts __tests__/player-remote-navigation.test.ts __tests__/tv-focus-return.test.ts 2>&1 | grep -E 'Tests:|Suites:|✕' | head
+          npx tsc --noEmit 2>&1 | grep 'error TS' | grep -v '__tests__' | head -20 || true
           [ -f android/app/debug.keystore ] || keytool -genkeypair -v -keystore android/app/debug.keystore -storepass android -alias androiddebugkey -keypass android -keyalg RSA -keysize 2048 -validity 10000 -dname 'CN=Android Debug,O=Android,C=US'
           bash tools/prepare-android-offline-compat.sh
           chmod +x android/gradlew

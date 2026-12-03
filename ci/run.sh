@@ -9,9 +9,9 @@ adb shell monkey -p $PKG -c android.intent.category.LEANBACK_LAUNCHER 1 || adb s
 sleep 35
 $UI labels
 $UI tap "Xtream por Host"; sleep 3; $UI tap "Xtream por Host"; sleep 2; $UI labels
-$UI tap "SERVIDOR" || $UI tap "Ex.: http://servidor.com:8080"; $UI type "https://demo.elvanoqplay.app"
-$UI tap "USUÁRIO" || $UI tap "Seu usuário"; $UI type demo
-$UI tap "SENHA" || $UI tap "Sua senha"; $UI type demo
+$UI tap "Endereço do servidor" || $UI tap "SERVIDOR" || $UI tap "Ex.: http://servidor.com:8080"; $UI type "https://demo.elvanoqplay.app"
+$UI tap "Usuário" || $UI tap "Seu usuário"; $UI type demo
+$UI tap "Senha" || $UI tap "Sua senha"; $UI type demo
 sleep 1
 $UI tap "Conectar"
 sleep 30; $UI labels

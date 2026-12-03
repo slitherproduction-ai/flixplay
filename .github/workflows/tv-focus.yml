@@ -15,7 +15,7 @@ jobs:
     env: { CI: '1', EXPO_NO_TELEMETRY: '1', NODE_ENV: production }
     steps:
       - uses: actions/checkout@v4
-        with: { ref: main, path: app }
+        with: { ref: 33fde4a2e66071fbe5868bac4ace95283274660d, path: app }
       - uses: actions/checkout@v4
         with: { path: tools-ci }
       - uses: actions/setup-node@v4

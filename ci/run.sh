@@ -19,6 +19,9 @@ $UI tap "Filmes" || $UI tap "Movies"; sleep 12; $UI labels
 F() { adb logcat -d -s ReactNativeJS:I | grep REPROFOCUS | tail -1 | sed 's/.*REPROFOCUS/FOCO:/'; }
 k() { adb shell input keyevent $1; sleep ${2:-1.2}; echo "after $1 -> $(F)"; }
 F
+echo "== catálogo: esquerda para categorias"
+k KEYCODE_DPAD_LEFT 2
+k KEYCODE_DPAD_RIGHT 2
 k KEYCODE_DPAD_CENTER 8
 k KEYCODE_DPAD_CENTER 25
 echo "== player"
@@ -33,6 +36,12 @@ k KEYCODE_DPAD_RIGHT
 k KEYCODE_DPAD_RIGHT
 k KEYCODE_DPAD_UP
 k KEYCODE_DPAD_UP
+echo "== barra: direita avança"
+k KEYCODE_DPAD_DOWN
+k KEYCODE_DPAD_UP
+k KEYCODE_DPAD_RIGHT
+k KEYCODE_DPAD_RIGHT
+k KEYCODE_DPAD_DOWN
 echo "== todos os focos"
 adb logcat -d -s ReactNativeJS:I | grep "REPRO" | grep -v "REPROMOUNT Big\|REPROUNMOUNT Big" | tail -90 | cut -c1-160
 adb logcat -d | grep -A15 "FATAL EXCEPTION" | head -30

@@ -42,6 +42,13 @@ k KEYCODE_DPAD_UP
 k KEYCODE_DPAD_RIGHT
 k KEYCODE_DPAD_RIGHT
 k KEYCODE_DPAD_DOWN
+echo "== OSD escondido: cima"
+sleep 9
+k KEYCODE_DPAD_UP 1.5
+k KEYCODE_DPAD_RIGHT
+sleep 9
+k KEYCODE_DPAD_DOWN 1.5
+k KEYCODE_DPAD_UP
 echo "== nativo"
 adb logcat -d -s REPRONATIVE:W | grep -A28 "focus Barra\|focus Voltar 10" | grep -v "^--$" | head -160
 echo "== todos os focos"

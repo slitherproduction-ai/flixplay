@@ -12,3 +12,6 @@ sub("app/player.tsx", "    const timer = setTimeout(() => {\n      if (pendingTv
     "    console.log(\"REPROEFFECT \" + String(controlsVisible));\n    const timer = setTimeout(() => {\n      if (pendingTvOsdFocusRef.current === \"top\")")
 sub("app/player.tsx", "  const controlsVisible = uiLayer === \"osd\";\n",
     "  const controlsVisible = uiLayer === \"osd\";\n  useEffect(() => { console.log(\"REPROUI \" + uiLayer); }, [uiLayer]);\n")
+sub("android/app/src/main/java/com/fastshot/slitherproduction/flixplay/MainActivity.kt",
+    "    super.onCreate(null)\n  }",
+    "    super.onCreate(null)\n    window.decorView.viewTreeObserver.addOnGlobalFocusChangeListener { oldV, newV ->\n      android.util.Log.w(\"REPRONATIVE\", \"focus \" + (oldV?.contentDescription ?: oldV?.javaClass?.simpleName) + \" -> \" + (newV?.contentDescription ?: newV?.javaClass?.simpleName), Throwable())\n    }\n  }")

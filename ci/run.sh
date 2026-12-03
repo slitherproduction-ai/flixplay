@@ -42,6 +42,8 @@ k KEYCODE_DPAD_UP
 k KEYCODE_DPAD_RIGHT
 k KEYCODE_DPAD_RIGHT
 k KEYCODE_DPAD_DOWN
+echo "== nativo"
+adb logcat -d -s REPRONATIVE:W | grep -A28 "focus Barra\|focus Voltar 10" | grep -v "^--$" | head -160
 echo "== todos os focos"
 adb logcat -d -s ReactNativeJS:I | grep "REPRO" | grep -v "REPROMOUNT Big\|REPROUNMOUNT Big" | tail -90 | cut -c1-160
 adb logcat -d | grep -A15 "FATAL EXCEPTION" | head -30

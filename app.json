@@ -2,7 +2,7 @@
   "expo": {
     "name": "ELVANOQ Play",
     "slug": "flixplay",
-    "version": "2.17.90",
+    "version": "2.17.91",
     "orientation": "default",
     "icon": "./assets/images/brand/ELVANOQ_app_icon_v4.png",
     "scheme": "fastshot",
@@ -24,7 +24,7 @@
         "backgroundColor": "#070B14"
       },
       "isTV": true,
-      "versionCode": 20261108,
+      "versionCode": 20261109,
       "usesCleartextTraffic": true,
       "softwareKeyboardLayoutMode": "pan",
       "permissions": [

@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.17.91] — 2026-12-03
+
+- **TV: foco na barra de tempo do player** (relato de usuário: a correção da 2.17.89 não resolveu). Causa: desde a 2.17.88 o foco imperativo (`core/navigation/request-tv-focus.ts`) liga `hasTVPreferredFocus` com `setNativeProps`; no Fabric esse valor fica guardado e volta em toda atualização do item. O Pausar, focado assim ao abrir o OSD, pedia o foco de novo ~50 ms depois de o usuário ir para a barra de tempo ou outro botão. Agora o valor é desligado no quadro seguinte, e `hasTVPreferredFocus` do `TVFocusable` vale só até o primeiro foco. Afeta todo foco imperativo na TV (player, catálogo, listas).
+- Player: com o OSD escondido, ▲ em filmes e episódios leva à barra de tempo (antes, aos botões de cima), e mostrar o OSD não tira o foco da barra.
+- Reproduzido e conferido em emulador Android TV 11 com a lista demo: ▲/▼/◀/▶ entre Pausar, barra de tempo e botões, ◀/▶ na barra sem perder o foco.
+- Build `20261109`.
+
 ## [2.17.90] — 2026-12-02
 
 - **Identidade EP**: logo, símbolo, ícone do app (ícone adaptável com fundo #000F2C), splash do sistema e banner da Android TV com as imagens novas; splash de TV novo (`ELVANOQ_splash_tv_v4.jpg`).

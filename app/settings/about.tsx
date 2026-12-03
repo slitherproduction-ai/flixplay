@@ -49,8 +49,15 @@ type VersionEntry = {
 
 const VERSION_HISTORY: VersionEntry[] = [
   {
-    version: "v2.17.90",
+    version: "v2.17.91",
     label: "Atual",
+    date: "2026.12",
+    changes: [
+      { tag: "Correção", text: "Na TV, a barra de tempo de filmes e episódios agora recebe o foco: o botão Pausar não toma mais o foco de volta. Com os controles escondidos, ▲ vai direto para a barra." },
+    ],
+  },
+  {
+    version: "v2.17.90",
     date: "2026.12",
     changes: [
       { tag: "Novidade", text: "Nova identidade ELVANOQ Play: ícone, logo e abertura com o símbolo EP." },

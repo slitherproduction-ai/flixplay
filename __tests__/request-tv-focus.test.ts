@@ -3,7 +3,11 @@ import { requestTvFocus } from "@/core/navigation/request-tv-focus";
 
 jest.mock("react-native", () => ({ Platform: { OS: "android", isTV: true } }));
 
-afterEach(() => { Platform.OS = "android"; Platform.isTV = true; });
+const frames: Array<() => void> = [];
+(globalThis as { requestAnimationFrame?: (cb: () => void) => number }).requestAnimationFrame = (cb) => { frames.push(cb); return frames.length; };
+const flushFrames = () => { while (frames.length) frames.shift()?.(); };
+
+afterEach(() => { Platform.OS = "android"; Platform.isTV = true; frames.length = 0; });
 
 test("TV posters request native View focus on every return, not TextInput focus", () => {
   const target = { focus: jest.fn(), setNativeProps: jest.fn() };
@@ -14,6 +18,13 @@ test("TV posters request native View focus on every return, not TextInput focus"
     [{ hasTVPreferredFocus: false }], [{ hasTVPreferredFocus: true }],
     [{ hasTVPreferredFocus: false }], [{ hasTVPreferredFocus: true }],
   ]);
+});
+
+test("the native preferred flag is cleared after the request (no focus stealing on re-render)", () => {
+  const target = { focus: jest.fn(), setNativeProps: jest.fn() };
+  requestTvFocus(target);
+  flushFrames();
+  expect(target.setNativeProps.mock.calls.at(-1)).toEqual([{ hasTVPreferredFocus: false }]);
 });
 
 test("touch devices keep their normal focus path", () => {

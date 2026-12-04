@@ -1283,4 +1283,9 @@ export const EN: Record<string, string> = {
   "Na TV, o controle remoto alcança a barra de tempo de filmes e episódios.": "On TV, the remote reaches the timeline of movies and episodes.",
   "TV ao Vivo com o mesmo fundo de Filmes e Séries, duração dos filmes nos Detalhes e o foco voltando ao título ao sair dos Detalhes.": "Live TV with the same background as Movies and Series, movie duration in Details and focus returning to the title when leaving Details.",
   "Smart Connection nos Ajustes: escolha o servidor DNS, abra o diagnóstico ou restaure o padrão.": "Smart Connection in Settings: choose the DNS server, open diagnostics or restore the default.",
+  "A lista venceu ou foi bloqueada": "The list has expired or was blocked",
+  "O servidor da lista respondeu, mas não liberou esta conta. Isso acontece quando a lista vence ou é bloqueada pela revenda.": "The list server answered but did not allow this account. This happens when the list expires or is blocked by your reseller.",
+  "Não liberada": "Not allowed",
+  "A lista não está ativa no servidor: ela venceu ou foi bloqueada. Fale com a sua revenda para renovar.": "The list is not active on the server: it has expired or was blocked. Contact your reseller to renew it.",
+  "Lista vencida agora aparece como \"A lista venceu\" em vez de \"A resposta não é uma lista\".": "An expired list now shows \"The list has expired\" instead of \"The response is not a list\".",
 };

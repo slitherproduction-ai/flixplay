@@ -634,7 +634,9 @@ export function accountProblemFromText(text: string): string {
 async function serverAnswersAsXtream(profile: ServerProfile, ownText: string): Promise<boolean> {
   try {
     const probe = await requestXtream<unknown>({ ...profile, username: "elvanoq-verifica", password: "elvanoq-verifica" });
-    return !!probe && typeof probe === "object" && ("user_info" in probe || "auth" in probe);
+    if (probe && typeof probe === "object" && ("user_info" in probe || "auth" in probe)) return true;
+    // Painel que responde igual ("null", "[]") para qualquer conta recusada.
+    return emptyish(JSON.stringify(probe) ?? "") && emptyish(ownText);
   } catch (error) {
     return error instanceof XtreamApiError && error.rawText !== undefined && emptyish(error.rawText) && emptyish(ownText);
   }

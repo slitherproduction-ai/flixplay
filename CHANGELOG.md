@@ -1,5 +1,10 @@
 # Changelog
 
+## [2.17.92] — 2026-12-04
+
+- **Lista vencida**: quando o servidor não devolve o JSON do Xtream no login (corpo vazio, "null", texto como "Account expired" ou avisos do PHP antes do JSON), o app não mostra mais "A resposta não é uma lista". Lê o JSON mesmo com lixo em volta, reconhece o texto de conta vencida/bloqueada e testa o servidor com um usuário falso: se ele responder como Xtream, mostra **"A lista venceu ou foi bloqueada"**. Endereço errado continua "A resposta não é uma lista". Teste: `__tests__/services/xtream-expired-list.test.ts`.
+- Build `20261110`.
+
 ## [2.17.91] — 2026-12-03
 
 - **TV: foco na barra de tempo do player** (relato de usuário: a correção da 2.17.89 não resolveu). Causa: desde a 2.17.88 o foco imperativo (`core/navigation/request-tv-focus.ts`) liga `hasTVPreferredFocus` com `setNativeProps`; no Fabric esse valor fica guardado e volta em toda atualização do item. O Pausar, focado assim ao abrir o OSD, pedia o foco de novo ~50 ms depois de o usuário ir para a barra de tempo ou outro botão. Agora o valor é desligado no quadro seguinte, e `hasTVPreferredFocus` do `TVFocusable` vale só até o primeiro foco. Afeta todo foco imperativo na TV (player, catálogo, listas).

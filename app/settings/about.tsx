@@ -49,8 +49,15 @@ type VersionEntry = {
 
 const VERSION_HISTORY: VersionEntry[] = [
   {
-    version: "v2.17.91",
+    version: "v2.17.92",
     label: "Atual",
+    date: "2026.12",
+    changes: [
+      { tag: "Correção", text: "Lista vencida agora aparece como \"A lista venceu\" em vez de \"A resposta não é uma lista\"." },
+    ],
+  },
+  {
+    version: "v2.17.91",
     date: "2026.12",
     changes: [
       { tag: "Correção", text: "Na TV, a barra de tempo de filmes e episódios agora recebe o foco: o botão Pausar não toma mais o foco de volta. Com os controles escondidos, ▲ vai direto para a barra." },

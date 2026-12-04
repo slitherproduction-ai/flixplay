@@ -187,6 +187,9 @@ export class XtreamApiError extends Error {
   /** Base server URL that was tested — used by the login screen for diagnostics. */
   testedUrl?: string;
 
+  /** Início do corpo que não era JSON (só no login), para reconhecer lista vencida. */
+  rawText?: string;
+
   constructor(message: string, status = 0, testedUrl?: string) {
     super(message);
     this.name = "XtreamApiError";
@@ -476,16 +479,23 @@ async function parseXtreamResponse<T>(response: Response, action?: string): Prom
   }
 
   if (start >= text.length) {
-    throw new XtreamApiError("Servidor retornou resposta vazia.");
+    const error = new XtreamApiError("Servidor retornou resposta vazia.");
+    if (!action) error.rawText = "";
+    throw error;
   }
 
   let body: unknown;
   try {
     body = JSON.parse(text.charCodeAt(0) === 0xfeff ? text.slice(start) : text);
   } catch {
-    throw new XtreamApiError(
+    // Login: painéis com avisos do PHP antes do JSON (lista vencida vinha assim).
+    const lenient = !action ? jsonInside(text) : undefined;
+    if (lenient !== undefined) return lenient as T;
+    const error = new XtreamApiError(
       "O servidor respondeu algo que não é uma lista. Confira o endereço do servidor.",
     );
+    if (!action) error.rawText = text.slice(start, start + 1000).trim();
+    throw error;
   }
 
   if (body && typeof body === "object" && "error" in body) {
@@ -595,9 +605,56 @@ function normalizeAuthResponse(raw: unknown): XtreamAuthResponse {
   return { user_info: null };
 }
 
+/** JSON de objeto no meio de um texto (ex.: avisos do PHP antes dele). */
+function jsonInside(text: string): unknown {
+  const a = text.indexOf("{"), b = text.lastIndexOf("}");
+  if (a <= 0 || b <= a) return undefined;
+  try { return JSON.parse(text.slice(a, b + 1)); } catch { return undefined; }
+}
+
+/**
+ * Lista vencida em painéis que não devolvem o JSON do Xtream (corpo vazio,
+ * "null", um texto como "Account expired"): o motivo vem do texto ou de um
+ * teste com usuário falso. Se o servidor responder como Xtream, o endereço
+ * está certo e é a conta que não foi liberada (vencida ou bloqueada).
+ */
+export const XTREAM_ACCOUNT_INACTIVE =
+  "A lista não está ativa no servidor: ela venceu ou foi bloqueada. Fale com a sua revenda para renovar.";
+const emptyish = (text: string) => /^(null|false|0|\[\]|\{\})?$/i.test(text.trim());
+
+export function accountProblemFromText(text: string): string {
+  const value = text.trim();
+  if (!value || value.length > 1000 || value.startsWith("<")) return "";
+  const lower = value.toLowerCase();
+  if (/expir|vencid|venceu/.test(lower)) return "A lista venceu. Fale com a sua revenda para renovar.";
+  if (/banned|blocked|disabled|bloquead|desativad/.test(lower)) return "A lista está bloqueada no servidor. Fale com a sua revenda.";
+  return "";
+}
+
+async function serverAnswersAsXtream(profile: ServerProfile, ownText: string): Promise<boolean> {
+  try {
+    const probe = await requestXtream<unknown>({ ...profile, username: "elvanoq-verifica", password: "elvanoq-verifica" });
+    return !!probe && typeof probe === "object" && ("user_info" in probe || "auth" in probe);
+  } catch (error) {
+    return error instanceof XtreamApiError && error.rawText !== undefined && emptyish(error.rawText) && emptyish(ownText);
+  }
+}
+
 export async function authenticateXtream(profile: ServerProfile): Promise<XtreamAuthResponse> {
-  const raw = await requestXtream<unknown>(profile);
+  let raw: unknown;
+  try {
+    raw = await requestXtream<unknown>(profile);
+  } catch (error) {
+    if (!(error instanceof XtreamApiError) || error.rawText === undefined) throw error;
+    const known = accountProblemFromText(error.rawText);
+    if (known) throw new XtreamApiError(known, 0, profile.serverUrl);
+    if (await serverAnswersAsXtream(profile, error.rawText)) throw new XtreamApiError(XTREAM_ACCOUNT_INACTIVE, 0, profile.serverUrl);
+    throw error;
+  }
   const result = normalizeAuthResponse(raw);
+  if (!result.user_info && (raw === null || emptyish(JSON.stringify(raw) ?? "")) && await serverAnswersAsXtream(profile, "null")) {
+    throw new XtreamApiError(XTREAM_ACCOUNT_INACTIVE, 0, profile.serverUrl);
+  }
   noteServerTimestamp(result.server_info?.timestamp_now);
   return result;
 }

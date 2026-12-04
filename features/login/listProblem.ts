@@ -11,6 +11,7 @@ export type ListProblemKind =
   | ConnectionVerdict
   | "expired"
   | "blocked"
+  | "inactive"
   | "refused"
   | "denied"
   | "serverDown"
@@ -85,6 +86,16 @@ export function listProblemFromMessage(raw: string | null | undefined): ListProb
       message: expired?.[1] ? `A conta desta lista venceu em ${expired[1]}.` : "A conta desta lista está vencida no servidor.",
       advice: "Fale com a sua revenda para renovar. Depois, é só tentar de novo.",
       checks: [INTERNET_OK, SERVER_OK, fail("Conta", "Vencida")],
+      primary: "retry",
+    };
+  }
+  if (lower.includes("não está ativa no servidor")) {
+    return {
+      kind: "inactive",
+      title: "A lista venceu ou foi bloqueada",
+      message: "O servidor da lista respondeu, mas não liberou esta conta. Isso acontece quando a lista vence ou é bloqueada pela revenda.",
+      advice: "Fale com a sua revenda para renovar. Depois, é só tentar de novo.",
+      checks: [INTERNET_OK, SERVER_OK, fail("Conta", "Não liberada")],
       primary: "retry",
     };
   }
